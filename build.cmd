@@ -41,9 +41,10 @@ try {
             throw 'Place build.cmd inside the project or beside its src folder. The project root must contain CMakeLists.txt, build-linux-cross.py, include, src and third_party\luajit.'
         }
     }
-    $WslLocation = Get-Command wsl.exe -CommandType Application -ErrorAction SilentlyContinue
+    $WslLocation = Get-Command wsl.exe -CommandType Application -ErrorAction SilentlyContinue |
+        Select-Object -First 1
     if ($WslLocation) {
-        $Wsl = $WslLocation.Source
+        $Wsl = $WslLocation.Path
     } else {
         $Wsl = Join-Path $env:WINDIR 'Sysnative\wsl.exe'
         if (-not (Test-Path -LiteralPath $Wsl)) { throw 'WSL is required. Install and initialize a Linux distribution first.' }
