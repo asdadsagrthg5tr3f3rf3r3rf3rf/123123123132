@@ -11,12 +11,25 @@ $ErrorActionPreference = 'Stop'
 $BaseDir = Split-Path -Parent $env:SKEET_BUILD_SELF
 $TempScript = $null
 
+function Get-MissingSourceItems([string]$Path) {
+    foreach ($File in @('CMakeLists.txt', 'build-linux-cross.py')) {
+        if (-not (Test-Path -LiteralPath (Join-Path $Path $File) -PathType Leaf)) { $File }
+    }
+    foreach ($Directory in @('include', 'src', 'third_party\luajit')) {
+        if (-not (Test-Path -LiteralPath (Join-Path $Path $Directory) -PathType Container)) { $Directory }
+    }
+}
+
 function Test-SourceRoot([string]$Path) {
-    return ((Test-Path -LiteralPath (Join-Path $Path 'build-linux-cross.py') -PathType Leaf) -and
-            (Test-Path -LiteralPath (Join-Path $Path 'CMakeLists.txt') -PathType Leaf) -and
-            (Test-Path -LiteralPath (Join-Path $Path 'include') -PathType Container) -and
-            (Test-Path -LiteralPath (Join-Path $Path 'src') -PathType Container) -and
-            (Test-Path -LiteralPath (Join-Path $Path 'third_party\luajit') -PathType Container))
+    return (@(Get-MissingSourceItems $Path).Count -eq 0)
+}
+
+function Require-SourceRoot([string]$Path) {
+    $Missing = @(Get-MissingSourceItems $Path)
+    if ($Missing.Count -gt 0) {
+        throw "Incomplete project at $Path. Missing: $($Missing -join ', '). Use the complete project from the same revision as src."
+    }
+    return $Path
 }
 
 function To-LinuxPath([string]$Path) {
@@ -30,15 +43,25 @@ function To-LinuxPath([string]$Path) {
 
 try {
     if ($env:SKEET_BUILD_SOURCE) {
-        $Source = (Resolve-Path -LiteralPath $env:SKEET_BUILD_SOURCE).ProviderPath
-        if (-not (Test-SourceRoot $Source)) {
-            throw "The supplied folder is not a complete source project: $Source"
+        $Requested = (Resolve-Path -LiteralPath $env:SKEET_BUILD_SOURCE).ProviderPath
+        if (-not (Test-Path -LiteralPath $Requested -PathType Container)) {
+            throw "Extract the archive and pass the folder containing CMakeLists.txt: $Requested"
         }
+        $Source = Require-SourceRoot $Requested
+    } elseif (Test-SourceRoot $BaseDir) {
+        $Source = $BaseDir
     } else {
-        $Source = @($BaseDir, (Join-Path $BaseDir 'src'), (Join-Path $BaseDir 'gamesense source')) |
-            Where-Object { Test-SourceRoot $_ } | Select-Object -First 1
-        if (-not $Source) {
-            throw 'Place build.cmd inside the project or beside its src folder. The project root must contain CMakeLists.txt, build-linux-cross.py, include, src and third_party\luajit.'
+        $Candidates = @(Get-ChildItem -LiteralPath $BaseDir -Directory |
+            Where-Object { Test-SourceRoot $_.FullName })
+        if ($Candidates.Count -gt 1) {
+            throw "Multiple source projects found: $($Candidates.Name -join ', '). Drag the intended project folder onto build.cmd."
+        }
+        if ($Candidates.Count -eq 1) {
+            $Source = $Candidates[0].FullName
+        } elseif (Test-Path -LiteralPath (Join-Path $BaseDir 'src') -PathType Container) {
+            $Source = Require-SourceRoot $BaseDir
+        } else {
+            throw 'No complete source project found. Put build.cmd inside the project or beside its folder, or drag the project folder onto build.cmd.'
         }
     }
     $WslLocation = Get-Command wsl.exe -CommandType Application -ErrorAction SilentlyContinue |
