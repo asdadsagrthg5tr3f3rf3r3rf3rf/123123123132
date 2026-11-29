@@ -111,9 +111,12 @@ bool RemoteSetupBonesRuntime::setup_bones(void* renderable, Matrix3x4* output, s
                 copy_vector(cached_origin, *origin);
                 auto* pitch = player + b.fields.view_angles_e23a9be1;
                 const auto saved_pitch = read<std::uint32_t>(pitch, 0);
-                write(pitch, 0, read<std::uint32_t>(&state, 0x1A8));
+                const auto eye_angles = owner->has_published_eye_angles
+                    ? owner->published_eye_angles
+                    : RageVector{read<float>(&state, 0x1A8), read<float>(&state, 0x1AC), 0.0f};
+                write(pitch, 0, eye_angles[0]);
                 const auto saved_yaw = read<std::uint32_t>(pitch, 4);
-                write(pitch, 4, read<std::uint32_t>(&state, 0x1AC));
+                write(pitch, 4, eye_angles[1]);
                 std::int32_t bone_count =
                     read<std::int32_t>(player, b.fields.bone_cache_17978090 + 0xC);
                 const auto options =

@@ -442,6 +442,8 @@ void publish_history_animation(client::PlayerState& owner, void* player, void* s
     write(player, eye_offset, network_angles);
     advance_history_animation(owner, player, state, simulation_tick, layer_weight, saved, bindings);
     write(player, eye_offset, saved_eye_angles);
+    owner.published_eye_angles = network_angles;
+    owner.has_published_eye_angles = true;
     char trace[384];
     std::snprintf(trace, sizeof trace,
         "id=%u frame=%d sim=%.6f last=%.6f net=%.3f feet=%.3f abs=%.3f pose=%.3f",

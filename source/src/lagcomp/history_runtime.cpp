@@ -556,6 +556,7 @@ void PlayerHistoryRecordingRuntime::record_players(void* local, HistoryRecording
                 publication_source.arccosine,
                 publication_source.atan2, &receive_tick};
             if (!frame.animation_state) {
+                owner.has_published_eye_angles = false;
                 const auto previous =
                     read<std::uint8_t>(player, b.fields.animation_enabled_8481ea04);
                 write(player, b.fields.animation_enabled_8481ea04,
