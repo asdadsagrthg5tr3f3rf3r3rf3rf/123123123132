@@ -1,0 +1,35 @@
+--- a/src/client/local_client_animation.cpp
++++ b/src/client/local_client_animation.cpp
+@@ -114,11 +114,17 @@
+         return;
+     }
+     const auto* state = field<const void*>(player, o.animation_state_3d52a1a7);
+-    const bool publish = !dead && state && field<std::uint32_t>(state, 0x60) &&
+-                         b.animation_frame != field<std::int32_t>(state, 0x70) &&
+-                         b.current_time != field<float>(state, 0x6C);
++    const auto previous_frame = state ? field<std::int32_t>(state, 0x70) : 0;
++    const auto previous_time = state ? field<std::uint32_t>(state, 0x6C) : 0;
+     original(player);
+-    if (publish) {
++    const auto* updated_state = field<const void*>(player, o.animation_state_3d52a1a7);
++    // Publish the angles produced by an actual animation update. The engine may
++    // skip an update or replace its state, so a pre-call clock check is insufficient.
++    const bool updated = updated_state &&
++                         (updated_state != state ||
++                          field<std::int32_t>(updated_state, 0x70) != previous_frame ||
++                          field<std::uint32_t>(updated_state, 0x6C) != previous_time);
++    if (!dead && updated) {
+         auto angles = field<std::array<float, 3>>(player, o.angles_3b1f6ecc);
+         for (auto& angle : angles)
+             angle = normalize_movement_angle(angle);
+@@ -134,7 +140,8 @@
+             write(player, o.setup_flags_bb78dc43,
+                   field<std::uint32_t>(player, o.setup_flags_bb78dc43) & ~2U);
+         }
+-    } else if (!dead && b.set_absolute_angles)
+-        b.set_absolute_angles(player, b.view_angles);
++    }
++    // Repeated render calls retain the engine's current absolute angles. Restoring
++    // a cached angle here can disagree with the current poses and bone matrices.
+ }
+ } // namespace skeet::client
