@@ -5,6 +5,8 @@
 #include "skeet/animation/remote_update_policy.hpp"
 #include "skeet/resolver.hpp"
 #include "skeet/resolver_runtime/movement_fit.hpp"
+#include "skeet/script/stack_diagnostics.hpp"
+#include <cstdio>
 #include <algorithm>
 #include <bit>
 #include <cmath>
@@ -440,6 +442,16 @@ void publish_history_animation(client::PlayerState& owner, void* player, void* s
     write(player, eye_offset, network_angles);
     advance_history_animation(owner, player, state, simulation_tick, layer_weight, saved, bindings);
     write(player, eye_offset, saved_eye_angles);
+    char trace[384];
+    std::snprintf(trace, sizeof trace,
+        "id=%u frame=%d sim=%.6f last=%.6f net=%.3f feet=%.3f abs=%.3f pose=%.3f",
+        engine::invoke<std::uint32_t>(static_cast<std::byte*>(player) + 8, 10),
+        bindings.entity.frame, double(float(simulation_tick) * bindings.entity.interval),
+        double(read<float>(state, 0x6C)), double(network_angles[1]),
+        double(read<float>(state, 0x80)),
+        double(engine::invoke<const Vector*>(player, 11)->at(1)),
+        double(read<float>(player, bindings.entity.offsets.pose_parameters + 0x2C)));
+    script::diagnostics::animation("pose", trace);
     // Pose parameters/body yaw can advance even when received layers are equal.
     // The remote renderer must rebuild, not translate its previous skeleton.
     write(&owner.native, 0xE0, std::int32_t(-1));
