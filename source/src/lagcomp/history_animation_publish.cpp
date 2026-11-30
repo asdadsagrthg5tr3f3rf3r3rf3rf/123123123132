@@ -442,6 +442,12 @@ void publish_history_animation(client::PlayerState& owner, void* player, void* s
     write(player, eye_offset, network_angles);
     advance_history_animation(owner, player, state, simulation_tick, layer_weight, saved, bindings);
     write(player, eye_offset, saved_eye_angles);
+    const auto* visual_layers = static_cast<const std::byte*>(player) +
+                                bindings.entity.offsets.animation_layers;
+    lagcomp::capture_animation(owner.published_visual_animation,
+        read<const void*>(visual_layers, 0), read<std::int32_t>(visual_layers, 0xC),
+        reinterpret_cast<const float*>(static_cast<const std::byte*>(player) +
+                                       bindings.entity.offsets.pose_parameters));
     owner.published_eye_angles = network_angles;
     owner.has_published_eye_angles = true;
     char trace[384];

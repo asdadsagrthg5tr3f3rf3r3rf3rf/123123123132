@@ -106,6 +106,7 @@ struct PlayerState {
     resolver_runtime::AttemptConfidence attempt_confidence;
     std::array<lagcomp::AnimationLayerState, 13> published_animation_layers{};
     bool has_published_animation_layers = false;
+    lagcomp::AnimationState published_visual_animation{};
     std::array<float, 3> published_eye_angles{};
     bool has_published_eye_angles = false;
     void reset_history(lagcomp::LagRecordPool&);

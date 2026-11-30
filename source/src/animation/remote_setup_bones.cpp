@@ -134,8 +134,23 @@ bool RemoteSetupBonesRuntime::setup_bones(void* renderable, Matrix3x4* output, s
                 const auto angles = *engine::invoke<RageVector*>(renderable, 2);
                 const auto build_origin = *engine::invoke<RageVector*>(renderable, 1);
                 const BoneMatrixBuildRequest request{angles, build_origin, 0.0f, 0xFFF00u, -1, options, true};
+                const auto* layer_descriptor = player + b.bones.fields.animation_layers_b538bba5;
+                auto* live_layers = read<void*>(layer_descriptor, 0);
+                const auto layer_count = read<std::int32_t>(layer_descriptor, 0xC);
+                auto* live_poses = reinterpret_cast<float*>(player + b.bones.fields.pose_parameters);
+                lagcomp::AnimationState saved_animation;
+                const bool use_snapshot = owner->has_published_eye_angles &&
+                    owner->published_visual_animation.layer_count == layer_count &&
+                    (layer_count == 0 || live_layers);
+                if (use_snapshot) {
+                    lagcomp::capture_animation(saved_animation, live_layers, layer_count, live_poses);
+                    lagcomp::restore_animation(owner->published_visual_animation,
+                                              live_layers, layer_count, live_poses);
+                }
                 const auto succeeded = b.bones.build_bone_matrices(
                     player, request, {bones, std::size_t(bone_count)}, &bone_count);
+                if (use_snapshot)
+                    lagcomp::restore_animation(saved_animation, live_layers, layer_count, live_poses);
                 if (!succeeded) {
                     b.thread_guard() = 0;
                     write(&state, 0xE0, std::int32_t(-1));
@@ -145,11 +160,12 @@ bool RemoteSetupBonesRuntime::setup_bones(void* renderable, Matrix3x4* output, s
                 }
                 char trace[384];
                 std::snprintf(trace, sizeof trace,
-                    "id=%u requested=%d cached=%d eye=%.3f root=%.3f bone0=%.4f,%.4f,%.4f origin=%.3f,%.3f,%.3f",
+                    "id=%u requested=%d cached=%d eye=%.3f root=%.3f bone0=%.4f,%.4f,%.4f origin=%.3f,%.3f,%.3f snapshot=%d",
                     index, requested_frame, cached_frame, double(read<float>(pitch, 4)),
                     double(angles[1]), double(bones[0].rows[0][0]),
                     double(bones[0].rows[1][0]), double(bones[0].rows[2][0]),
-                    double(build_origin[0]), double(build_origin[1]), double(build_origin[2]));
+                    double(build_origin[0]), double(build_origin[1]), double(build_origin[2]),
+                    int(use_snapshot));
                 script::diagnostics::animation("bones", trace);
                 // Publish only after the skeleton is complete. Attachments may
                 // recursively request the now-completed cache.
