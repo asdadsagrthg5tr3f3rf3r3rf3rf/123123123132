@@ -379,12 +379,22 @@ void PlayerHistoryRecordingRuntime::record_players(void* local, HistoryRecording
             reinterpret_cast<std::uintptr_t>(player), handle,
             receive_tick, frame.ticks.last, interval,
             read<Vector>(player, entity.offsets.origin));
-        if (observation == HistoryObservation::rejected)
+        const auto visual_origin = read<Vector>(player, entity.offsets.origin);
+        const bool visual_rollback = observation == HistoryObservation::rejected &&
+            owner.history_continuity.active &&
+            frame.ticks.last != std::numeric_limits<std::int32_t>::min() &&
+            frame.ticks.last < owner.history_continuity.simulation_tick &&
+            receive_tick >= owner.history_continuity.receive_tick &&
+            std::all_of(visual_origin.begin(), visual_origin.end(),
+                        [](float axis) { return std::isfinite(axis); });
+        if (observation == HistoryObservation::rejected && !visual_rollback)
             continue;
         if (observation == HistoryObservation::new_segment)
             owner.reset_history(b.records);
-        owner.history_continuity = continuity;
-        const bool new_history_sample = observation != HistoryObservation::duplicate;
+        if (!visual_rollback)
+            owner.history_continuity = continuity;
+        const bool new_history_sample = observation == HistoryObservation::advanced ||
+                                        observation == HistoryObservation::new_segment;
         // A duplicate history tick may still carry changed animation layers.
         // Do not replay resolver steps or publish another record for that tick.
         if (!new_history_sample)
@@ -517,17 +527,24 @@ void PlayerHistoryRecordingRuntime::record_players(void* local, HistoryRecording
         const auto simulation_time = float(frame.ticks.last) * entity.interval;
         const auto last_animation_time = frame.animation_state
             ? read<float>(frame.animation_state, 0x6C) : simulation_time;
-        const bool update_visual = animation::remote_animation_update_needed(
+        const auto network_pitch = read<float>(&owner.native, 0x1A8);
+        const auto network_yaw = owner.native.reference_yaw;
+        const bool finite_angles = std::isfinite(network_pitch) && std::isfinite(network_yaw);
+        const bool eye_angles_changed = finite_angles &&
+            (!owner.has_published_eye_angles ||
+             std::fabs(std::remainder(network_pitch - owner.published_eye_angles[0], 360.0f)) > 0.001f ||
+             std::fabs(std::remainder(network_yaw - owner.published_eye_angles[1], 360.0f)) > 0.001f);
+        const bool update_visual = finite_angles && animation::remote_animation_update_needed(
             animation_enabled != cached_enabled, visual_layers_changed, frame.ticks.count,
-            simulation_time, last_animation_time);
-        if (enemy && (new_history_sample || visual_layers_changed)) {
+            simulation_time, last_animation_time, eye_angles_changed);
+        if (new_history_sample || visual_layers_changed || eye_angles_changed || visual_rollback) {
             char trace[384];
             std::snprintf(trace, sizeof trace,
-                "id=%u frame=%d sim=%.6f last=%.6f ticks=%d live=%u cached=%u layers=%d update=%d eye=%.3f net=%.3f",
+                "id=%u frame=%d sim=%.6f last=%.6f ticks=%d live=%u cached=%u layers=%d update=%d eye=%.3f net=%.3f pitch=%.3f rollback=%d",
                 unsigned(index), entity.frame, double(simulation_time), double(last_animation_time),
                 frame.ticks.count, unsigned(animation_enabled), unsigned(cached_enabled),
                 int(visual_layers_changed), int(update_visual), double(previous_angles[1]),
-                double(owner.native.reference_yaw));
+                double(owner.native.reference_yaw), double(network_pitch), int(visual_rollback));
             script::diagnostics::animation("network", trace);
         }
         if (update_visual) {
