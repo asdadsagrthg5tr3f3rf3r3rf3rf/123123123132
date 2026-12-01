@@ -1,0 +1,103 @@
+#pragma once
+#include "history.hpp"
+#include <cmath>
+#include <cstdint>
+#include <limits>
+
+namespace skeet::lagcomp {
+enum class HistoryObservation { rejected, duplicate, advanced, new_segment };
+
+// Portable sidecar: never changes the native LagRecord or player-cache ABI.
+// A segment cannot span an entity serial change, clock reset or teleport.
+struct HistoryContinuity {
+    std::uintptr_t entity = 0;
+    std::uint32_t handle = UINT32_MAX;
+    std::uint64_t generation = 0;
+    std::int32_t receive_tick = 0, simulation_tick = 0;
+    float interval = 0;
+    Vector origin{};
+    bool active = false;
+
+    bool matches(const HistoryContinuity& live) const noexcept {
+        return active && live.active && entity == live.entity && handle == live.handle &&
+               generation == live.generation && interval == live.interval;
+    }
+
+    void invalidate() noexcept {
+        if (active)
+            ++generation;
+        active = false;
+        entity = 0;
+        handle = UINT32_MAX;
+    }
+
+    HistoryObservation observe(std::uintptr_t address, std::uint32_t serial_handle,
+                               std::int32_t received, std::int32_t simulated, float step,
+                               const Vector& position) noexcept {
+        if (!address || serial_handle == UINT32_MAX || !std::isfinite(step) || step <= 0 ||
+            received == std::numeric_limits<std::int32_t>::min() ||
+            simulated == std::numeric_limits<std::int32_t>::min())
+            return HistoryObservation::rejected;
+        for (float axis : position)
+            if (!std::isfinite(axis))
+                return HistoryObservation::rejected;
+        bool boundary = !active || entity != address || handle != serial_handle ||
+                        received < receive_tick || interval != step;
+        if (!boundary) {
+            // Delayed/out-of-order samples never replace the newest snapshot.
+            if (simulated < simulation_tick)
+                return HistoryObservation::rejected;
+            if (simulated == simulation_tick) {
+                receive_tick = received;
+                return HistoryObservation::duplicate;
+            }
+            double squared = 0;
+            for (unsigned axis = 0; axis < 3; ++axis) {
+                const double delta = double(position[axis]) - origin[axis];
+                squared += delta * delta;
+            }
+            boundary = squared > 4096.0 ||
+                       (std::int64_t(simulated) - simulation_tick) * double(step) > 1.0;
+        }
+        if (boundary)
+            ++generation;
+        entity = address;
+        handle = serial_handle;
+        receive_tick = received;
+        simulation_tick = simulated;
+        interval = step;
+        origin = position;
+        active = true;
+        return boundary ? HistoryObservation::new_segment : HistoryObservation::advanced;
+    }
+};
+inline bool history_source_is_current(const LagRecordRing& history, const HistoryContinuity& live,
+                                      std::int32_t source_tick, std::int32_t receive_tick) noexcept {
+    if (!live.active || !std::isfinite(live.interval) || live.interval <= 0 ||
+        history.count > history.records.size())
+        return false;
+    auto previous = live.origin;
+    std::int64_t previous_tick = std::int64_t(live.simulation_tick) + 1;
+    for (std::uint32_t age = 0; age < history.count; ++age) {
+        const auto* entry = history.find(age);
+        if (!entry)
+            return false;
+        const auto& record = entry->header;
+        double squared = 0;
+        for (unsigned axis = 0; axis < 3; ++axis) {
+            const double delta = double(record.origin[axis]) - previous[axis];
+            squared += delta * delta;
+        }
+        if (!std::isfinite(squared) || squared > 4096.0 || (record.flags & 4U) ||
+            record.simulation_tick >= previous_tick ||
+            (previous_tick - record.simulation_tick) * double(live.interval) > 1.0)
+            return false;
+        if (record.simulation_tick == source_tick && record.receive_tick == receive_tick)
+            return true;
+        previous = record.origin;
+        previous_tick = record.simulation_tick;
+    }
+    return false;
+}
+
+}
