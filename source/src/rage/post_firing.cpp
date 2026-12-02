@@ -4,6 +4,7 @@
 #include "skeet/rage/acquisition_frame.hpp"
 #include "skeet/rage/aim_fire_event.hpp"
 #include "skeet/rage/pending_shot_publication.hpp"
+#include "skeet/rage/feedback_owner.hpp"
 #include "skeet/rage/shot_diagnostics.hpp"
 #include "skeet/engine/interface_call.hpp"
 #include <bit>
@@ -36,22 +37,39 @@ float ray_distance(const RageVector& center, const RageVector& origin, const Rag
     const auto z = center[2] - (axis[2] * projection + origin[2]);
     return std::sqrt((x * x + y * y) + z * z);
 }
-void publish_shot(PreambleState&, PreambleResult& preamble, AcquisitionStorage& storage,
-                  TargetCandidate& selected, void* local, const PostFiringBindings& b) {
-    auto& frame = *preamble.frame;
-    auto& evaluation = storage.evaluations[std::size_t(&selected - storage.candidates.data())];
+bool publish_shot(PreambleState&, PreambleResult& preamble, AcquisitionStorage& storage,
+                  TargetCandidate& source_candidate, void* local, const PostFiringBindings& b,
+                  bool defer_event) {
+    auto frame = *preamble.frame;
+    auto selected = source_candidate;
+    auto& source = storage.evaluations[std::size_t(&source_candidate - storage.candidates.data())];
+    synchronize_evaluation_state(selected, source);
+    AcquisitionEvaluation evaluation;
+    copy_acquisition_evaluation(evaluation, source);
     auto* target =
         engine::invoke<void*>(b.movement.targeting.entity_list, 3, selected.entity_index);
-    if (target) {
+    if (!target)
+        return false;
+    {
+        const auto index = b.shot_index % 150;
+        const auto published = publish_pending_shot(frame, evaluation.native, index, b.pending_shots,
+                             evaluation.extrapolated ? evaluation.extrapolation_ticks : 0,
+                             &evaluation, preamble.command);
+        if (!published && b.pending_shots.active && b.pending_shots.recording_enabled)
+            return false;
+        b.shot_index = sum(b.shot_index, 1);
         if (!frame.field_1a0)
             capture_shot_diagnostics(frame, local, target, b.diagnostics);
-        const auto index = b.shot_index % 150;
-        b.shot_index = sum(b.shot_index, 1);
-        dispatch_aim_fire_event(b.scripts, b.players, frame, selected, evaluation, index);
-        publish_pending_shot(frame, synchronize_evaluation_state(selected, evaluation), index,
-                             b.pending_shots,
-                             evaluation.extrapolated ? evaluation.extrapolation_ticks : 0);
         publish_accepted_shot_model(frame, selected, evaluation.record, b.shot_models);
+        auto* feedback = feedback_owner_state(b.pending_shots.active);
+        if (defer_event && !frame.field_1a0 && feedback && b.diagnostics.buffered_shot_owner) {
+            std::erase_if(feedback->deferred_aim_events, [&](const auto& entry) {
+                return std::int64_t(frame.command_number_ac) - entry.first >= 150;
+            });
+            feedback->deferred_aim_events[frame.command_number_ac] = index;
+        } else {
+            dispatch_aim_fire_event(b.scripts, b.players, frame, selected, evaluation, index);
+        }
         if (frame.field_1d4 == 1 && selected.primary.damage < selected.health) {
             const RageVector delta{selected.primary.position[0] - frame.origin_dc[0],
                                    selected.primary.position[1] - frame.origin_dc[1],
@@ -73,7 +91,7 @@ void publish_shot(PreambleState&, PreambleResult& preamble, AcquisitionStorage& 
                     engine::invoke<const RageVector*>(collideable, 2)->at(2) * 0.5f + center[2];
                 if (100.0f >
                     ray_distance(center, frame.origin_dc, direction, read<float>(&frame, 0x130))) {
-                    frame.field_1dc = 12;
+                    preamble.frame->field_1dc = 12;
                     break;
                 }
             }
@@ -81,7 +99,13 @@ void publish_shot(PreambleState&, PreambleResult& preamble, AcquisitionStorage& 
     }
     auto& player = b.players.get(selected.entity_index)->native;
     write(&player, 0xA6, std::uint16_t(read<std::uint16_t>(&player, 0xA6) + 1u));
+    return true;
 }
+}
+bool publish_committed_shot(PreambleState& state, PreambleResult& preamble,
+                             AcquisitionStorage& storage, TargetCandidate& candidate,
+                             void* local, const PostFiringBindings& bindings, bool defer_event) {
+    return publish_shot(state, preamble, storage, candidate, local, bindings, defer_event);
 }
 PreambleTailEntry continue_after_target_firing(PreambleState& state, PreambleResult& preamble,
                                                AcquisitionStorage& storage, TargetBatch& batch,
@@ -90,8 +114,6 @@ PreambleTailEntry continue_after_target_firing(PreambleState& state, PreambleRes
     auto& frame = *preamble.frame;
     auto& command = *preamble.command;
     const auto status = firing.status;
-    if (status == TargetFiringStatus::recorded)
-        publish_shot(state, preamble, storage, *firing.choice.candidate, local, b);
     const bool cleanup = status == TargetFiringStatus::recorded ||
                          status == TargetFiringStatus::post_angles_stopped ||
                          status == TargetFiringStatus::attack_button_only;

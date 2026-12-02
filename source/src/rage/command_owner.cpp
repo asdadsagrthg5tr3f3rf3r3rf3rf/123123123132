@@ -8,8 +8,10 @@
 #include "skeet/movement/extrapolation.hpp"
 #include <algorithm>
 #include "targeting_pipeline_detail.hpp"
+#include "scanning_detail.hpp"
 #include <bit>
 #include <cstring>
+#include <cmath>
 
 namespace skeet::rage {
 namespace {
@@ -119,6 +121,9 @@ void process_rage_command(CommandOwner& owner, client::CommandFrame& original, v
     const FinalTargetContextBindings final_target{scanner, owner.final_target.current_bone_counter,
                                                   owner.settings_menu, owner.final_target.jobs};
     auto choice = select_acquired_target_for_shot(batch, storage, frame, state, final_target);
+    const auto evaluated_origin = frame.origin_dc;
+    const auto previous_marker = owner.preamble.selected_marker;
+    const auto previous_scheduler = owner.preamble.scheduler_flags;
     // Extrapolation visualization was removed; never publish preview geometry.
     storage.extrapolation_preview.clear();
     RageShotCommitState commit{state.flags, owner.preamble.scheduler_flags,
@@ -255,6 +260,52 @@ void process_rage_command(CommandOwner& owner, client::CommandFrame& original, v
                                                  : current.multiple.records.bone_runtime};
     const auto tail =
         continue_after_target_firing(state, preamble, storage, batch, firing, player, continuation);
-    finish_rage_command(state, preamble, original, player, owner.tail, tail);
+    finish_rage_command(state, preamble, original, player, owner.tail, tail, [&] {
+        if (firing.status != TargetFiringStatus::recorded || !choice.candidate)
+            return;
+        auto& candidate = *choice.candidate;
+        const auto& evaluation = acquisition_evaluation_for(storage, candidate);
+        const auto& records = single ? current.single.records : current.multiple.records;
+        std::int32_t final_tick;
+        bool accepted = selected_command.number == frame.command_number_ac &&
+            (selected_command.movement.buttons & (frame.weapon_id_d8 == 64 ? 0x801U : 1U)) &&
+            std::all_of(frame.origin_dc.begin(), frame.origin_dc.end(),
+                        [](float axis) { return std::isfinite(axis); }) &&
+            validate_acquired_shot(candidate, evaluation, frame, records,
+                                   owner.post_firing.tick_correction, final_tick) &&
+            selected_command.tick == final_tick;
+        if (accepted && frame.origin_dc != evaluated_origin) {
+            auto scan = scanner;
+            scan.origin = frame.origin_dc;
+            const FinalTargetContextBindings final{scan, owner.final_target.current_bone_counter,
+                                                    owner.settings_menu, owner.final_target.jobs};
+            float chance = 1.0f;
+            accepted = scan_detail::wall_path_allows_shot(scan, candidate, evaluation.record,
+                std::bit_cast<std::int32_t>(evaluation.settings.words[5]));
+            if (accepted && (state.flags & 0x10U) &&
+                !(frame.weapon_id_d8 == 64 && (frame.flags & 0x40U)))
+                accepted = evaluate_final_target(frame, state, candidate, evaluation,
+                                                  state.flags, final, chance);
+            if (accepted)
+                candidate.primary.chance = chance;
+        }
+        const auto cancel = [&] {
+            selected_command.movement.buttons &= ~1U;
+            if (frame.weapon_id_d8 == 64)
+                selected_command.movement.buttons &= ~0x800U;
+            frame.flags &= ~(0x1000U | 0x20000000U | 0x02000000U);
+            state.flags &= ~0x800U;
+            owner.preamble.selected_marker = previous_marker;
+            owner.preamble.scheduler_flags = previous_scheduler;
+            if (logs) logs->draft = {};
+        };
+        if (!accepted) {
+            cancel();
+            return;
+        }
+        if (!publish_committed_shot(state, preamble, storage, candidate, player, continuation,
+                                    send_packet == 0))
+            cancel();
+    });
 }
 } // namespace skeet::rage

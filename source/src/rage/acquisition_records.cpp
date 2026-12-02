@@ -34,7 +34,7 @@ bool validate_acquired_shot(const TargetCandidate& candidate, const AcquisitionE
     const auto& selected = evaluation.selected_history;
     const auto& live = cached->history_continuity;
     if (!selected.matches(live) || live.handle != evaluation.target_handle ||
-        live.interval != b.interval || (evaluation.record.header.flags & 4U))
+        live.interval != b.interval || !(evaluation.record.header.flags & 4U))
         return false;
     auto* target = engine::invoke<void*>(b.scanner.targeting.entity_list, 3, candidate.entity_index);
     if (reinterpret_cast<std::uintptr_t>(target) != selected.entity ||

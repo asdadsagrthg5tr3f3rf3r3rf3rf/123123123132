@@ -88,7 +88,7 @@ inline bool history_source_is_current(const LagRecordRing& history, const Histor
             const double delta = double(record.origin[axis]) - previous[axis];
             squared += delta * delta;
         }
-        if (!std::isfinite(squared) || squared > 4096.0 || (record.flags & 4U) ||
+        if (!std::isfinite(squared) || squared > 4096.0 || !(record.flags & 4U) ||
             record.simulation_tick >= previous_tick ||
             (previous_tick - record.simulation_tick) * double(live.interval) > 1.0)
             return false;

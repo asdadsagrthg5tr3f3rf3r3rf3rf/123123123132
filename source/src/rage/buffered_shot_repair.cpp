@@ -199,6 +199,9 @@ const lagcomp::EvaluationState* repair_buffered_shot(client::CommandFrame& frame
         return nullptr;
     command.tick = final_tick;
     (void)local; // Native EDX is overwritten at433C1599 before its first read.
-    return &synchronize_evaluation_state(*choice.candidate, evaluation);
+    synchronize_evaluation_state(*choice.candidate, evaluation);
+    copy_acquisition_evaluation(scratch.selected, evaluation);
+    scratch.selected_candidate = *choice.candidate;
+    return &scratch.selected.native;
 }
 } // namespace skeet::rage

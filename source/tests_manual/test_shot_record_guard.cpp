@@ -1,6 +1,7 @@
 #include "skeet/lagcomp/command_history_window.hpp"
 #include "skeet/lagcomp/history_continuity.hpp"
 #include "skeet/rage/shot_log.hpp"
+#include "skeet/rage/targeting.hpp"
 #include <cassert>
 #include <cstring>
 #include <limits>
@@ -73,6 +74,7 @@ int main() {
     assert(!selected.matches(live));
     live = selected;
     lagcomp::LagRecord newest{}, older{};
+    newest.header.flags = older.header.flags = 4;
     newest.header.simulation_tick = 100;
     newest.header.receive_tick = 102;
     older.header.simulation_tick = 99;
@@ -82,6 +84,10 @@ int main() {
     ring.records[0] = &newest;
     ring.records[1] = &older;
     const auto valid_source = [&] { return lagcomp::history_source_is_current(ring, live, 99, 101); };
+    rage::TargetRecordHistory selection{live.origin, 0, 2, {}};
+    selection.records[0] = &newest.header;
+    selection.records[1] = &older.header;
+    assert(rage::choose_target_record(selection, 99, live.interval).record == &older.header);
     assert(valid_source());
     assert(!lagcomp::history_source_is_current(ring, live, 99, 100));
     older.header.origin[0] = 65;
@@ -89,9 +95,10 @@ int main() {
     older.header.origin[0] = nan;
     assert(!valid_source());
     older.header.origin[0] = 0;
-    newest.header.flags = 4;
-    assert(!valid_source());
     newest.header.flags = 0;
+    assert(!rage::choose_target_record(selection, 99, live.interval).record);
+    assert(!valid_source());
+    newest.header.flags = 4;
     newest.header.simulation_tick = 98;
     assert(!valid_source());
     newest.header.simulation_tick = 100;

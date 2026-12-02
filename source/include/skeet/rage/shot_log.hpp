@@ -72,6 +72,8 @@ struct ShotLogSnapshot {
     int last_known_health = -1, requested_tick = 0, pose_tick = 0, client_tick = 0;
     std::uint32_t weapon = 0, hurt_weapon = 0;
     bool timing_known = false, record_known = false, delay_known = false;
+    int sent_tick = 0;
+    std::array<float, 3> shot_origin{}, aim_point{};
     float yaw = 0;
     double delay_ms = 0, published_at = 0;
     std::uint64_t publication_order = 0;

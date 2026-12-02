@@ -1,5 +1,6 @@
 #include "skeet/client/buffered_shot_command.hpp"
 #include "skeet/rage/buffered_shot_repair.hpp"
+#include "skeet/rage/aim_fire_event.hpp"
 #include "skeet/rage/command_phase6.hpp"
 #include "skeet/rage/feedback_owner.hpp"
 #include "skeet/lagcomp/prediction_scope.hpp"
@@ -133,18 +134,6 @@ void correct_spread(Command& command, const CommandFrame& frame,
     command.angles = direction_angles(direction, b.angle_math);
     normalize(command.angles);
 }
-void refresh_pending_shot(const CommandFrame& frame, const lagcomp::EvaluationState& selected,
-                          const BufferedShotCommandBindings& b) {
-    auto* feedback = rage::feedback_owner_state(b.pending_shots.active);
-    if (!feedback || feedback->pending.empty())
-        return;
-    for (auto& shot : feedback->pending) {
-        if (shot.words[1] == std::uint32_t(frame.command_number_ac)) {
-            rage::shot_capture_target(shot, selected, frame.origin_dc, 1, b.pending_shots);
-            return;
-        }
-    }
-}
 struct PredictionTimeRestore {
     float& time;
     float saved;
@@ -216,8 +205,12 @@ void repair_buffered_shot_commands(BufferedShotCommandOwner& owner, CommandFrame
             raw.predicted = predicted;
             if (auto* feedback = rage::feedback_owner_state(b.pending_shots.active)) {
                 feedback->shot_log.cancel(entry.command);
+                feedback->deferred_aim_events.erase(entry.command);
                 std::erase_if(feedback->pending, [&](const auto& shot) {
-                    return shot.words[1] == std::uint32_t(entry.command);
+                    if (shot.words[1] != std::uint32_t(entry.command)) return false;
+                    feedback->resolver_feedback.erase(
+                        rage::ResolverFeedbackGuard::key(shot.words[1], shot.words[5]));
+                    return true;
                 });
                 std::erase_if(feedback->fire_snapshots, [&](const auto& shot) {
                     return shot.marker == std::uint32_t(entry.command);
@@ -250,10 +243,10 @@ void repair_buffered_shot_commands(BufferedShotCommandOwner& owner, CommandFrame
             cancel();
             continue;
         }
-        refresh_pending_shot(frame, *selected, b);
         const RageVector point{std::bit_cast<float>(selected->words[3]),
                                std::bit_cast<float>(selected->words[4]),
                                std::bit_cast<float>(selected->words[5])};
+        write(&frame, 0xE8, point);
         command.angles =
             direction_angles({point[0] - frame.origin_dc[0], point[1] - frame.origin_dc[1],
                               point[2] - frame.origin_dc[2]},
@@ -270,6 +263,10 @@ void repair_buffered_shot_commands(BufferedShotCommandOwner& owner, CommandFrame
                                   (frame.flags & 0x40000u) != 0, true, b.button_policy,
                                   b.trigonometry);
         sanitize_command(command, (frame.flags & 8u) != 0, b.command_environment);
+        if (!rage::refresh_pending_shot_selection(frame, command, scratch.selected, b.pending_shots)) {
+            cancel();
+            continue;
+        }
         if (b.send_mode)
             rage::publish_command_animation_angles(b.animation_angles, command.number,
                                                    command.angles);
@@ -278,6 +275,15 @@ void repair_buffered_shot_commands(BufferedShotCommandOwner& owner, CommandFrame
         const auto predicted = raw.predicted;
         std::memcpy(&raw, &command, sizeof command);
         raw.predicted = predicted;
+        if (auto* feedback = rage::feedback_owner_state(b.pending_shots.active)) {
+            const auto event = feedback->deferred_aim_events.find(command.number);
+            if (event != feedback->deferred_aim_events.end()) {
+                const auto id = event->second;
+                feedback->deferred_aim_events.erase(event);
+                rage::dispatch_aim_fire_event(feedback->scripts, b.players, frame,
+                    scratch.selected_candidate, scratch.selected, id);
+            }
+        }
     }
     diagnostics.count = 0;
 }

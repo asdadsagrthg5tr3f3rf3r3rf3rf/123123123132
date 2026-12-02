@@ -59,6 +59,7 @@ const lagcomp::EvaluationState& synchronize_evaluation_state(const TargetCandida
 // Projects an existing/restored complete owner without synthesizing its holes.
 void restore_evaluation_state(const lagcomp::EvaluationState&, TargetCandidate&,
                               AcquisitionEvaluation&) noexcept;
+void copy_acquisition_evaluation(AcquisitionEvaluation&, const AcquisitionEvaluation&) noexcept;
 struct AcquisitionWorkItem {
     std::array<std::byte, 36> bytes;
 };
