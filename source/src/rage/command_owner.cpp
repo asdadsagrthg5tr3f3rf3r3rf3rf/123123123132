@@ -260,6 +260,34 @@ void process_rage_command(CommandOwner& owner, client::CommandFrame& original, v
                                                  : current.multiple.records.bone_runtime};
     const auto tail =
         continue_after_target_firing(state, preamble, storage, batch, firing, player, continuation);
+    bool accuracy_valid = true;
+    if (firing.status == TargetFiringStatus::recorded) {
+        if (frame.weapon_address != original.weapon_address || frame.weapon_id_d8 != original.weapon_id_d8)
+            accuracy_valid = false;
+        else if (&frame == &original) {
+            auto* weapon = reinterpret_cast<void*>(std::uintptr_t(frame.weapon_address));
+            const float spread = engine::invoke<float>(weapon, 453);
+            const float inaccuracy = engine::invoke<float>(weapon, 483);
+            accuracy_valid = std::isfinite(spread) && spread >= 0 &&
+                             std::isfinite(inaccuracy) && inaccuracy >= 0;
+            if (accuracy_valid) {
+                if (frame.weapon_id_d8 != 64)
+                    frame.adjusted_spread_160 += spread - frame.spread_d0;
+                frame.spread_d0 = spread;
+                frame.inaccuracy_c4 = inaccuracy;
+            }
+        }
+        accuracy_valid = accuracy_valid && std::isfinite(frame.spread_d0) && frame.spread_d0 >= 0 &&
+            std::isfinite(frame.inaccuracy_c4) && frame.inaccuracy_c4 >= 0;
+        if (accuracy_valid && (state.flags & 0x10U)) {
+            const SpreadParameters parameters{std::uint32_t(frame.weapon_id_d8), std::int32_t(frame.field_b0),
+                frame.spread_d0, frame.inaccuracy_c4, frame.weapon_field_100, frame.pellet_count_19c,
+                owner.preamble.shotgun_patterns, frame.weapon_kind_124};
+            prepare_spread_cache(state.spread, parameters, frame.adjusted_spread_160,
+                std::uint32_t(frame.command_number_ac), true, owner.preamble.spread_tables,
+                owner.preamble.random, owner.preamble.pattern, owner.preamble.trigonometry, true);
+        }
+    }
     finish_rage_command(state, preamble, original, player, owner.tail, tail, [&] {
         if (firing.status != TargetFiringStatus::recorded || !choice.candidate)
             return;
@@ -267,14 +295,14 @@ void process_rage_command(CommandOwner& owner, client::CommandFrame& original, v
         const auto& evaluation = acquisition_evaluation_for(storage, candidate);
         const auto& records = single ? current.single.records : current.multiple.records;
         std::int32_t final_tick;
-        bool accepted = selected_command.number == frame.command_number_ac &&
+        bool accepted = accuracy_valid && selected_command.number == frame.command_number_ac &&
             (selected_command.movement.buttons & (frame.weapon_id_d8 == 64 ? 0x801U : 1U)) &&
             std::all_of(frame.origin_dc.begin(), frame.origin_dc.end(),
                         [](float axis) { return std::isfinite(axis); }) &&
             validate_acquired_shot(candidate, evaluation, frame, records,
                                    owner.post_firing.tick_correction, final_tick) &&
             selected_command.tick == final_tick;
-        if (accepted && frame.origin_dc != evaluated_origin) {
+        if (accepted && (frame.origin_dc != evaluated_origin || (state.flags & 0x10U))) {
             auto scan = scanner;
             scan.origin = frame.origin_dc;
             const FinalTargetContextBindings final{scan, owner.final_target.current_bone_counter,

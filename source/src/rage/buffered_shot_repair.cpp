@@ -6,6 +6,7 @@
 #include "skeet/rage/runtime_owner.hpp"
 #include "skeet/engine/interface_call.hpp"
 #include <bit>
+#include <cmath>
 
 namespace skeet::rage {
 namespace {
@@ -121,10 +122,13 @@ const lagcomp::EvaluationState* repair_buffered_shot(client::CommandFrame& frame
                                       frame.pellet_count_19c,
                                       owner->preamble.shotgun_patterns,
                                       frame.weapon_kind_124};
+    if (!std::isfinite(parameters.spread) || parameters.spread < 0 ||
+        !std::isfinite(parameters.inaccuracy) || parameters.inaccuracy < 0)
+        return nullptr;
     prepare_spread_cache(state.spread, parameters, frame.adjusted_spread_160,
                          std::uint32_t(frame.command_number_ac), (state.flags & 0x10U) != 0,
                          owner->preamble.spread_tables, owner->preamble.random,
-                         owner->preamble.pattern, owner->preamble.trigonometry);
+                         owner->preamble.pattern, owner->preamble.trigonometry, true);
     initialize_historical_bullet(scratch.historical_bullet, diagnostic.bullet,
                                  owner->preamble.settings.automatic_penetration.value != 0);
     storage.queued.clear();
