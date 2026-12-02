@@ -399,6 +399,7 @@ void classify_shot_ray_body(ShotFeedbackState& state, ShotFeedbackRecord& record
         direction = nullptr;
     }
     bool verified_intersection = false;
+    bool clear_path = false;
     bool diagnostic_ray_known = false;
     RageRay diagnostic_ray{};
     std::span<const RageLocalHitbox> diagnostic_hitboxes;
@@ -428,9 +429,12 @@ void classify_shot_ray_body(ShotFeedbackState& state, ShotFeedbackRecord& record
         const RageVector end{(*direction)[0] * ray_range + (*origin)[0],
                              (*direction)[1] * ray_range + (*origin)[1],
                              (*direction)[2] * ray_range + (*origin)[2]};
-        const BallisticFilter filter{nullptr,    0,    0x600400bU,
+        BallisticFilter filter{nullptr,    0,    0x600400bU,
                                      0x600400bU, 1.0f, BallisticFilterKind::reject_players};
-        trace_ballistic_bullet(runtime.ballistics, 0, shot.origin(), end, filter, query);
+        filter.require_confirmed_path = true;
+        const auto damage = trace_ballistic_bullet(runtime.ballistics, 0, *origin, end, filter, query);
+        clear_path = damage > 0 && query.point_count == 0 && !query.trace.start_solid &&
+                     !query.trace.all_solid && finite(end) && query.trace.end == end;
         const RageRay ray{*origin, difference(query.trace.end, *origin)};
         const auto hitboxes = runtime.engine.hitboxes(shot.model(), shot.hitbox_set());
         diagnostic_ray = ray;
@@ -447,7 +451,8 @@ void classify_shot_ray_body(ShotFeedbackState& state, ShotFeedbackRecord& record
             if (!(box.radius > 0.0f))
                 matrix = compose(matrix, hitbox_rotation(box.rotation, runtime.trigonometry));
             RageTrace trace;
-            if (runtime.engine.clip_hitbox(ray, box, matrix, trace) >= 0) {
+            if (runtime.engine.clip_hitbox(ray, box, matrix, trace) >= 0 &&
+                std::isfinite(trace.fraction) && trace.fraction >= 0 && trace.fraction <= 1) {
                 reason = 0;
                 verified_intersection = true;
                 break;
@@ -514,7 +519,7 @@ void classify_shot_ray_body(ShotFeedbackState& state, ShotFeedbackRecord& record
             (state.resolver_feedback.time_flags(rage::ResolverFeedbackGuard::key(
                 record.words[1], record.words[5])).has_value() ||
              !shot_record_expired_body(shot, *feedback_target, runtime, values)),
-        accept_resolver_feedback(state, record, runtime, false), reason == 0};
+        accept_resolver_feedback(state, record, runtime, false), clear_path && reason == 0};
     const bool resolver_miss = evidence.permits_feedback();
     if (!(shot.flags() & 0x20U)) {
         notify_miss(state, shot, reason, runtime, diagnostic_ray_known,
@@ -570,6 +575,7 @@ template <class Values>
 void reconcile_shot_feedback_body(ShotFeedbackState& state, ShotFeedbackRuntime& runtime,
                                   Values& values) {
     auto finish = [&] {
+        state.awaiting_impact_key.reset();
         state.events.feedback.clear();
         state.recent_position_count = 0;
         state.events.has_pending_shots = !state.pending.empty();
@@ -583,8 +589,45 @@ void reconcile_shot_feedback_body(ShotFeedbackState& state, ShotFeedbackRuntime&
         finish();
         return;
     }
+    const auto key_of = [](const ShotFeedbackRecord& item) {
+        return rage::ResolverFeedbackGuard::key(item.words[1], item.words[5]);
+    };
+    const auto& events = state.events.feedback;
+    const auto count_events = [&](events::ShotEventKind kind) {
+        return std::count_if(events.begin(), events.end(), [kind](const auto& e) { return e.kind == kind; });
+    };
+    const bool single_fire = count_events(events::ShotEventKind::fire) == 1;
+    const bool isolated = single_fire && state.pending.size() == 1 && !events.empty() &&
+        events.front().kind == events::ShotEventKind::fire &&
+        events.front().payload[0] == state.pending.front().words[14];
+    if ((!events.empty() && !isolated) || state.pending.size() > 1) {
+        for (const auto& item : state.pending)
+            state.resolver_feedback.invalidate(key_of(item));
+    }
+    const bool same_batch = state.awaiting_impact_key && isolated &&
+        *state.awaiting_impact_key == key_of(state.pending.front());
+    if (state.awaiting_impact_key && !same_batch) {
+        for (const auto& item : state.pending)
+            state.resolver_feedback.invalidate(key_of(item));
+    }
+    if (isolated && (!state.awaiting_impact_key || same_batch) &&
+        state.fire_snapshots.size() == 1 && state.fire_snapshots.front().matches_log_shot(
+            state.pending.front().words[3], {state.pending.front().words[1], state.pending.front().words[5]}) &&
+        !count_events(events::ShotEventKind::hurt) && !count_events(events::ShotEventKind::death) &&
+        events.size() <= 32) {
+        auto shot = ShotRecordView{state.pending.front()};
+        const float age = values.now() - shot.time();
+        if (age >= 0 && age < 0.5f) {
+            state.awaiting_impact_key = key_of(state.pending.front());
+            return;
+        }
+    }
     while (!state.pending.empty()) {
         ShotRecordView shot{state.pending.front()};
+        const float age = values.now() - shot.time();
+        if (same_batch && age >= 0 && age <= 0.5f + values.interval() &&
+            state.awaiting_impact_key == key_of(state.pending.front()))
+            break;
         if (std::fabs(shot.time() - values.now()) < 0.5f)
             break;
         classify_shot_ray_body(state, state.pending.front(), nullptr, nullptr, runtime, values);
@@ -763,12 +806,16 @@ void reconcile_shot_feedback_body(ShotFeedbackState& state, ShotFeedbackRuntime&
             }) == 1 &&
             std::count_if(state.pending.begin(), state.pending.end(),
                 [&](const ShotFeedbackRecord& item) { return item.words[14] == shot.fire_weapon(); }) == 1;
-        const bool matched_packet = unambiguous_fire && has_snapshot && snapshot.matches_log_shot(
+        const bool matched_packet = isolated && unambiguous_fire && has_snapshot && snapshot.matches_log_shot(
             record.words[3], {record.words[1], record.words[5]});
-        if (hurt) {
-            notify_hit(state, shot, *hurt);
+        if (hurt && !(shot.flags() & 0x20U)) {
+            if (integer(hurt->payload[0]) == shot.target() && isolated &&
+                count_events(events::ShotEventKind::hurt) == 1)
+                notify_hit(state, shot, *hurt);
+            else
+                notify_miss(state, shot, 0, runtime);
             if (!(shot.flags() & 0x20U) && matched_packet &&
-                integer(hurt->payload[0]) == shot.target() &&
+                count_events(events::ShotEventKind::hurt) == 1 && integer(hurt->payload[0]) == shot.target() &&
                 accept_resolver_feedback(state, record, runtime, true))
                 confirm_target_hit(target_state(runtime, shot.target()), record);
         } else if (!(shot.flags() & 0x20U)) {
@@ -779,7 +826,11 @@ void reconcile_shot_feedback_body(ShotFeedbackState& state, ShotFeedbackRuntime&
                     packet_origin_used, has_snapshot && !matched_packet);
             }
             classify_shot_ray_body(state, record, origin_argument, direction_argument, runtime,
-                                   values, first_impact && last_impact, origin_log, matched_packet,
+                                   values, first_impact && last_impact, origin_log,
+                                   matched_packet && !count_events(events::ShotEventKind::hurt) &&
+                                       first_impact == last_impact && !packet_origin_used &&
+                                       direction_argument && distance_squared_zyx(difference(
+                                           direction, snapshot.direction)) < 0.0001f,
                                    last_impact ? length(difference(
                                        vector_words(last_impact->payload.data()), origin)) : 0.0f);
         }

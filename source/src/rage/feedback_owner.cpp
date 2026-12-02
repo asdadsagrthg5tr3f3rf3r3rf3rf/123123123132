@@ -194,6 +194,7 @@ public:
         b.state.shot_log.clear();
         b.state.events.shot_log = &b.state.shot_log;
         b.state.pending.clear();
+        b.state.awaiting_impact_key.reset();
         b.state.deferred_aim_events.clear();
         b.state.resolver_feedback.clear();
         b.state.events.has_pending_shots = false;
@@ -296,6 +297,7 @@ FeedbackPacketOffsets feedback_packet_offsets(const engine::NativeOffsetStorage&
 void reset_feedback_owner(FeedbackOwner& owner) noexcept {
     auto& state = owner.bindings.state;
     state.pending.clear();
+    state.awaiting_impact_key.reset();
     state.deferred_aim_events.clear();
     state.resolver_feedback.clear();
     state.shot_log.clear();

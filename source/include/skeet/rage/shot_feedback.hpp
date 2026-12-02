@@ -87,6 +87,7 @@ struct ShotFeedbackState {
     rage::ShotLogBook shot_log; // source diagnostics, never serialized into native records
     script::Bridge& scripts;
     std::vector<ShotFeedbackRecord> pending;
+    std::optional<std::uint64_t> awaiting_impact_key;
     std::unordered_map<std::int32_t, std::int32_t> deferred_aim_events;
     rage::ResolverFeedbackGuard resolver_feedback;
     std::deque<QueuedShotFireSnapshot> fire_snapshots;

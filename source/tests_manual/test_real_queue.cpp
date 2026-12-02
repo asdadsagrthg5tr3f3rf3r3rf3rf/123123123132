@@ -1,0 +1,118 @@
+#include "skeet/rage/shot_feedback.hpp"
+#include "skeet/rage/settings.hpp"
+#include "skeet/misc/logs.hpp"
+#include <cassert>
+#include <bit>
+#include <cmath>
+#include <cstdlib>
+#include <cstdio>
+using namespace skeet;
+namespace skeet::script {
+int dispatch_aim_hit(Bridge&,const AimShot&,std::int32_t,std::int32_t,std::int32_t){return 0;}
+int dispatch_aim_miss(Bridge&,const AimShot&,std::uint32_t){return 0;}
+}
+namespace skeet::rage { void log_spread_miss(const ShotLogSettings&,misc::NormalLog&){} }
+namespace skeet::misc { void NormalLog::console_format(const char*,...){} }
+namespace skeet::resolver_runtime {
+std::uint8_t choose_next_resolver_attempt(const AttemptOwner&, const AttemptShot&, float,bool,const RageVector*,const RageVector*,const AttemptEngineBinding&){return 2;}
+}
+namespace skeet { ConfigLink* find_config(ConfigLink&,std::uint32_t) noexcept {return nullptr;} }
+namespace skeet::misc {void NormalLog::write(std::string_view) {}}
+bool blocked = false;
+namespace skeet {
+std::int32_t trace_ballistic_bullet(BallisticEngine&,BallisticEntity,const BallisticVector&,const BallisticVector& end,const BallisticFilter&,BallisticQuery& q){q.trace.end=end;return blocked ? 0 : 20;}
+}
+struct Ball: BallisticEngine {
+ int filter_type(const BallisticFilter&)override{return 0;} void bind_source(const BallisticFilter&,BallisticEntity)override{} void bind_last_hit(const BallisticFilter&,BallisticEntity)override{}
+ bool accepts(const BallisticFilter&,BallisticEntity,std::uint32_t)override{return false;} std::uint32_t point_contents(const BallisticVector&,std::uint32_t,bool)override{return 0;}
+ void trace_ray(const BallisticTraceRequest&,BallisticTrace&)override{} void clip_ray_to_entity(const BallisticRay&,std::uint32_t,BallisticEntity,BallisticTrace&)override{}
+ PenetrationSurface surface(std::int16_t)override{return {};} BallisticEntity entity(int)override{return 0;} int maximum_clients()override{return 64;}
+ BallisticEntityInfo entity_info(BallisticEntity)override{return {};} BallisticEntityInfo clip_entity_info(BallisticEntity)override{return {};}
+ BallisticBreakableInfo breakable_info(BallisticEntity)override{return {};} BallisticModelInfo model_info(int)override{return {};}
+ std::uint8_t damage_mode(BallisticEntity)override{return 0;} void set_damage_mode(BallisticEntity,std::uint8_t)override{}
+ bool has_engine_breakable_callback()override{return false;} bool engine_breakable(BallisticEntity)override{return false;} BallisticRules rules()override{return {};}
+};
+struct Engine: ShotFeedbackEngine {
+ int current_command()override{return 100;} int local_player_index()override{return 1;} float engine_time()override{return 10;}
+ ShotFeedbackEntity local_player()override{return {};} ShotFeedbackEntity entity_by_index(int)override{ShotFeedbackEntity e; e.exists=true;return e;}
+ ShotFeedbackEntity entity_by_handle(std::uint32_t)override{ShotFeedbackEntity r;r.exists=true;r.health=100;r.hidden=false;return r;}
+ std::span<const RageLocalHitbox> hitboxes(int,int)override{static RageLocalHitbox box{1,{},{},{},1,nullptr};return {&box,1};}
+ int clip_hitbox(const RageRay&,const RageLocalHitbox&,const Matrix3x4&,RageTrace&)override{return 0;}
+};
+void* alloc(void*,std::uint32_t,std::size_t n){return std::calloc(1,n+32768);} unsigned char dealloc(void*,std::uint32_t,void*p){std::free(p);return 1;}
+ShotFeedbackRecord shot(int target,int id){ ShotFeedbackRecord r{}; r.words[0]=0x100; r.words[3]=20; r.words[4]=std::bit_cast<unsigned>(10.f);r.words[5]=id;r.words[7]=0xffffffff; r.words[8]=0xffffffff; r.words[14]=11;r.words[15]=22;r.state.words[1]=target;r.state.record.header.resolver_index=1;r.state.record.header.resolver_mode=1; return r;}
+events::ShotEvent fire(unsigned w=11){events::ShotEvent e{};e.kind=events::ShotEventKind::fire;e.payload[0]=w;return e;}
+events::ShotEvent hurt(unsigned t){events::ShotEvent e{};e.kind=events::ShotEventKind::hurt;e.payload[0]=t;e.payload[1]=1;e.payload[2]=42;e.payload[3]=22;return e;}
+events::ShotEvent death(unsigned t){events::ShotEvent e{};e.kind=events::ShotEventKind::death;e.payload[0]=t;return e;}
+events::ShotEvent impact(){events::ShotEvent e{};e.kind=events::ShotEventKind::impact;e.payload[0]=std::bit_cast<unsigned>(100.f);return e;}
+int main(){
+ events::StandaloneEventNameStorage names;script::Bridge bridge(names.storage()); ShotFeedbackState s(bridge); Ball b;Engine e;
+ engine::JobMemory mem{alloc,dealloc,reinterpret_cast<void*>(1),nullptr};client::PlayerStateCache cache(mem);players::State players{};misc::NormalLog log{};RageTrigonometry trig{std::sin,std::cos};resolver_runtime::AttemptEngine ae{};
+ ShotFeedbackRuntime rt{b,e,ae,trig,cache,players,log};rt.now=10;rt.interval=1.f/64;rt.receive_interval=1.f/64;rt.update_rate=64;rt.interpolation_ratio=1;s.events.enabled=true;
+ auto* a = cache.get(2);
+ a->history_continuity.observe(1000, 22, 100, 100, rt.interval, {});
+ auto begin = [&](int id) {
+     rt.now = 10;
+     s.notices.clear();
+     a->native.resolver_slots[1].attempt = 1;
+     players.records[2].adjustments.correction_active = 0;
+     auto r = shot(2,id);
+     r.words[1] = r.words[3];
+     r.words[29] = std::bit_cast<unsigned>(200.f);
+     r.state.record.header.flags = 4;
+     s.pending = {r};
+     QueuedShotFireSnapshot packet{};
+     packet.marker = 20;
+     packet.direction = {1,0,0};
+     packet.log_key = FireSnapshotLogKey{20,unsigned(id)};
+     s.fire_snapshots = {packet};
+     s.resolver_feedback.capture(rage::ResolverFeedbackGuard::key(20,id),
+         {2,22,a->history_continuity.generation,0,1,1});
+     s.events.feedback = {fire()};
+ };
+ auto run = [&] { reconcile_shot_feedback(s,rt); };
+ auto unchanged = [&] {
+     assert(!players.records[2].adjustments.correction_active);
+     assert(a->native.resolver_slots[1].attempt == 1);
+ };
+ for (int id=1; id<=4; ++id) {
+     begin(id);
+     run();
+     assert(s.notices.empty() && s.pending.size()==1);
+     rt.now=10.1f;
+     s.events.feedback.push_back(impact());
+     run();
+     unchanged();
+     if (id==2) s.events.feedback.push_back(hurt(3));
+     if (id==3) s.events.feedback.push_back(impact());
+     blocked = id==4;
+     rt.now=10.5f;
+     run();
+     assert(s.pending.empty() && s.notices.size()==1);
+     if (id==1) {
+         assert(players.records[2].adjustments.correction_active);
+         assert(a->native.resolver_slots[1].attempt==2);
+     } else unchanged();
+ }
+ blocked = false;
+ begin(5);
+ s.pending.push_back(shot(3,6));
+ s.events.feedback = {fire(),impact(),fire(),impact()};
+ run();
+ unchanged();
+ assert(s.pending.empty());
+ begin(7);
+ run();
+ s.events.feedback.push_back(hurt(2));
+ run();
+ assert(s.notices.size()==1 && s.notices.front().kind==ShotFeedbackNoticeKind::hit);
+ begin(8);
+ s.events.feedback = {fire(99)};
+ run();
+ s.events.feedback = {fire(),impact()};
+ run();
+ rt.now=11;
+ run();
+ unchanged();
+ puts("real_queue PASS");
+}

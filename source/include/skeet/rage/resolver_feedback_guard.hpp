@@ -83,6 +83,10 @@ public:
         applied_[current.target] = entry.sequence;
         return true;
     }
+    void invalidate(std::uint64_t key) {
+        if (const auto it = pending_.find(key); it != pending_.end())
+            it->second.consumed = true;
+    }
     void erase(std::uint64_t key) { pending_.erase(key); }
     void clear() { pending_.clear(); applied_.fill(0); }
 };
