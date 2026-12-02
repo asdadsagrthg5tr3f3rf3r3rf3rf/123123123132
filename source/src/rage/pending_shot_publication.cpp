@@ -220,7 +220,9 @@ bool publish_pending_shot(const client::CommandFrame& frame, const lagcomp::Eval
             ResolverFeedbackGuard::key(shot.words[1], shot.words[5]),
             {source.words[1], target->history_continuity.handle,
              target->history_continuity.generation, source.record.header.simulation_tick,
-             source.record.header.resolver_index, source.record.header.resolver_mode});
+             source.record.header.resolver_index, source.record.header.resolver_mode},
+            selection && command ? shot_time_flags(selection->backtrack_audit, command->number,
+                selection->requested_tick, source.record.header.simulation_tick) : std::nullopt);
     }
     auto& log_book = feedback_owner_state(bindings.active)->shot_log;
     if (log_book.enabled()) {
@@ -274,7 +276,9 @@ bool refresh_pending_shot_selection(const client::CommandFrame& frame, const cli
     const auto key = ResolverFeedbackGuard::key(replacement.words[1], replacement.words[5]);
     if (!feedback->resolver_feedback.replace(key,
         {selection.native.words[1], history.handle, history.generation, record.simulation_tick,
-         record.resolver_index, record.resolver_mode}))
+         record.resolver_index, record.resolver_mode},
+        shot_time_flags(selection.backtrack_audit, command.number, selection.requested_tick,
+                        record.simulation_tick)))
         return false;
     *found = replacement;
     if (auto* snapshot = feedback->shot_log.find(command.number, integer(replacement.words[5]))) {

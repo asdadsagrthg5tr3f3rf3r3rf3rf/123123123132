@@ -511,7 +511,9 @@ void classify_shot_ray_body(ShotFeedbackState& state, ShotFeedbackRecord& record
         matched_fire, confirmed_impact && std::isfinite(impact_distance) && impact_distance > 0,
         verified_intersection, (record.state.record.header.flags & 4u) != 0,
         feedback_target && !(shot.flags() & 0x1Eu) &&
-            !shot_record_expired_body(shot, *feedback_target, runtime, values),
+            (state.resolver_feedback.time_flags(rage::ResolverFeedbackGuard::key(
+                record.words[1], record.words[5])).has_value() ||
+             !shot_record_expired_body(shot, *feedback_target, runtime, values)),
         accept_resolver_feedback(state, record, runtime, false), reason == 0};
     const bool resolver_miss = evidence.permits_feedback();
     if (!(shot.flags() & 0x20U)) {
@@ -646,7 +648,12 @@ void reconcile_shot_feedback_body(ShotFeedbackState& state, ShotFeedbackRuntime&
                     continue;
                 }
             }
-            validate_shot_record(record, runtime, values);
+            const auto time_flags = state.resolver_feedback.time_flags(
+                rage::ResolverFeedbackGuard::key(record.words[1], record.words[5]));
+            if (time_flags)
+                shot.flags() |= *time_flags;
+            else
+                validate_shot_record(record, runtime, values);
         }
         ++index;
     }

@@ -1,5 +1,8 @@
 #pragma once
+#include "skeet/lagcomp/backtrack_range_audit.hpp"
 #include <array>
+#include <cmath>
+#include <optional>
 #include <cstdint>
 #include <unordered_map>
 
@@ -12,11 +15,26 @@ struct ResolverShotIdentity {
     std::uint8_t mode = 0, attempt = 0;
     bool operator==(const ResolverShotIdentity&) const = default;
 };
+inline std::optional<unsigned> shot_time_flags(const lagcomp::BacktrackRangeAudit& audit,
+                                               int command, int requested, int prepared) noexcept {
+    const auto& timing = audit.selection;
+    if (!audit.captured || audit.command_number != command || !audit.selection_succeeded ||
+        !timing.adaptive || !timing.window_valid || timing.arrival_tick <= 0 || !std::isfinite(timing.interval) ||
+        timing.interval <= 0 || !std::isfinite(timing.correction_seconds))
+        return std::nullopt;
+    unsigned flags = 0;
+    if (requested < timing.window_first || requested > timing.window_last) flags |= 2U;
+    const double age = (std::int64_t(timing.arrival_tick) - requested) * double(timing.interval);
+    if (std::abs(age - timing.correction_seconds) > 0.2) flags |= 4U;
+    if (timing.adaptive && requested != prepared) flags |= 0x10U;
+    return flags;
+}
 class ResolverFeedbackGuard {
     struct Entry {
         ResolverShotIdentity identity;
         std::uint64_t sequence;
         bool consumed = false;
+        std::optional<unsigned> time_flags;
     };
     std::unordered_map<std::uint64_t, Entry> pending_;
     std::array<std::uint64_t, 65> applied_{};
@@ -25,24 +43,31 @@ public:
     static std::uint64_t key(std::uint32_t command, std::uint32_t id) noexcept {
         return (std::uint64_t(command) << 32) | id;
     }
-    void capture(std::uint64_t key, ResolverShotIdentity identity) {
+    void capture(std::uint64_t key, ResolverShotIdentity identity,
+                 std::optional<unsigned> time_flags = std::nullopt) {
         // An ambiguous/reused pending key must never authorize feedback.
         if (auto found = pending_.find(key); found != pending_.end()) {
             found->second.consumed = true;
             return;
         }
-        pending_.emplace(key, Entry{identity, ++sequence_, false});
+        pending_.emplace(key, Entry{identity, ++sequence_, false, time_flags});
     }
-    bool replace(std::uint64_t key, ResolverShotIdentity identity) {
+    bool replace(std::uint64_t key, ResolverShotIdentity identity,
+                 std::optional<unsigned> time_flags = std::nullopt) {
         auto found = pending_.find(key);
         if (found == pending_.end()) {
-            capture(key, identity);
+            capture(key, identity, time_flags);
             return true;
         }
         if (found->second.consumed)
             return false;
         found->second.identity = identity;
+        found->second.time_flags = time_flags;
         return true;
+    }
+    std::optional<unsigned> time_flags(std::uint64_t key) const {
+        const auto found = pending_.find(key);
+        return found == pending_.end() ? std::nullopt : found->second.time_flags;
     }
     bool matches(std::uint64_t key, const ResolverShotIdentity& current) const {
         const auto found = pending_.find(key);
