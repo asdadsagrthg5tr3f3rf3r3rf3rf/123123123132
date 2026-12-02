@@ -119,7 +119,7 @@ void predict_stop(PreambleState& state, PreambleResult& preamble, AcquisitionSto
         const FinalTargetContextBindings final{after_scan.scanner,
                                                b.final_target.current_bone_counter,
                                                b.final_target.settings_menu, b.final_target.jobs,
-                                               stop_reached ? &state.spread.compensated : nullptr};
+                                               stop_reached ? &state.spread.compensated : &state.spread.primary};
         if (!(state.flags & 0x10U) || evaluate_final_target(frame, state, candidate, evaluation, state.flags, final,
                                   chance)) {
             state.flags |= 0x180U;

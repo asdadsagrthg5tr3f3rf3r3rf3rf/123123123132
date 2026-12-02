@@ -463,9 +463,6 @@ bool evaluate_target_hitchance_impl(FinalHitchanceContext& context,
     }
     const auto hitgroup = producer ? read<std::int32_t>(producer->selected_descriptor, 4)
                                    : candidate.primary.hitgroup;
-    if (producer)
-        context.samples = (context.context_flags & 8U) ? producer->state.spread.compensated
-                                                       : producer->state.spread.primary;
     FinalHitchanceSample input{context.weapon,
                                context.weapon_item_offset,
                                context.allow_penetration,

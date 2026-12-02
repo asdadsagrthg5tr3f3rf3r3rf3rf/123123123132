@@ -35,7 +35,7 @@ struct Ball: BallisticEngine {
 struct Engine: ShotFeedbackEngine {
  int current_command()override{return 100;} int local_player_index()override{return 1;} float engine_time()override{return 10;}
  ShotFeedbackEntity local_player()override{return {};} ShotFeedbackEntity entity_by_index(int)override{ShotFeedbackEntity e; e.exists=true;return e;}
- ShotFeedbackEntity entity_by_handle(std::uint32_t)override{ShotFeedbackEntity r;r.exists=true;r.health=100;r.hidden=false;return r;}
+ ShotFeedbackEntity entity_by_handle(std::uint32_t id)override{ShotFeedbackEntity r;r.exists=true;if(id==99)r.life_id=8;r.health=100;r.hidden=false;return r;}
  std::span<const RageLocalHitbox> hitboxes(int,int)override{static RageLocalHitbox box{1,{},{},{},1,nullptr};return {&box,1};}
  int clip_hitbox(const RageRay&,const RageLocalHitbox&,const Matrix3x4&,RageTrace&)override{return 0;}
 };
@@ -131,5 +131,34 @@ int main(){
  assert(s.notices.size()==1 && s.notices.front().kind==ShotFeedbackNoticeKind::hit);
  assert(s.pending.size()==1 && s.pending.front().words[5]==10);
  assert(s.fire_snapshots.size()==1 && s.fire_snapshots.front().marker==21);
+ for (int victim : {1, 2}) {
+     begin(11 + victim);
+     s.events.feedback = {fire(), impact(), death(victim)};
+     run();
+     assert(s.notices.size() == 1 && s.notices.front().reason == 3);
+     unchanged();
+ }
+ begin(15);
+ s.events.feedback = {fire(), death(2), hurt(2)};
+ run();
+ assert(s.notices.size() == 1 && s.notices.front().kind == ShotFeedbackNoticeKind::hit);
+ begin(16);
+ s.events.feedback = {fire(), death(3)};
+ run();
+ assert(s.notices.empty());
+ begin(17);
+ s.pending.front().words[0] = 0;
+ s.pending.front().words[7] = 99;
+ s.pending.front().words[8] = 7;
+ s.events.feedback = {fire(),hurt(2),death(2)};
+ run();
+ assert(s.notices.size()==1 && s.notices.front().kind==ShotFeedbackNoticeKind::hit);
+ begin(18);
+ s.pending.front().words[0] = 0;
+ s.pending.front().words[7] = 99;
+ s.pending.front().words[8] = 7;
+ s.events.feedback.clear();
+ run();
+ assert(s.notices.size()==1 && s.notices.front().reason==4);
  puts("real_queue PASS");
 }

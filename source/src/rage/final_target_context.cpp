@@ -242,7 +242,7 @@ bool evaluate_final_target(client::CommandFrame& frame, PreambleState& state,
         .direction_filter = {},
         .projected_filter = {},
         .teammate_filter = {},
-        .samples = bindings.samples ? *bindings.samples : state.spread.primary,
+        .samples = final_spread_samples(state.spread, (context_flags & 8U) != 0, bindings.samples),
         .settings_menu = bindings.settings_menu,
         .jobs = bindings.jobs,
     };

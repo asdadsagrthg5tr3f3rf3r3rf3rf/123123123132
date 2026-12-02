@@ -84,6 +84,11 @@ struct SpreadCache {
     std::array<RageSpreadSample, 128> compensated;
     std::uint32_t generation;
 };
+inline const std::array<RageSpreadSample, 128>& final_spread_samples(
+    const SpreadCache& cache, bool compensated, const std::array<RageSpreadSample, 128>* selected) {
+    if (selected) return *selected;
+    return compensated ? cache.compensated : cache.primary;
+}
 // Full preparation loop 433C1977..433C1B9A. Enabled is context flags +178 mask10;
 // generation is the weapon marker +AC, cached at aim context +1C4. combined_spread
 // is weapon context +160; compensated inaccuracy is combined_spread - spread.

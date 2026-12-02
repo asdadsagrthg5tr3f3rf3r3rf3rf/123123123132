@@ -133,9 +133,6 @@ bool shot_capture_target(ShotFeedbackRecord& destination, const lagcomp::Evaluat
             identity->entity != reinterpret_cast<std::uintptr_t>(target) || identity->handle != handle)
             return false;
     }
-    destination.words[7] = handle;
-    destination.words[8] = convar_nonzero(bindings.life_count_convar)
-        ? UINT32_MAX : field<std::uint32_t>(target, bindings.offsets.life_count) - 1U;
     destination.words[0] = (destination.words[0] & ~1U) | low_flags;
     destination.words[6] =
         std::uint32_t(lagcomp::time_to_tick(*bindings.prediction_time, *bindings.interval));
@@ -196,6 +193,9 @@ bool publish_pending_shot(const client::CommandFrame& frame, const lagcomp::Eval
             shot.words[14] = events::event_hash(name);
         if (const auto* name = engine::invoke<const char*>(weapon, 143))
             shot.words[15] = events::event_hash(weapon_prefix(name) ? name + 7 : name);
+        shot.words[7] = *engine::invoke<const std::uint32_t*>(weapon, 2);
+        shot.words[8] = convar_nonzero(bindings.life_count_convar) ? UINT32_MAX :
+            field<std::uint32_t>(weapon, bindings.offsets.life_count) - 1U;
         capture_weapon_bullet(bindings.weapon_system, std::uint16_t(frame.weapon_id_d8),
                               shot.words.data() + 27);
         shot.words[21] = frame.field_100;

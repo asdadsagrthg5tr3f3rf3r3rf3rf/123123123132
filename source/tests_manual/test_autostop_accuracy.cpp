@@ -19,5 +19,9 @@ int main() {
     assert(refresh(true));
     for (const auto& sample : cache.primary)
         assert(sample.first == .125f && sample.second == .015625f);
+    assert(&final_spread_samples(cache, true, &cache.primary) == &cache.primary);
+    assert(&final_spread_samples(cache, false, &cache.compensated) == &cache.compensated);
+    assert(&final_spread_samples(cache, true, nullptr) == &cache.compensated);
+    assert(&final_spread_samples(cache, false, nullptr) == &cache.primary);
     assert(cache.generation == 51);
 }

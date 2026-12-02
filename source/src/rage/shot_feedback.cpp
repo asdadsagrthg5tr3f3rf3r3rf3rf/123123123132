@@ -263,8 +263,8 @@ void validate_shot_record(ShotFeedbackRecord& record, ShotFeedbackRuntime& runti
         return;
     if (shot_record_expired_body(shot, target, runtime, values))
         shot.flags() |= 2U;
-    if (shot.target_handle() != 0xffffffffU) {
-        const auto entity = runtime.engine.entity_by_handle(shot.target_handle());
+    if (shot.shot_weapon_handle() != 0xffffffffU) {
+        const auto entity = runtime.engine.entity_by_handle(shot.shot_weapon_handle());
         if (entity.exists) {
             const float lerp = values.lerp();
             float correct = maximum_number(values.correction_minimum(), lerp) +
@@ -309,7 +309,7 @@ float ShotRecordView::time() const noexcept {
 std::int32_t ShotRecordView::shot_tick() const noexcept {
     return integer(record.words[6]);
 }
-std::int32_t ShotRecordView::target_life_id() const noexcept {
+std::int32_t ShotRecordView::expected_ammunition() const noexcept {
     return integer(record.words[8]);
 }
 RageVector ShotRecordView::origin() const noexcept {
@@ -597,6 +597,22 @@ void reconcile_shot_feedback_body(ShotFeedbackState& state, ShotFeedbackRuntime&
         return std::count_if(events.begin(), events.end(), [kind](const auto& e) { return e.kind == kind; });
     };
     const bool single_fire = count_events(events::ShotEventKind::fire) == 1;
+    const int local_index = runtime.engine.local_player_index();
+    const auto relevant_death = [&](const ShotRecordView& shot) {
+        return std::any_of(events.begin(), events.end(), [&](const auto& event) {
+            return event.kind == events::ShotEventKind::death &&
+                (integer(event.payload[0]) == shot.target() || integer(event.payload[0]) == local_index);
+        });
+    };
+    if (single_fire && state.pending.size() == 1 && count_events(events::ShotEventKind::hurt) == 1 &&
+        relevant_death(ShotRecordView{state.pending.front()}) &&
+        std::any_of(events.begin(), events.end(), [&](const auto& e) {
+            return e.kind == events::ShotEventKind::hurt && e.payload[0] == state.pending.front().state.words[1] &&
+                   e.payload[3] == state.pending.front().words[15];
+        })) {
+        std::stable_partition(state.events.feedback.begin(), state.events.feedback.end(),
+            [](const auto& e) { return e.kind != events::ShotEventKind::death; });
+    }
     const auto* front = state.pending.empty() ? nullptr : &state.pending.front();
     const bool same_key = front && state.awaiting_impact_key == key_of(*front);
     const bool keyed_packet = front && !state.fire_snapshots.empty() &&
@@ -609,7 +625,7 @@ void reconcile_shot_feedback_body(ShotFeedbackState& state, ShotFeedbackRuntime&
     if (front && !events.empty() && !isolated)
         state.resolver_feedback.invalidate(key_of(*front));
     if (isolated && keyed_packet && (!state.awaiting_impact_key || same_batch) &&
-        !count_events(events::ShotEventKind::hurt) && !count_events(events::ShotEventKind::death) &&
+        !count_events(events::ShotEventKind::hurt) && !relevant_death(ShotRecordView{state.pending.front()}) &&
         events.size() <= 32) {
         auto shot = ShotRecordView{state.pending.front()};
         const float age = values.now() - shot.time();
@@ -624,7 +640,7 @@ void reconcile_shot_feedback_body(ShotFeedbackState& state, ShotFeedbackRuntime&
         if (same_batch && age >= 0 && age <= 0.5f + values.interval() &&
             state.awaiting_impact_key == key_of(state.pending.front()))
             break;
-        if (std::fabs(shot.time() - values.now()) < 0.5f)
+        if (relevant_death(shot) || std::fabs(shot.time() - values.now()) < 0.5f)
             break;
         classify_shot_ray_body(state, state.pending.front(), nullptr, nullptr, runtime, values);
         erase_shot(state, 0);
@@ -666,21 +682,13 @@ void reconcile_shot_feedback_body(ShotFeedbackState& state, ShotFeedbackRuntime&
                 }
             }
             const auto local = runtime.engine.local_player();
-            if (!local.hidden && shot.target_handle() != 0xffffffffU &&
-                shot.target_life_id() != -1) {
-                const auto entity = runtime.engine.entity_by_handle(shot.target_handle());
-                if (entity.exists && entity.life_id != -1 &&
-                    entity.life_id > shot.target_life_id()) {
-                    const bool target_death_event_pending = std::any_of(
-                        state.events.feedback.begin(), state.events.feedback.end(),
-                        [&](const events::ShotEvent& event) {
-                            return event.kind == events::ShotEventKind::death &&
-                                event.payload[0] == std::uint32_t(shot.target());
-                        });
+            if (!local.hidden && shot.shot_weapon_handle() != 0xffffffffU &&
+                shot.expected_ammunition() != -1) {
+                const auto entity = runtime.engine.entity_by_handle(shot.shot_weapon_handle());
+                if (entity.exists && entity.life_id != -1 && entity.life_id > shot.expected_ammunition() &&
+                    !relevant_death(shot) && batch_key != key_of(record)) {
                     if (!(shot.flags() & 0x20U)) {
-                        // Prefer the concrete death event when it is already queued;
-                        // life-id advancement alone remains the unregistered-shot trigger.
-                        notify_miss(state, shot, target_death_event_pending ? 3u : 4u, runtime);
+                        notify_miss(state, shot, 4, runtime);
                         shot.flags() |= 0x20U;
                     }
                     erase_shot(state, index);
@@ -761,6 +769,11 @@ void reconcile_shot_feedback_body(ShotFeedbackState& state, ShotFeedbackRuntime&
             } else if (following.kind == events::ShotEventKind::hurt) {
                 if (following.payload[3] == shot.hurt_weapon())
                     hurt = &following;
+            } else if (isolated && following.kind == events::ShotEventKind::death &&
+                       integer(following.payload[0]) != local_index &&
+                       integer(following.payload[0]) != shot.target()) {
+                ++event_index;
+                continue;
             } else
                 break;
             ++event_index;
@@ -809,6 +822,9 @@ void reconcile_shot_feedback_body(ShotFeedbackState& state, ShotFeedbackRuntime&
                 count_events(events::ShotEventKind::hurt) == 1 && integer(hurt->payload[0]) == shot.target() &&
                 accept_resolver_feedback(state, record, runtime, true))
                 confirm_target_hit(target_state(runtime, shot.target()), record);
+        } else if (!(shot.flags() & 0x20U) && relevant_death(shot)) {
+            notify_miss(state, shot, 3, runtime);
+            shot.flags() |= 0x20U;
         } else if (!(shot.flags() & 0x20U)) {
             rage::ShotOriginLog origin_log;
             if (state.shot_log.enabled()) {

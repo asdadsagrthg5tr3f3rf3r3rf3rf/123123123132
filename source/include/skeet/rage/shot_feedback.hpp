@@ -33,10 +33,10 @@ struct ShotRecordView {
     std::int32_t command() const noexcept;
     float time() const noexcept;
     std::int32_t shot_tick() const noexcept;
-    std::uint32_t target_handle() const noexcept {
+    std::uint32_t shot_weapon_handle() const noexcept {
         return record.words[7];
     }
-    std::int32_t target_life_id() const noexcept;
+    std::int32_t expected_ammunition() const noexcept;
     RageVector origin() const noexcept;
     std::int32_t model() const noexcept;
     std::int32_t hitbox_set() const noexcept;

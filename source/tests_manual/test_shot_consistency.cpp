@@ -91,12 +91,14 @@ int main() {
     history.observe(reinterpret_cast<std::uintptr_t>(&first), first.handle, 128, 125, interval, {});
     frozen.selected_history = history;
     ShotFeedbackRecord pending{};
+    pending.words[7] = 99;
+    pending.words[8] = 6;
     pending.words[1] = 500;
     pending.words[5] = 42;
     const RageVector origin{10, 20, 30};
     assert(rage::shot_capture_target(pending, frozen.native, origin, 0, bindings, &frozen.selected_history));
     assert(pending.words[1] == 500 && pending.words[5] == 42);
-    assert(pending.words[7] == 123 && pending.words[8] == 7);
+    assert(pending.words[7] == 99 && pending.words[8] == 6);
     assert(pending.words[12] == 4 && pending.words[13] == 2);
     assert(std::bit_cast<float>(pending.words[11]) == 30);
     assert(std::memcmp(&pending.state, &frozen.native, sizeof frozen.native) == 0);
@@ -119,7 +121,7 @@ int main() {
     const RageVector moved{11, 22, 33};
     assert(rage::shot_capture_target(pending, frozen.native, moved, 1, bindings, &next_history));
     assert(pending.words[1] == 500 && pending.words[5] == 42);
-    assert(pending.words[7] == 456 && pending.words[8] == 12);
+    assert(pending.words[7] == 99 && pending.words[8] == 6);
     assert(pending.state.words[1] == 3 && pending.state.record.header.simulation_tick == 126);
     assert(pending.state.record.matrices[0].rows[0][0] == 12);
     assert(std::bit_cast<float>(pending.state.words[3]) == 77);
@@ -165,7 +167,7 @@ int main() {
     frozen.native.words[45] = 126;
     assert(rage::refresh_pending_shot_selection(frame, command, frozen, bindings));
     const auto& updated = feedback.pending.front();
-    assert(updated.words[1] == 500 && updated.words[5] == 42 && updated.words[7] == 456);
+    assert(updated.words[1] == 500 && updated.words[5] == 42 && updated.words[7] == 99);
     assert(std::memcmp(&updated.state, &frozen.native, sizeof frozen.native) == 0);
     assert(std::bit_cast<float>(updated.words[11]) == moved[2]);
     assert(std::memcmp(&feedback.pending.back(), &unrelated, sizeof unrelated) == 0);
