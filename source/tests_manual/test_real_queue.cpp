@@ -14,7 +14,7 @@ int dispatch_aim_miss(Bridge&,const AimShot&,std::uint32_t){return 0;}
 namespace skeet::rage { void log_spread_miss(const ShotLogSettings&,misc::NormalLog&){} }
 namespace skeet::misc { void NormalLog::console_format(const char*,...){} }
 namespace skeet::resolver_runtime {
-std::uint8_t choose_next_resolver_attempt(const AttemptOwner&, const AttemptShot&, float,bool,const RageVector*,const RageVector*,const AttemptEngineBinding&){return 2;}
+std::uint8_t choose_next_resolver_attempt(const AttemptOwner&, const AttemptShot& shot, float,bool,const RageVector*,const RageVector*,const AttemptEngineBinding&){assert(shot.distance == 100.f);return 2;}
 }
 namespace skeet { ConfigLink* find_config(ConfigLink&,std::uint32_t) noexcept {return nullptr;} }
 namespace skeet::misc {void NormalLog::write(std::string_view) {}}
@@ -114,5 +114,22 @@ int main(){
  rt.now=11;
  run();
  unchanged();
+ begin(9);
+ s.events.feedback.push_back(impact());
+ run();
+ auto second = shot(3,10);
+ second.words[1] = second.words[3] = 21;
+ s.pending.push_back(second);
+ QueuedShotFireSnapshot packet{};
+ packet.marker = 21;
+ packet.log_key = FireSnapshotLogKey{21,10};
+ s.fire_snapshots.push_back(packet);
+ run();
+ assert(s.notices.empty() && s.pending.size()==2);
+ s.events.feedback.push_back(hurt(2));
+ run();
+ assert(s.notices.size()==1 && s.notices.front().kind==ShotFeedbackNoticeKind::hit);
+ assert(s.pending.size()==1 && s.pending.front().words[5]==10);
+ assert(s.fire_snapshots.size()==1 && s.fire_snapshots.front().marker==21);
  puts("real_queue PASS");
 }

@@ -544,7 +544,7 @@ void classify_shot_ray_body(ShotFeedbackState& state, ShotFeedbackRecord& record
     if (!(shot.flags() & 0x40U)) {
         const resolver_runtime::AttemptShot attempt_shot{
             record.state.record, shot.flags(), shot.shot_flags(), std::uint32_t(shot.target()),
-            real(record.words[29])};
+            length(diagnostic_ray.delta)};
         const auto next = resolver_runtime::choose_next_resolver_attempt(
             {target_field<float>(target, 0x88), target_field<float>(target, 0x1a0)}, attempt_shot,
             values.now(), values.enabled(state), origin, direction, runtime.attempt_engine);
@@ -597,22 +597,18 @@ void reconcile_shot_feedback_body(ShotFeedbackState& state, ShotFeedbackRuntime&
         return std::count_if(events.begin(), events.end(), [kind](const auto& e) { return e.kind == kind; });
     };
     const bool single_fire = count_events(events::ShotEventKind::fire) == 1;
-    const bool isolated = single_fire && state.pending.size() == 1 && !events.empty() &&
-        events.front().kind == events::ShotEventKind::fire &&
-        events.front().payload[0] == state.pending.front().words[14];
-    if ((!events.empty() && !isolated) || state.pending.size() > 1) {
-        for (const auto& item : state.pending)
-            state.resolver_feedback.invalidate(key_of(item));
-    }
-    const bool same_batch = state.awaiting_impact_key && isolated &&
-        *state.awaiting_impact_key == key_of(state.pending.front());
-    if (state.awaiting_impact_key && !same_batch) {
-        for (const auto& item : state.pending)
-            state.resolver_feedback.invalidate(key_of(item));
-    }
-    if (isolated && (!state.awaiting_impact_key || same_batch) &&
-        state.fire_snapshots.size() == 1 && state.fire_snapshots.front().matches_log_shot(
-            state.pending.front().words[3], {state.pending.front().words[1], state.pending.front().words[5]}) &&
+    const auto* front = state.pending.empty() ? nullptr : &state.pending.front();
+    const bool same_key = front && state.awaiting_impact_key == key_of(*front);
+    const bool keyed_packet = front && !state.fire_snapshots.empty() &&
+        state.fire_snapshots.front().matches_log_shot(front->words[3], {front->words[1], front->words[5]});
+    const bool isolated = front && single_fire && events.front().kind == events::ShotEventKind::fire &&
+        events.front().payload[0] == front->words[14] &&
+        (state.pending.size() == 1 || (same_key && keyed_packet));
+    const auto batch_key = isolated ? std::optional{key_of(*front)} : std::nullopt;
+    const bool same_batch = same_key && isolated;
+    if (front && !events.empty() && !isolated)
+        state.resolver_feedback.invalidate(key_of(*front));
+    if (isolated && keyed_packet && (!state.awaiting_impact_key || same_batch) &&
         !count_events(events::ShotEventKind::hurt) && !count_events(events::ShotEventKind::death) &&
         events.size() <= 32) {
         auto shot = ShotRecordView{state.pending.front()};
@@ -800,16 +796,11 @@ void reconcile_shot_feedback_body(ShotFeedbackState& state, ShotFeedbackRuntime&
                 direction = normalized(difference(first, origin));
             direction_argument = &direction;
         }
-        const bool unambiguous_fire =
-            std::count_if(queue.begin(), queue.end(), [](const events::ShotEvent& item) {
-                return item.kind == events::ShotEventKind::fire;
-            }) == 1 &&
-            std::count_if(state.pending.begin(), state.pending.end(),
-                [&](const ShotFeedbackRecord& item) { return item.words[14] == shot.fire_weapon(); }) == 1;
-        const bool matched_packet = isolated && unambiguous_fire && has_snapshot && snapshot.matches_log_shot(
+        const bool belongs_to_batch = batch_key == key_of(record);
+        const bool matched_packet = belongs_to_batch && has_snapshot && snapshot.matches_log_shot(
             record.words[3], {record.words[1], record.words[5]});
         if (hurt && !(shot.flags() & 0x20U)) {
-            if (integer(hurt->payload[0]) == shot.target() && isolated &&
+            if (integer(hurt->payload[0]) == shot.target() && belongs_to_batch &&
                 count_events(events::ShotEventKind::hurt) == 1)
                 notify_hit(state, shot, *hurt);
             else
