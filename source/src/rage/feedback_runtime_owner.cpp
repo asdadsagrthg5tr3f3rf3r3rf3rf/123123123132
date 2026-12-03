@@ -233,7 +233,7 @@ struct FeedbackRuntimeOwner::Data {
               s.data().native_cell<float*>(0x4346A338u),
               &s.data().native_cell<std::uint32_t>(0x434759C0u),
               attempts,
-              nullptr},
+              nullptr, &runtime.ballistics},
           factory{registry(s, 0x43475B78u),
                   s.command_phases(),
                   s.entity_observers(),

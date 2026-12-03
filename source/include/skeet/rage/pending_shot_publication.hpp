@@ -26,6 +26,7 @@ struct PendingShotPublicationBindings {
     const std::uint32_t* scheduler_flags; //434759C0
     resolver_runtime::AttemptEngineBinding attempts;
     const std::uint8_t* resolver_rework = nullptr;
+    BallisticEngine* ballistics = nullptr;
 };
 
 // Complete433CCA5C. The original null-system path copies4346F1B8; otherwise

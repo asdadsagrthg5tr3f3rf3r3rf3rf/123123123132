@@ -12,7 +12,7 @@ int dispatch_aim_hit(Bridge&,const AimShot&,std::int32_t,std::int32_t,std::int32
 int dispatch_aim_miss(Bridge&,const AimShot&,std::uint32_t){return 0;}
 }
 namespace skeet::rage { void log_spread_miss(const ShotLogSettings&,misc::NormalLog&){} }
-static std::string resolver_line, ray_line;
+static std::string resolver_line, ray_line, damage_line;
 namespace skeet::misc {
 void NormalLog::console_format(const char* fmt, ...) {
     char text[1024];
@@ -21,6 +21,7 @@ void NormalLog::console_format(const char* fmt, ...) {
     std::vsnprintf(text, sizeof text, fmt, args);
     va_end(args);
     resolver_line = text;
+    if (resolver_line.find("event=damage_paths") != std::string::npos) damage_line = text;
     if (resolver_line.find("event=hitgroup_rays") != std::string::npos) ray_line = text;
 }
 }
@@ -31,7 +32,7 @@ std::uint8_t choose_next_resolver_attempt(const AttemptOwner&, const AttemptShot
 namespace skeet::misc {void NormalLog::write(std::string_view) {}}
 bool blocked = false;
 namespace skeet {
-std::int32_t trace_ballistic_bullet(BallisticEngine&,BallisticEntity,const BallisticVector&,const BallisticVector& end,const BallisticFilter&,BallisticQuery& q){q.trace.end=end;return blocked ? 0 : 20;}
+std::int32_t trace_ballistic_bullet(BallisticEngine&,BallisticEntity,const BallisticVector&,const BallisticVector& end,const BallisticFilter&,BallisticQuery& q){q.trace.end=end;q.damage=blocked ? 0.f : 20.f;return blocked ? 0 : 20;}
 }
 struct Ball: BallisticEngine {
  int filter_type(const BallisticFilter&)override{return 0;} void bind_source(const BallisticFilter&,BallisticEntity)override{} void bind_last_hit(const BallisticFilter&,BallisticEntity)override{}
@@ -54,7 +55,7 @@ struct Engine: ShotFeedbackEngine {
      return boxes;
  }
  int clip_hitbox(const RageRay& ray,const RageLocalHitbox& box,const Matrix3x4&,RageTrace& trace)override{
-     const bool closest = (ray.delta[1] > 0) == (box.hitgroup == 1);
+     const bool closest = (ray.delta[1] > 0 && ray.start[0] < 5) == (box.hitgroup == 1);
      trace.fraction = closest ? 0.25f : 0.75f;
      return 0;
  }
@@ -257,11 +258,44 @@ int main(){
  unchanged();
  assert(ray_line.find("aim=hit aim_box=0 aim_group=1 aim_dist=25.00") != std::string::npos);
  assert(ray_line.find("impact=hit impact_box=1 impact_group=2 impact_dist=25.00") != std::string::npos);
+ assert(ray_line.find("saved_origin_group=2 origin_shift=0.000 angle_deg=90.000") != std::string::npos);
  begin(26);
  ray_line.clear();
  s.events.feedback = {fire(), hurt(2)};
  s.events.feedback.back().payload[1] = 2;
  run();
  assert(ray_line.find("impact=unavailable") != std::string::npos);
+ assert(ray_line.find("angle_deg=-1.000") != std::string::npos);
+ begin(27);
+ auto& record = s.pending.front();
+ record.state.words[4] = std::bit_cast<unsigned>(100.f);
+ record.state.words[10] = 147;
+ record.words[30] = std::bit_cast<unsigned>(0.98f);
+ record.words[31] = std::bit_cast<unsigned>(1.f);
+ record.words[32] = std::bit_cast<unsigned>(80.f);
+ record.words[33] = 1;
+ rage::ShotLogSnapshot logged{};
+ logged.command = 20;
+ logged.id = 27;
+ logged.target = 2;
+ logged.target_armor = 100;
+ logged.target_helmet = 1;
+ s.shot_log.add(logged);
+ s.events.feedback = {fire(), impact(), hurt(2)};
+ s.events.feedback[1].payload = {0, std::bit_cast<unsigned>(100.f), 0};
+ run();
+ assert(damage_line.find("predicted=147 hurt_damage=42 group=1") != std::string::npos);
+ assert(damage_line.find("impact_replay=reached impact_surfaces=0 impact_raw=20.00") != std::string::npos);
+ assert(damage_line.find("saved_armor=100 saved_helmet=1 aim_per_pellet=40 impact_per_pellet=40") != std::string::npos);
+ assert(resolver_line.find("decision=hurt_applied") != std::string::npos);
+ assert(damage_line.find("comparison=impact_damage_differs") != std::string::npos);
+ begin(28);
+ s.pending.front().state.words[4] = std::bit_cast<unsigned>(100.f);
+ s.events.feedback = {fire(), impact(), impact(), hurt(2)};
+ s.events.feedback[1].payload = {std::bit_cast<unsigned>(10.f), std::bit_cast<unsigned>(20.f), 0};
+ s.events.feedback[2].payload = {std::bit_cast<unsigned>(10.f), std::bit_cast<unsigned>(100.f), 0};
+ s.events.feedback.back().payload[1] = 2;
+ run();
+ assert(ray_line.find("saved_origin_group=1 origin_shift=10.000 angle_deg=0.000 comparison=origin_shift_required") != std::string::npos);
  puts("real_queue PASS");
 }

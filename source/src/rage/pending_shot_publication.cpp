@@ -149,6 +149,17 @@ namespace {
 void update_selection_log(ShotLogSnapshot& snapshot, const lagcomp::EvaluationState& source,
                            const PendingShotPublicationBindings& bindings, int extrapolation_ticks) {
     snapshot.target = int(source.words[1]);
+    snapshot.target_armor = snapshot.target_helmet = -1;
+    if (bindings.ballistics) {
+        const auto entity = bindings.ballistics->entity(snapshot.target);
+        if (entity) {
+            const auto info = bindings.ballistics->entity_info(entity);
+            if (info.virtual_278 && !info.dormant) {
+                snapshot.target_armor = info.armor;
+                snapshot.target_helmet = info.helmet;
+            }
+        }
+    }
     snapshot.expected_hitgroup = integer(source.words[12]);
     snapshot.expected_damage = integer(source.words[10]);
     snapshot.last_known_health = integer(source.words[2]);

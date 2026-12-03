@@ -309,6 +309,123 @@ FirstHitbox first_record_hitbox(ShotFeedbackRuntime& runtime, const ShotRecordVi
     }
     return result;
 }
+BallisticQuery shot_bullet_query(const ShotFeedbackRecord& record) {
+    BallisticQuery query;
+    query.allow_penetration = 1;
+    query.weapon_id = std::uint16_t(record.words[27]);
+    query.weapon_padding = std::uint16_t(record.words[27] >> 16);
+    query.penetration = real(record.words[28]);
+    query.range = real(record.words[29]);
+    query.range_modifier = real(record.words[30]);
+    query.armor_ratio = real(record.words[31]);
+    query.base_damage = real(record.words[32]);
+    query.reserved = record.words[33];
+    return query;
+}
+
+struct DamagePath {
+    const char* status = "unavailable";
+    int surfaces = -1;
+    float raw_damage = -1;
+};
+
+DamagePath replay_damage_path(ShotFeedbackRuntime& runtime, const ShotRecordView& shot,
+                              const RageRay& ray, const FirstHitbox& hit) {
+    auto query = shot_bullet_query(shot.record);
+    if (hit.index < 0 || !(hit.distance > 0 && hit.distance <= query.range) ||
+        !(query.base_damage > 0 && std::isfinite(query.base_damage)) ||
+        !(query.range_modifier > 0 && query.range_modifier <= 1))
+        return {};
+    const auto unit = normalized(ray.delta);
+    RageVector end;
+    for (unsigned i = 0; i < 3; ++i)
+        end[i] = ray.start[i] + unit[i] * hit.distance;
+    BallisticFilter filter{nullptr, 0, 0x600400bU, 0x600400bU, 1.0f, BallisticFilterKind::reject_players};
+    filter.require_confirmed_path = true;
+    const auto damage = trace_ballistic_bullet(runtime.ballistics, 0, ray.start, end, filter, query);
+    if (damage <= 0 || query.trace.end != end || query.trace.start_solid || query.trace.all_solid)
+        return {"blocked", int(query.point_count), -1};
+    return {"reached", int(query.point_count), query.damage};
+}
+
+void log_hurt_paths(ShotFeedbackState& state, ShotFeedbackRuntime& runtime, const ShotRecordView& shot,
+                    const events::ShotEvent& hurt, const RageVector& origin, const RageVector& direction,
+                    const events::ShotEvent* last_impact) {
+    const auto& record = shot.record;
+    const bool group_mismatch = record.state.words[12] != hurt.payload[1];
+    if ((!group_mismatch && record.state.words[10] == hurt.payload[2]) || !state.shot_log.enabled())
+        return;
+    const auto boxes = runtime.engine.hitboxes(shot.model(), shot.hitbox_set());
+    const auto saved = shot.origin();
+    const RageRay aim_ray{saved, difference(shot.target_point(), saved)};
+    const auto aim = first_record_hitbox(runtime, shot, boxes, aim_ray);
+    FirstHitbox impact, unshifted;
+    RageRay reconstructed{origin, {}};
+    double angle = -1;
+    if (last_impact) {
+        const float range = length(difference(vector_words(last_impact->payload.data()), origin));
+        for (unsigned i = 0; i < 3; ++i)
+            reconstructed.delta[i] = direction[i] * range;
+        impact = first_record_hitbox(runtime, shot, boxes, reconstructed);
+        if (group_mismatch) {
+            unshifted = first_record_hitbox(runtime, shot, boxes, {saved, reconstructed.delta});
+            const double a = length(aim_ray.delta), b = length(reconstructed.delta);
+            if (a > 0 && b > 0 && std::isfinite(a) && std::isfinite(b)) {
+                double dot = 0;
+                for (unsigned i = 0; i < 3; ++i)
+                    dot += double(aim_ray.delta[i]) * reconstructed.delta[i];
+                angle = std::acos(std::clamp(dot / (a * b), -1.0, 1.0)) * 57.29577951308232;
+            }
+        }
+    }
+    if (group_mismatch) {
+        const int actual = integer(hurt.payload[1]);
+        const char* comparison = "inconclusive";
+        if (aim.index >= 0 && impact.index >= 0 && unshifted.index >= 0) {
+            if (aim.group == actual) comparison = "aim_already_matches";
+            else if (impact.group != actual) comparison = "impact_differs_from_hurt";
+            else if (unshifted.group == actual) comparison = "direction_sufficient";
+            else comparison = "origin_shift_required";
+        }
+        runtime.normal_log.console_format(
+            "[resolver] cmd=%u id=%u event=hitgroup_rays expected=%u actual=%u "
+            "aim=%s aim_box=%d aim_group=%d aim_dist=%.2f impact=%s impact_box=%d impact_group=%d impact_dist=%.2f "
+            "saved_origin_impact=%s saved_origin_group=%d origin_shift=%.3f angle_deg=%.3f comparison=%s",
+            record.words[1], record.words[5], record.state.words[12], hurt.payload[1],
+            aim.status, aim.index, aim.group, double(aim.distance), impact.status, impact.index, impact.group,
+            double(impact.distance), unshifted.status, unshifted.group,
+            last_impact ? double(length(difference(origin, saved))) : -1., angle, comparison);
+        return;
+    }
+    const auto planned = replay_damage_path(runtime, shot, aim_ray, aim);
+    const auto observed = replay_damage_path(runtime, shot, reconstructed, impact);
+    const auto* snapshot = state.shot_log.find(integer(record.words[1]), integer(record.words[5]));
+    const bool same_record = snapshot && snapshot->target == shot.target() &&
+        snapshot->pose_tick == record.state.record.header.simulation_tick;
+    const int armor = same_record ? snapshot->target_armor : -1;
+    const int helmet = same_record ? snapshot->target_helmet : -1;
+    const auto per_pellet = [&](const DamagePath& path, const FirstHitbox& hit) {
+        if (armor < 0 || helmet < 0 || path.raw_damage < 0 || hit.group < 0) return -1;
+        return final_bullet_damage(path.raw_damage, real(record.words[31]), 1,
+            std::uint16_t(record.words[27]), hit.group, armor, std::uint8_t(helmet));
+    };
+    const int aim_damage = per_pellet(planned, aim), impact_damage = per_pellet(observed, impact);
+    const char* comparison = "inconclusive";
+    if (record.words[33] == 1 && impact_damage >= 0 && impact.group == integer(hurt.payload[1]))
+        comparison = impact_damage == integer(hurt.payload[2]) ? "impact_damage_matches" : "impact_damage_differs";
+    runtime.normal_log.console_format(
+        "[resolver] cmd=%u id=%u event=damage_paths predicted=%u hurt_damage=%u group=%u "
+        "weapon=%u base=%.2f range_modifier=%.4f penetration=%.2f armor_ratio=%.3f pellets=%u "
+        "aim_group=%d aim_dist=%.2f aim_replay=%s aim_surfaces=%d aim_raw=%.2f "
+        "impact_group=%d impact_dist=%.2f impact_replay=%s impact_surfaces=%d impact_raw=%.2f "
+        "saved_armor=%d saved_helmet=%d aim_per_pellet=%d impact_per_pellet=%d comparison=%s",
+        record.words[1], record.words[5], record.state.words[10], hurt.payload[2], hurt.payload[1],
+        unsigned(std::uint16_t(record.words[27])), double(real(record.words[32])), double(real(record.words[30])),
+        double(real(record.words[28])), double(real(record.words[31])), record.words[33],
+        aim.group, double(aim.distance), planned.status, planned.surfaces, double(planned.raw_damage),
+        impact.group, double(impact.distance), observed.status, observed.surfaces, double(observed.raw_damage),
+        armor, helmet, aim_damage, impact_damage, comparison);
+}
 // Complete nearest-point part of 4338590E, retaining its signed endpoint result.
 float segment_distance(const RageVector& point, const RageVector& first, const RageVector& second,
                        RageVector& nearest) {
@@ -488,16 +605,7 @@ void classify_shot_ray_body(ShotFeedbackState& state, ShotFeedbackRecord& record
         diagnostic_ray_known = unique_fire && origin_log.saved_to_packet.has_value() && finite(*origin);
     }
     else if (origin && direction && !values.ray_tests_disabled()) {
-        BallisticQuery query;
-        query.allow_penetration = 1;
-        query.weapon_id = std::uint16_t(record.words[27]);
-        query.weapon_padding = std::uint16_t(record.words[27] >> 16);
-        query.penetration = real(record.words[28]);
-        query.range = real(record.words[29]);
-        query.range_modifier = real(record.words[30]);
-        query.armor_ratio = real(record.words[31]);
-        query.base_damage = real(record.words[32]);
-        query.reserved = record.words[33];
+        auto query = shot_bullet_query(record);
         // Never extend a confirmed bullet past its last observed impact.
         const float ray_range = confirmed_impact && std::isfinite(impact_distance) &&
             impact_distance > 0 ? std::min(query.range, impact_distance) : query.range;
@@ -948,28 +1056,13 @@ void reconcile_shot_feedback_body(ShotFeedbackState& state, ShotFeedbackRuntime&
                 check.rejection = "different_victim";
             else if ((shot.flags() & 0x20U) || count_events(events::ShotEventKind::hurt) != 1)
                 check.rejection = "ambiguous_hurt";
-            else if (record.state.words[12] != hurt->payload[1]) {
-                check.rejection = "hitgroup_mismatch";
-                if (state.shot_log.enabled()) {
-                    const auto boxes = runtime.engine.hitboxes(shot.model(), shot.hitbox_set());
-                    const auto aim = first_record_hitbox(runtime, shot, boxes,
-                        {saved_origin, difference(shot.target_point(), saved_origin)});
-                    FirstHitbox impact;
-                    if (last_impact) {
-                        const float range = length(difference(vector_words(last_impact->payload.data()), origin));
-                        impact = first_record_hitbox(runtime, shot, boxes, {origin,
-                            {direction[0] * range, direction[1] * range, direction[2] * range}});
-                    }
-                    runtime.normal_log.console_format(
-                        "[resolver] cmd=%u id=%u event=hitgroup_rays expected=%u actual=%u "
-                        "aim=%s aim_box=%d aim_group=%d aim_dist=%.2f "
-                        "impact=%s impact_box=%d impact_group=%d impact_dist=%.2f",
-                        record.words[1], record.words[5], record.state.words[12], hurt->payload[1],
-                        aim.status, aim.index, aim.group, double(aim.distance),
-                        impact.status, impact.index, impact.group, double(impact.distance));
-                }
-            } else
-                check = check_resolver_feedback(state, record, runtime, true);
+            else {
+                log_hurt_paths(state, runtime, shot, *hurt, origin, direction, last_impact);
+                if (record.state.words[12] != hurt->payload[1])
+                    check.rejection = "hitgroup_mismatch";
+                else
+                    check = check_resolver_feedback(state, record, runtime, true);
+            }
             if (!check.rejection)
                 confirm_target_hit(target_state(runtime, shot.target()), record);
             log_resolver_decision(state, runtime, shot, check.rejection ? "hurt_skipped" : "hurt_applied",
