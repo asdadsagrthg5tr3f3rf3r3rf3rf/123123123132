@@ -97,6 +97,37 @@ client::PlayerState& target_state(ShotFeedbackRuntime& runtime, std::int32_t ind
         throw std::out_of_range("Native pending shot requires target index 1..64");
     return *runtime.players.get(std::uint32_t(index));
 }
+void log_resolver_decision(ShotFeedbackState& state, ShotFeedbackRuntime& runtime,
+                           const ShotRecordView& shot, const char* decision, const char* guard,
+                           int current_attempt = -1, int health = -1,
+                           const rage::ResolverMissEvidence* evidence = nullptr) {
+    if (!state.shot_log.enabled()) return;
+    int index_health = -1;
+    if (shot.target() >= 1 && shot.target() <= 64) {
+        const auto player = runtime.engine.entity_by_index(shot.target());
+        if (player.exists) index_health = player.health;
+    }
+    const auto& pose = shot.record.state.record.header;
+    const auto& events = state.events.feedback;
+    const auto count = [&](events::ShotEventKind kind) {
+        return int(std::count_if(events.begin(), events.end(), [kind](const auto& event) {
+            return event.kind == kind;
+        }));
+    };
+    runtime.normal_log.console_format(
+        "[resolver] cmd=%u id=%u target=%d requested_tick=%d sim_tick=%d receive_tick=%d "
+        "mode=%u state=%u shot_attempt=%u current_attempt=%d yaw=%.2f pitch=%.2f "
+        "record_flags=%x feedback_flags=%x shot_flags=%x queue_fire=%d queue_impact=%d queue_hurt=%d queue_death=%d "
+        "decision=%s guard=%s guard_hp=%d index_hp=%d fire_evidence=%d impact=%d intersection=%d ready=%d valid_record=%d clear_path=%d",
+        shot.record.words[1], shot.record.words[5], shot.target(), shot.record_tick(),
+        pose.simulation_tick, pose.receive_tick, unsigned(pose.resolver_index), unsigned(pose.resolver_state),
+        unsigned(pose.resolver_mode), current_attempt, double(pose.animation_yaw), double(pose.eye_pitch),
+        pose.flags, shot.flags(), shot.shot_flags(), count(events::ShotEventKind::fire), count(events::ShotEventKind::impact),
+        count(events::ShotEventKind::hurt), count(events::ShotEventKind::death), decision, guard, health, index_health,
+        evidence ? int(evidence->matched_fire) : -1, evidence ? int(evidence->impact) : -1,
+        evidence ? int(evidence->intersection) : -1, evidence ? int(evidence->ready) : -1,
+        evidence ? int(evidence->valid_record) : -1, evidence ? int(evidence->clear_path) : -1);
+}
 void notify_miss(ShotFeedbackState& state, const ShotRecordView& shot, std::uint32_t reason,
                  ShotFeedbackRuntime& runtime, bool ray_known = false, bool correction_evidence = false,
                  const rage::ShotOriginLog& origin_log = {}) {
@@ -180,21 +211,30 @@ rage::ResolverShotIdentity feedback_identity(const client::PlayerState& target,
         target.history_continuity.generation, record.state.record.header.simulation_tick,
         record.state.record.header.resolver_index, record.state.record.header.resolver_mode};
 }
-bool accept_resolver_feedback(ShotFeedbackState& state, ShotFeedbackRecord& record,
-                              ShotFeedbackRuntime& runtime, bool consume) {
+struct ResolverCheck {
+    const char* rejection = nullptr;
+    int attempt = -1;
+    int health = -1;
+};
+ResolverCheck check_resolver_feedback(ShotFeedbackState& state, ShotFeedbackRecord& record,
+                                      ShotFeedbackRuntime& runtime, bool consume) {
     const auto index = ShotRecordView{record}.target();
-    if (index < 1 || index > 64) return false;
+    if (index < 1 || index > 64) return {"invalid_target"};
     auto* target = runtime.players.find(std::uint32_t(index));
-    if (!target || !target->history_continuity.active) return false;
+    if (!target || !target->history_continuity.active) return {"no_active_history"};
     const auto identity = feedback_identity(*target, record);
-    if (identity.mode >= std::size(target->native.resolver_slots) ||
-        target->native.resolver_slots[identity.mode].attempt != identity.attempt)
-        return false;
+    if (identity.mode >= std::size(target->native.resolver_slots)) return {"invalid_mode"};
+    const int attempt = target->native.resolver_slots[identity.mode].attempt;
+    if (attempt != identity.attempt) return {"active_attempt_changed", attempt};
     const auto key = rage::ResolverFeedbackGuard::key(record.words[1], record.words[5]);
-    if (!state.resolver_feedback.matches(key, identity)) return false;
+    if (auto reason = state.resolver_feedback.mismatch(key, identity)) return {reason, attempt};
     const auto entity = runtime.engine.entity_by_handle(identity.handle);
-    if (!entity.exists || entity.hidden || entity.health <= 0) return false;
-    return !consume || state.resolver_feedback.consume(key, identity);
+    if (!entity.exists) return {"handle_lookup_failed", attempt};
+    if (entity.hidden) return {"hidden", attempt};
+    const int hp = entity.health;
+    if (hp <= 0) return {"handle_health_nonpositive", attempt, hp};
+    if (consume && !state.resolver_feedback.consume(key, identity)) return {"consume_failed", attempt, hp};
+    return {nullptr, attempt, hp};
 }
 void confirm_target_hit(client::PlayerState& target, ShotFeedbackRecord& record) {
     for (std::uint32_t i = 0; i < target.history.count; ++i) {
@@ -512,6 +552,7 @@ void classify_shot_ray_body(ShotFeedbackState& state, ShotFeedbackRecord& record
     }
     const auto* feedback_target = shot.target() > 0 && shot.target() <= 64 ?
         runtime.players.find(std::uint32_t(shot.target())) : nullptr;
+    const auto check = check_resolver_feedback(state, record, runtime, false);
     const rage::ResolverMissEvidence evidence{
         matched_fire, confirmed_impact && std::isfinite(impact_distance) && impact_distance > 0,
         verified_intersection, (record.state.record.header.flags & 4u) != 0,
@@ -519,7 +560,7 @@ void classify_shot_ray_body(ShotFeedbackState& state, ShotFeedbackRecord& record
             (state.resolver_feedback.time_flags(rage::ResolverFeedbackGuard::key(
                 record.words[1], record.words[5])).has_value() ||
              !shot_record_expired_body(shot, *feedback_target, runtime, values)),
-        accept_resolver_feedback(state, record, runtime, false), clear_path && reason == 0};
+        !check.rejection, clear_path && reason == 0};
     const bool resolver_miss = evidence.permits_feedback();
     if (!(shot.flags() & 0x20U)) {
         notify_miss(state, shot, reason, runtime, diagnostic_ray_known,
@@ -528,8 +569,12 @@ void classify_shot_ray_body(ShotFeedbackState& state, ShotFeedbackRecord& record
         shot.flags() |= 0x20U;
     }
     // Consume only once, after notification (scripts may change player state).
-    if (!resolver_miss || !accept_resolver_feedback(state, record, runtime, true))
+    const auto final_check = resolver_miss ? check_resolver_feedback(state, record, runtime, true) : check;
+    if (!resolver_miss || final_check.rejection) {
+        log_resolver_decision(state, runtime, shot, "miss_skipped", final_check.rejection ?
+            final_check.rejection : "ok", final_check.attempt, final_check.health, &evidence);
         return;
+    }
     auto& target = target_state(runtime, shot.target());
     runtime.player_adjustments.records[std::size_t(shot.target())].adjustments.correction_active =
         1;
@@ -552,6 +597,8 @@ void classify_shot_ray_body(ShotFeedbackState& state, ShotFeedbackRecord& record
         if (next != attempt)
             target.native.resolver_status = 0;
     }
+    log_resolver_decision(state, runtime, shot, "miss_applied", "ok",
+        target.native.resolver_slots[mode].attempt, final_check.health, &evidence);
     if (shot.shot_flags() & 0x10U)
         target_field(target, 0xd0, values.now());
     if (record.state.record.header.resolver_state == 1) {
@@ -692,6 +739,7 @@ void reconcile_shot_feedback_body(ShotFeedbackState& state, ShotFeedbackRuntime&
                 if (entity.exists && entity.life_id != -1 && entity.life_id > shot.expected_ammunition() &&
                     !relevant_death(shot) && batch_key != key_of(record)) {
                     if (!(shot.flags() & 0x20U)) {
+                        log_resolver_decision(state, runtime, shot, "skipped", "unregistered");
                         notify_miss(state, shot, 4, runtime);
                         shot.flags() |= 0x20U;
                     }
@@ -722,6 +770,7 @@ void reconcile_shot_feedback_body(ShotFeedbackState& state, ShotFeedbackRuntime&
                 for (auto& record : state.pending) {
                     ShotRecordView shot{record};
                     if (!(shot.flags() & 0x20U)) {
+                        log_resolver_decision(state, runtime, shot, "skipped", "death");
                         notify_miss(state, shot, 3, runtime);
                         shot.flags() |= 0x20U;
                     }
@@ -737,6 +786,7 @@ void reconcile_shot_feedback_body(ShotFeedbackState& state, ShotFeedbackRuntime&
             for (auto& record : state.pending) {
                 ShotRecordView shot{record};
                 if (shot.target() == victim && !(shot.flags() & 0x20U)) {
+                    log_resolver_decision(state, runtime, shot, "skipped", "death");
                     notify_miss(state, shot, 3, runtime);
                     shot.flags() |= 0x20U;
                 }
@@ -816,17 +866,33 @@ void reconcile_shot_feedback_body(ShotFeedbackState& state, ShotFeedbackRuntime&
         const bool belongs_to_batch = batch_key == key_of(record);
         const bool matched_packet = belongs_to_batch && has_snapshot && snapshot.matches_log_shot(
             record.words[3], {record.words[1], record.words[5]});
+        if (state.shot_log.enabled()) {
+            runtime.normal_log.console_format(
+                "[resolver] cmd=%u id=%u target=%d event=fire packet_present=%d packet_match=%d "
+                "isolated=%d hurt_target=%d first_impact=%d last_impact_distance=%.2f relevant_death=%d "
+                "packet_origin_used=%d impact_origin_used=%d",
+                record.words[1], record.words[5], shot.target(), int(has_snapshot), int(matched_packet),
+                int(isolated), hurt ? integer(hurt->payload[0]) : -1, int(first_impact != nullptr),
+                last_impact ? double(length(difference(vector_words(last_impact->payload.data()), origin))) : -1.0,
+                int(relevant_death(shot)), int(packet_origin_used), int(impact_origin_used));
+        }
         if (hurt && !(shot.flags() & 0x20U)) {
             if (integer(hurt->payload[0]) == shot.target() && belongs_to_batch &&
                 count_events(events::ShotEventKind::hurt) == 1)
                 notify_hit(state, shot, *hurt);
             else
                 notify_miss(state, shot, 0, runtime);
-            if (!(shot.flags() & 0x20U) && matched_packet &&
-                count_events(events::ShotEventKind::hurt) == 1 && integer(hurt->payload[0]) == shot.target() &&
-                accept_resolver_feedback(state, record, runtime, true))
+            const bool eligible = !(shot.flags() & 0x20U) && matched_packet &&
+                count_events(events::ShotEventKind::hurt) == 1 && integer(hurt->payload[0]) == shot.target();
+            const auto check = eligible ? check_resolver_feedback(state, record, runtime, true) :
+                ResolverCheck{!matched_packet ? "packet_mismatch" : integer(hurt->payload[0]) != shot.target() ?
+                    "different_victim" : "ambiguous_hurt"};
+            if (!check.rejection)
                 confirm_target_hit(target_state(runtime, shot.target()), record);
+            log_resolver_decision(state, runtime, shot, check.rejection ? "hurt_skipped" : "hurt_applied",
+                                  check.rejection ? check.rejection : "ok", check.attempt, check.health);
         } else if (!(shot.flags() & 0x20U) && relevant_death(shot) && !last_impact) {
+            log_resolver_decision(state, runtime, shot, "skipped", "death_without_impact");
             notify_miss(state, shot, 0, runtime);
         } else if (!(shot.flags() & 0x20U)) {
             rage::ShotOriginLog origin_log;

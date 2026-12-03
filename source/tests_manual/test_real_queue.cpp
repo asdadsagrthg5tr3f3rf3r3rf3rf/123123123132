@@ -12,11 +12,21 @@ int dispatch_aim_hit(Bridge&,const AimShot&,std::int32_t,std::int32_t,std::int32
 int dispatch_aim_miss(Bridge&,const AimShot&,std::uint32_t){return 0;}
 }
 namespace skeet::rage { void log_spread_miss(const ShotLogSettings&,misc::NormalLog&){} }
-namespace skeet::misc { void NormalLog::console_format(const char*,...){} }
+static std::string resolver_line;
+namespace skeet::misc {
+void NormalLog::console_format(const char* fmt, ...) {
+    char text[1024];
+    std::va_list args;
+    va_start(args, fmt);
+    std::vsnprintf(text, sizeof text, fmt, args);
+    va_end(args);
+    resolver_line = text;
+}
+}
 namespace skeet::resolver_runtime {
 std::uint8_t choose_next_resolver_attempt(const AttemptOwner&, const AttemptShot& shot, float,bool,const RageVector*,const RageVector*,const AttemptEngineBinding&){assert(shot.distance == 100.f);return 2;}
 }
-namespace skeet { ConfigLink* find_config(ConfigLink&,std::uint32_t) noexcept {return nullptr;} }
+
 namespace skeet::misc {void NormalLog::write(std::string_view) {}}
 bool blocked = false;
 namespace skeet {
@@ -33,9 +43,10 @@ struct Ball: BallisticEngine {
  bool has_engine_breakable_callback()override{return false;} bool engine_breakable(BallisticEntity)override{return false;} BallisticRules rules()override{return {};}
 };
 struct Engine: ShotFeedbackEngine {
+ int handle_health = 100;
  int current_command()override{return 100;} int local_player_index()override{return 1;} float engine_time()override{return 10;}
- ShotFeedbackEntity local_player()override{return {};} ShotFeedbackEntity entity_by_index(int)override{ShotFeedbackEntity e; e.exists=true;return e;}
- ShotFeedbackEntity entity_by_handle(std::uint32_t id)override{ShotFeedbackEntity r;r.exists=true;if(id==99)r.life_id=8;r.health=100;r.hidden=false;return r;}
+ ShotFeedbackEntity local_player()override{return {};} ShotFeedbackEntity entity_by_index(int)override{ShotFeedbackEntity e; e.exists=true;e.health=100;return e;}
+ ShotFeedbackEntity entity_by_handle(std::uint32_t id)override{ShotFeedbackEntity r;r.exists=true;if(id==99)r.life_id=8;r.health=handle_health;r.hidden=false;return r;}
  std::span<const RageLocalHitbox> hitboxes(int,int)override{static RageLocalHitbox box{1,{},{},{},1,nullptr};return {&box,1};}
  int clip_hitbox(const RageRay&,const RageLocalHitbox&,const Matrix3x4&,RageTrace&)override{return 0;}
 };
@@ -178,5 +189,25 @@ int main(){
  run();
  assert(s.notices.size()==1 && s.notices.front().reason==0);
  unchanged();
+ assert(resolver_line.empty());
+ StandaloneConfigRegistries config;
+ BooleanConfig damage_log{};
+ initialize_boolean_config(config.descriptors, damage_log, 0x0CE14F5Au);
+ damage_log.value = 1;
+ s.shot_log.configuration = &config;
+ begin(21);
+ e.handle_health = 0;
+ s.events.feedback = {fire(), hurt(2)};
+ run();
+ assert(s.notices.size()==1 && s.notices.front().kind==ShotFeedbackNoticeKind::hit);
+ assert(resolver_line.find("decision=hurt_skipped guard=handle_health_nonpositive guard_hp=0 index_hp=100") != std::string::npos);
+ begin(22);
+ e.handle_health = 100;
+ s.events.feedback = {fire(), impact()};
+ run();
+ rt.now = 10.5f;
+ run();
+ assert(resolver_line.find("decision=miss_applied") != std::string::npos);
+ assert(resolver_line.find("shot_attempt=1 current_attempt=2") != std::string::npos);
  puts("real_queue PASS");
 }

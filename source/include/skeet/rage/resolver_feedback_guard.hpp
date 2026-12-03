@@ -69,12 +69,24 @@ public:
         const auto found = pending_.find(key);
         return found == pending_.end() ? std::nullopt : found->second.time_flags;
     }
-    bool matches(std::uint64_t key, const ResolverShotIdentity& current) const {
+    const char* mismatch(std::uint64_t key, const ResolverShotIdentity& current) const {
+        if (!current.target || current.target >= applied_.size()) return "invalid_target";
+        if (current.handle == UINT32_MAX) return "invalid_handle";
         const auto found = pending_.find(key);
-        return current.target > 0 && current.target < applied_.size() &&
-            current.handle != UINT32_MAX && found != pending_.end() &&
-            !found->second.consumed && found->second.identity == current &&
-            found->second.sequence > applied_[current.target];
+        if (found == pending_.end()) return "missing_snapshot";
+        const auto& entry = found->second;
+        if (entry.consumed) return "consumed_or_invalidated";
+        if (entry.identity.target != current.target) return "target_changed";
+        if (entry.identity.handle != current.handle) return "handle_changed";
+        if (entry.identity.generation != current.generation) return "history_changed";
+        if (entry.identity.tick != current.tick) return "tick_changed";
+        if (entry.identity.mode != current.mode) return "mode_changed";
+        if (entry.identity.attempt != current.attempt) return "snapshot_attempt_changed";
+        if (entry.sequence <= applied_[current.target]) return "superseded";
+        return nullptr;
+    }
+    bool matches(std::uint64_t key, const ResolverShotIdentity& current) const {
+        return !mismatch(key, current);
     }
     bool consume(std::uint64_t key, const ResolverShotIdentity& current) {
         if (!matches(key, current)) return false;
