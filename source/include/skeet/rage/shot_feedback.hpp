@@ -99,6 +99,14 @@ struct ShotFeedbackState {
     // Captured wrapper arguments. Lua dispatch itself runs immediately, before
     // the native flag/counter updates, through the bound scripts member.
     std::vector<ShotFeedbackNotice> notices;
+    void begin_incoming_tick() noexcept {
+        recent_position_count = 0;
+        if (!pending.empty() && awaiting_impact_key == rage::ResolverFeedbackGuard::key(
+                pending.front().words[1], pending.front().words[5]))
+            return;
+        awaiting_impact_key.reset();
+        events.feedback.clear();
+    }
 };
 // Production entity lookups return identity first. Each field is read only
 // when the recovered consumer reaches it; health's engine virtual must not be
@@ -139,6 +147,7 @@ struct ShotFeedbackEntity {
     ShotFeedbackEntityField<float> last_shot_time = 0; // decoded AE838771
     ShotFeedbackEntityField<float> field_d5fd2e2c = 0;
     ShotFeedbackEntityField<std::uint32_t> weapon_handle = 0xffffffffU;
+    ShotFeedbackEntityField<std::uint32_t> player_handle = 0xffffffffU;
 };
 class ShotFeedbackEngine {
 public:

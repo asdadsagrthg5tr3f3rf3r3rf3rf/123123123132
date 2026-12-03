@@ -228,11 +228,12 @@ ResolverCheck check_resolver_feedback(ShotFeedbackState& state, ShotFeedbackReco
     if (attempt != identity.attempt) return {"active_attempt_changed", attempt};
     const auto key = rage::ResolverFeedbackGuard::key(record.words[1], record.words[5]);
     if (auto reason = state.resolver_feedback.mismatch(key, identity)) return {reason, attempt};
-    const auto entity = runtime.engine.entity_by_handle(identity.handle);
-    if (!entity.exists) return {"handle_lookup_failed", attempt};
+    const auto entity = runtime.engine.entity_by_index(index);
+    if (!entity.exists) return {"player_lookup_failed", attempt};
+    if (entity.player_handle != identity.handle) return {"player_handle_changed", attempt};
     if (entity.hidden) return {"hidden", attempt};
     const int hp = entity.health;
-    if (hp <= 0) return {"handle_health_nonpositive", attempt, hp};
+    if (hp <= 0) return {"player_health_nonpositive", attempt, hp};
     if (consume && !state.resolver_feedback.consume(key, identity)) return {"consume_failed", attempt, hp};
     return {nullptr, attempt, hp};
 }
@@ -655,13 +656,28 @@ void reconcile_shot_feedback_body(ShotFeedbackState& state, ShotFeedbackRuntime&
     const bool same_key = front && state.awaiting_impact_key == key_of(*front);
     const bool keyed_packet = front && !state.fire_snapshots.empty() &&
         state.fire_snapshots.front().matches_log_shot(front->words[3], {front->words[1], front->words[5]});
+    if (front && state.pending.size() == 1 && !events.empty() && events.size() <= 32 &&
+        count_events(events::ShotEventKind::death) == std::ptrdiff_t(events.size()) &&
+        relevant_death(ShotRecordView{state.pending.front()})) {
+        const float age = values.now() - ShotRecordView{state.pending.front()}.time();
+        if (age >= 0 && age < 0.5f) {
+            state.awaiting_impact_key = key_of(*front);
+            return;
+        }
+    }
+    const auto first_live_event = std::find_if(events.begin(), events.end(), [](const auto& event) {
+        return event.kind != events::ShotEventKind::death;
+    });
+    const bool death_before_fire = front && single_fire && state.pending.size() == 1 &&
+        first_live_event != events.begin() && first_live_event->kind == events::ShotEventKind::fire &&
+        first_live_event->payload[0] == front->words[14];
     const bool matched_hurt = front && single_fire && state.pending.size() == 1 &&
         count_events(events::ShotEventKind::hurt) == 1 &&
         std::any_of(events.begin(), events.end(), [&](const auto& event) {
             return event.kind == events::ShotEventKind::hurt && event.payload[0] == front->state.words[1] &&
                    event.payload[3] == front->words[15];
         });
-    if (front && single_fire && (matched_hurt ||
+    if (front && single_fire && (matched_hurt || death_before_fire ||
         (events.front().kind == events::ShotEventKind::fire && events.front().payload[0] == front->words[14] &&
          (state.pending.size() == 1 || (same_key && keyed_packet)))) &&
         relevant_death(ShotRecordView{state.pending.front()})) {
@@ -770,7 +786,7 @@ void reconcile_shot_feedback_body(ShotFeedbackState& state, ShotFeedbackRuntime&
                 for (auto& record : state.pending) {
                     ShotRecordView shot{record};
                     if (!(shot.flags() & 0x20U)) {
-                        log_resolver_decision(state, runtime, shot, "skipped", "death");
+                        log_resolver_decision(state, runtime, shot, "skipped", "local_death_before_match");
                         notify_miss(state, shot, 3, runtime);
                         shot.flags() |= 0x20U;
                     }
@@ -786,7 +802,7 @@ void reconcile_shot_feedback_body(ShotFeedbackState& state, ShotFeedbackRuntime&
             for (auto& record : state.pending) {
                 ShotRecordView shot{record};
                 if (shot.target() == victim && !(shot.flags() & 0x20U)) {
-                    log_resolver_decision(state, runtime, shot, "skipped", "death");
+                    log_resolver_decision(state, runtime, shot, "skipped", "target_death_before_match");
                     notify_miss(state, shot, 3, runtime);
                     shot.flags() |= 0x20U;
                 }

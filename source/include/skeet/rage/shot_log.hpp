@@ -113,7 +113,7 @@ struct ShotLogDelay {
 // Labels are local diagnostic categories, not authoritative server verdicts.
 inline const char* shot_log_miss_reason(unsigned reason, unsigned flags, bool ray_known,
                                        bool correction_evidence = false) noexcept {
-    if (reason == 3) return "death";
+    if (reason == 3) return "no matched fire before death";
     if (reason == 4) return "unregistered shot";
     if (reason == 2 && ray_known) return "prediction error";
     // validate_shot_record sets four independent bits: 0x2 expired window,
@@ -155,6 +155,9 @@ inline std::string format_registered_shot(std::string_view name, int group,
 inline std::string format_missed_shot(const ShotLogSnapshot& shot, unsigned reason,
                                      unsigned flags, bool ray_known,
                                      bool correction_evidence = false) {
+    if (reason == 3)
+        return "Shot outcome unknown for " + shot_log_name(shot.name) +
+            " (no matched fire before death)" + shot_log_metadata(&shot);
     const std::string damage = shot.expected_damage >= 0 ? shot_log_integer(shot.expected_damage) : "n/a";
     const std::string hp = shot.last_known_health >= 0 ?
         shot_log_integer(shot.last_known_health) : "n/a";
