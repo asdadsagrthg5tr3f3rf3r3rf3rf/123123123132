@@ -135,11 +135,17 @@ int main(){
      begin(11 + victim);
      s.events.feedback = {fire(), impact(), death(victim)};
      run();
-     assert(s.notices.size() == 1 && s.notices.front().reason == 3);
+     assert(s.notices.empty());
+     rt.now = 10.5f;
+     run();
+     assert(s.notices.size() == 1 && s.notices.front().reason != 3);
      unchanged();
  }
  begin(15);
- s.events.feedback = {fire(), death(2), hurt(2)};
+ s.events.feedback = {fire(), death(2)};
+ run();
+ assert(s.notices.empty());
+ s.events.feedback.push_back(hurt(2));
  run();
  assert(s.notices.size() == 1 && s.notices.front().kind == ShotFeedbackNoticeKind::hit);
  begin(16);
@@ -160,5 +166,17 @@ int main(){
  s.events.feedback.clear();
  run();
  assert(s.notices.size()==1 && s.notices.front().reason==4);
+ begin(19);
+ s.events.feedback = {death(1)};
+ run();
+ assert(s.notices.size()==1 && s.notices.front().reason==3);
+ begin(20);
+ s.events.feedback = {fire(), death(1)};
+ run();
+ assert(s.notices.empty());
+ rt.now = 10.5f;
+ run();
+ assert(s.notices.size()==1 && s.notices.front().reason==0);
+ unchanged();
  puts("real_queue PASS");
 }

@@ -604,19 +604,23 @@ void reconcile_shot_feedback_body(ShotFeedbackState& state, ShotFeedbackRuntime&
                 (integer(event.payload[0]) == shot.target() || integer(event.payload[0]) == local_index);
         });
     };
-    if (single_fire && state.pending.size() == 1 && count_events(events::ShotEventKind::hurt) == 1 &&
-        relevant_death(ShotRecordView{state.pending.front()}) &&
-        std::any_of(events.begin(), events.end(), [&](const auto& e) {
-            return e.kind == events::ShotEventKind::hurt && e.payload[0] == state.pending.front().state.words[1] &&
-                   e.payload[3] == state.pending.front().words[15];
-        })) {
-        std::stable_partition(state.events.feedback.begin(), state.events.feedback.end(),
-            [](const auto& e) { return e.kind != events::ShotEventKind::death; });
-    }
     const auto* front = state.pending.empty() ? nullptr : &state.pending.front();
     const bool same_key = front && state.awaiting_impact_key == key_of(*front);
     const bool keyed_packet = front && !state.fire_snapshots.empty() &&
         state.fire_snapshots.front().matches_log_shot(front->words[3], {front->words[1], front->words[5]});
+    const bool matched_hurt = front && single_fire && state.pending.size() == 1 &&
+        count_events(events::ShotEventKind::hurt) == 1 &&
+        std::any_of(events.begin(), events.end(), [&](const auto& event) {
+            return event.kind == events::ShotEventKind::hurt && event.payload[0] == front->state.words[1] &&
+                   event.payload[3] == front->words[15];
+        });
+    if (front && single_fire && (matched_hurt ||
+        (events.front().kind == events::ShotEventKind::fire && events.front().payload[0] == front->words[14] &&
+         (state.pending.size() == 1 || (same_key && keyed_packet)))) &&
+        relevant_death(ShotRecordView{state.pending.front()})) {
+        std::stable_partition(state.events.feedback.begin(), state.events.feedback.end(),
+            [](const auto& e) { return e.kind != events::ShotEventKind::death; });
+    }
     const bool isolated = front && single_fire && events.front().kind == events::ShotEventKind::fire &&
         events.front().payload[0] == front->words[14] &&
         (state.pending.size() == 1 || (same_key && keyed_packet));
@@ -625,7 +629,7 @@ void reconcile_shot_feedback_body(ShotFeedbackState& state, ShotFeedbackRuntime&
     if (front && !events.empty() && !isolated)
         state.resolver_feedback.invalidate(key_of(*front));
     if (isolated && keyed_packet && (!state.awaiting_impact_key || same_batch) &&
-        !count_events(events::ShotEventKind::hurt) && !relevant_death(ShotRecordView{state.pending.front()}) &&
+        !count_events(events::ShotEventKind::hurt) &&
         events.size() <= 32) {
         auto shot = ShotRecordView{state.pending.front()};
         const float age = values.now() - shot.time();
@@ -822,9 +826,8 @@ void reconcile_shot_feedback_body(ShotFeedbackState& state, ShotFeedbackRuntime&
                 count_events(events::ShotEventKind::hurt) == 1 && integer(hurt->payload[0]) == shot.target() &&
                 accept_resolver_feedback(state, record, runtime, true))
                 confirm_target_hit(target_state(runtime, shot.target()), record);
-        } else if (!(shot.flags() & 0x20U) && relevant_death(shot)) {
-            notify_miss(state, shot, 3, runtime);
-            shot.flags() |= 0x20U;
+        } else if (!(shot.flags() & 0x20U) && relevant_death(shot) && !last_impact) {
+            notify_miss(state, shot, 0, runtime);
         } else if (!(shot.flags() & 0x20U)) {
             rage::ShotOriginLog origin_log;
             if (state.shot_log.enabled()) {
@@ -834,7 +837,7 @@ void reconcile_shot_feedback_body(ShotFeedbackState& state, ShotFeedbackRuntime&
             }
             classify_shot_ray_body(state, record, origin_argument, direction_argument, runtime,
                                    values, first_impact && last_impact, origin_log,
-                                   matched_packet && !count_events(events::ShotEventKind::hurt) &&
+                                   matched_packet && !relevant_death(shot) && !count_events(events::ShotEventKind::hurt) &&
                                        first_impact == last_impact && !packet_origin_used &&
                                        direction_argument && distance_squared_zyx(difference(
                                            direction, snapshot.direction)) < 0.0001f,
