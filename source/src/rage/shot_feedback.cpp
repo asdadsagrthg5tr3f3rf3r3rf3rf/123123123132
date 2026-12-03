@@ -275,6 +275,40 @@ Matrix3x4 compose(const Matrix3x4& matrix, const Matrix3x4& rotation) {
         }
     return result;
 }
+struct FirstHitbox {
+    const char* status = "unavailable";
+    int index = -1;
+    int group = -1;
+    float distance = -1;
+};
+FirstHitbox first_record_hitbox(ShotFeedbackRuntime& runtime, const ShotRecordView& shot,
+                                std::span<const RageLocalHitbox> boxes, const RageRay& ray) {
+    FirstHitbox result;
+    const float extent = length(ray.delta);
+    if (boxes.empty() || !std::isfinite(extent) || extent <= 0 ||
+        !std::all_of(ray.start.begin(), ray.start.end(), [](float v) { return std::isfinite(v); }))
+        return result;
+    result.status = "none";
+    float nearest = std::numeric_limits<float>::infinity();
+    const auto& matrices = shot.record.state.record.matrices;
+    for (std::size_t i = 0; i < std::min(boxes.size(), matrices.size()); ++i) {
+        const auto& box = boxes[i];
+        auto matrix = matrices[i];
+        if (!(box.radius > 0))
+            matrix = compose(matrix, hitbox_rotation(box.rotation, runtime.trigonometry));
+        RageTrace trace{};
+        if (runtime.engine.clip_hitbox(ray, box, matrix, trace) < 0) continue;
+        const float fraction = trace.start_solid ? 0.f : trace.fraction;
+        if (!std::isfinite(fraction) || fraction < 0 || fraction > 1) return {};
+        if (fraction < nearest) {
+            nearest = fraction;
+            result = {"hit", int(i), box.hitgroup, fraction * extent};
+        } else if (fraction == nearest && result.group != box.hitgroup) {
+            result = {"tie", -1, -1, fraction * extent};
+        }
+    }
+    return result;
+}
 // Complete nearest-point part of 4338590E, retaining its signed endpoint result.
 float segment_distance(const RageVector& point, const RageVector& first, const RageVector& second,
                        RageVector& nearest) {
@@ -914,9 +948,27 @@ void reconcile_shot_feedback_body(ShotFeedbackState& state, ShotFeedbackRuntime&
                 check.rejection = "different_victim";
             else if ((shot.flags() & 0x20U) || count_events(events::ShotEventKind::hurt) != 1)
                 check.rejection = "ambiguous_hurt";
-            else if (record.state.words[12] != hurt->payload[1])
+            else if (record.state.words[12] != hurt->payload[1]) {
                 check.rejection = "hitgroup_mismatch";
-            else
+                if (state.shot_log.enabled()) {
+                    const auto boxes = runtime.engine.hitboxes(shot.model(), shot.hitbox_set());
+                    const auto aim = first_record_hitbox(runtime, shot, boxes,
+                        {saved_origin, difference(shot.target_point(), saved_origin)});
+                    FirstHitbox impact;
+                    if (last_impact) {
+                        const float range = length(difference(vector_words(last_impact->payload.data()), origin));
+                        impact = first_record_hitbox(runtime, shot, boxes, {origin,
+                            {direction[0] * range, direction[1] * range, direction[2] * range}});
+                    }
+                    runtime.normal_log.console_format(
+                        "[resolver] cmd=%u id=%u event=hitgroup_rays expected=%u actual=%u "
+                        "aim=%s aim_box=%d aim_group=%d aim_dist=%.2f "
+                        "impact=%s impact_box=%d impact_group=%d impact_dist=%.2f",
+                        record.words[1], record.words[5], record.state.words[12], hurt->payload[1],
+                        aim.status, aim.index, aim.group, double(aim.distance),
+                        impact.status, impact.index, impact.group, double(impact.distance));
+                }
+            } else
                 check = check_resolver_feedback(state, record, runtime, true);
             if (!check.rejection)
                 confirm_target_hit(target_state(runtime, shot.target()), record);

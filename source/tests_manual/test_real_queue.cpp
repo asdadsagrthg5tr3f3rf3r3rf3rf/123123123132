@@ -12,7 +12,7 @@ int dispatch_aim_hit(Bridge&,const AimShot&,std::int32_t,std::int32_t,std::int32
 int dispatch_aim_miss(Bridge&,const AimShot&,std::uint32_t){return 0;}
 }
 namespace skeet::rage { void log_spread_miss(const ShotLogSettings&,misc::NormalLog&){} }
-static std::string resolver_line;
+static std::string resolver_line, ray_line;
 namespace skeet::misc {
 void NormalLog::console_format(const char* fmt, ...) {
     char text[1024];
@@ -21,6 +21,7 @@ void NormalLog::console_format(const char* fmt, ...) {
     std::vsnprintf(text, sizeof text, fmt, args);
     va_end(args);
     resolver_line = text;
+    if (resolver_line.find("event=hitgroup_rays") != std::string::npos) ray_line = text;
 }
 }
 namespace skeet::resolver_runtime {
@@ -48,8 +49,15 @@ struct Engine: ShotFeedbackEngine {
  int current_command()override{return 100;} int local_player_index()override{return 1;} float engine_time()override{return 10;}
  ShotFeedbackEntity local_player()override{return {};} ShotFeedbackEntity entity_by_index(int)override{ShotFeedbackEntity e; e.exists=true;e.health=player_health;e.player_handle=player_handle;return e;}
  ShotFeedbackEntity entity_by_handle(std::uint32_t id)override{ShotFeedbackEntity r;r.exists=true;if(id==99)r.life_id=8;r.hidden=false;return r;}
- std::span<const RageLocalHitbox> hitboxes(int,int)override{static RageLocalHitbox box{1,{},{},{},1,nullptr};return {&box,1};}
- int clip_hitbox(const RageRay&,const RageLocalHitbox&,const Matrix3x4&,RageTrace&)override{return 0;}
+ std::span<const RageLocalHitbox> hitboxes(int,int)override{
+     static RageLocalHitbox boxes[]{{1,{},{},{},1,nullptr}, {2,{},{},{},1,nullptr}};
+     return boxes;
+ }
+ int clip_hitbox(const RageRay& ray,const RageLocalHitbox& box,const Matrix3x4&,RageTrace& trace)override{
+     const bool closest = (ray.delta[1] > 0) == (box.hitgroup == 1);
+     trace.fraction = closest ? 0.25f : 0.75f;
+     return 0;
+ }
 };
 void* alloc(void*,std::uint32_t,std::size_t n){return std::calloc(1,n+32768);} unsigned char dealloc(void*,std::uint32_t,void*p){std::free(p);return 1;}
 ShotFeedbackRecord shot(int target,int id){ ShotFeedbackRecord r{}; r.words[0]=0x100; r.words[3]=20; r.words[4]=std::bit_cast<unsigned>(10.f);r.words[5]=id;r.words[7]=0xffffffff; r.words[8]=0xffffffff; r.words[14]=11;r.words[15]=22;r.state.words[1]=target;r.state.record.header.resolver_index=1;r.state.record.header.resolver_mode=1; return r;}
@@ -239,6 +247,7 @@ int main(){
  assert(rage::format_missed_shot({}, 3, 0, false).starts_with("Shot outcome unknown"));
  begin(25);
  e.player_health = 27;
+ s.pending.front().state.words[4] = std::bit_cast<unsigned>(100.f);
  s.events.feedback = {fire(), impact(), hurt(2)};
  s.events.feedback.back().payload[1] = 2;
  run();
@@ -246,5 +255,13 @@ int main(){
  assert(s.notices.front().hitgroup==2);
  assert(resolver_line.find("decision=hurt_skipped guard=hitgroup_mismatch") != std::string::npos);
  unchanged();
+ assert(ray_line.find("aim=hit aim_box=0 aim_group=1 aim_dist=25.00") != std::string::npos);
+ assert(ray_line.find("impact=hit impact_box=1 impact_group=2 impact_dist=25.00") != std::string::npos);
+ begin(26);
+ ray_line.clear();
+ s.events.feedback = {fire(), hurt(2)};
+ s.events.feedback.back().payload[1] = 2;
+ run();
+ assert(ray_line.find("impact=unavailable") != std::string::npos);
  puts("real_queue PASS");
 }
