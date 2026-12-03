@@ -71,6 +71,7 @@ int main(){
      auto r = shot(2,id);
      r.words[1] = r.words[3];
      r.words[29] = std::bit_cast<unsigned>(200.f);
+     r.state.words[12] = 1;
      r.state.record.header.flags = 4;
      s.pending = {r};
      QueuedShotFireSnapshot packet{};
@@ -236,5 +237,14 @@ int main(){
  run();
  assert(s.notices.size()==1 && s.notices.front().kind==ShotFeedbackNoticeKind::hit);
  assert(rage::format_missed_shot({}, 3, 0, false).starts_with("Shot outcome unknown"));
+ begin(25);
+ e.player_health = 27;
+ s.events.feedback = {fire(), impact(), hurt(2)};
+ s.events.feedback.back().payload[1] = 2;
+ run();
+ assert(s.notices.size()==1 && s.notices.front().kind==ShotFeedbackNoticeKind::hit);
+ assert(s.notices.front().hitgroup==2);
+ assert(resolver_line.find("decision=hurt_skipped guard=hitgroup_mismatch") != std::string::npos);
+ unchanged();
  puts("real_queue PASS");
 }

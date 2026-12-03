@@ -709,6 +709,15 @@ void reconcile_shot_feedback_body(ShotFeedbackState& state, ShotFeedbackRuntime&
             break;
         if (relevant_death(shot) || std::fabs(shot.time() - values.now()) < 0.5f)
             break;
+        if (state.shot_log.enabled()) {
+            runtime.normal_log.console_format(
+                "[resolver] cmd=%u id=%u event=expired_before_match age_ms=%.1f isolated=%d "
+                "packet_match=%d previously_bound=%d",
+                shot.record.words[1], shot.record.words[5], double(age) * 1000.0, int(batch_key ==
+                    key_of(state.pending.front())), int(!state.fire_snapshots.empty() && state.fire_snapshots.front().matches_log_shot(
+                        shot.record.words[3], {shot.record.words[1], shot.record.words[5]})),
+                int(state.awaiting_impact_key == key_of(state.pending.front())));
+        }
         classify_shot_ray_body(state, state.pending.front(), nullptr, nullptr, runtime, values);
         erase_shot(state, 0);
     }
@@ -898,11 +907,17 @@ void reconcile_shot_feedback_body(ShotFeedbackState& state, ShotFeedbackRuntime&
                 notify_hit(state, shot, *hurt);
             else
                 notify_miss(state, shot, 0, runtime);
-            const bool eligible = !(shot.flags() & 0x20U) && matched_packet &&
-                count_events(events::ShotEventKind::hurt) == 1 && integer(hurt->payload[0]) == shot.target();
-            const auto check = eligible ? check_resolver_feedback(state, record, runtime, true) :
-                ResolverCheck{!matched_packet ? "packet_mismatch" : integer(hurt->payload[0]) != shot.target() ?
-                    "different_victim" : "ambiguous_hurt"};
+            ResolverCheck check;
+            if (!matched_packet)
+                check.rejection = "packet_mismatch";
+            else if (integer(hurt->payload[0]) != shot.target())
+                check.rejection = "different_victim";
+            else if ((shot.flags() & 0x20U) || count_events(events::ShotEventKind::hurt) != 1)
+                check.rejection = "ambiguous_hurt";
+            else if (record.state.words[12] != hurt->payload[1])
+                check.rejection = "hitgroup_mismatch";
+            else
+                check = check_resolver_feedback(state, record, runtime, true);
             if (!check.rejection)
                 confirm_target_hit(target_state(runtime, shot.target()), record);
             log_resolver_decision(state, runtime, shot, check.rejection ? "hurt_skipped" : "hurt_applied",
