@@ -387,6 +387,7 @@ void PlayerHistoryRecordingRuntime::record_players(void* local, HistoryRecording
             receive_tick >= owner.history_continuity.receive_tick &&
             std::all_of(visual_origin.begin(), visual_origin.end(),
                         [](float axis) { return std::isfinite(axis); });
+        if (observation == HistoryObservation::rejected) owner.yaw_sequence.clear();
         if (observation == HistoryObservation::rejected && !visual_rollback)
             continue;
         if (observation == HistoryObservation::new_segment)
@@ -455,6 +456,8 @@ void PlayerHistoryRecordingRuntime::record_players(void* local, HistoryRecording
                                              b.globals.adjustments,
                                              b.targeting.offsets};
         const bool enemy = rage::target_is_enemy(targeting, player);
+        if (enemy && !visual_rollback)
+            owner.yaw_sequence.observe(frame.ticks.last, owner.native.reference_yaw);
         const auto current_layers = read<std::array<AnimationLayerState, 13>>(&owner.native, 0x2FC);
         const auto previous_layers =
             read<std::array<AnimationLayerState, 13>>(&owner.native, 0x468);

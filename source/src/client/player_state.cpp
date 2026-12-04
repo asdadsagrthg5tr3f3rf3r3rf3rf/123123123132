@@ -66,6 +66,7 @@ void PlayerState::publish_history() noexcept {
 void PlayerState::reset_history(lagcomp::LagRecordPool& pool) {
     lagcomp::clear_history_records(history, pool);
     history_continuity.invalidate();
+    yaw_sequence.clear();
     has_published_animation_layers = false;
     has_published_eye_angles = false;
     fallback = {};

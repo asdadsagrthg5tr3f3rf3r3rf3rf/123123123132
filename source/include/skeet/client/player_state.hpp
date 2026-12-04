@@ -4,6 +4,7 @@
 #include "skeet/lagcomp/history.hpp"
 #include "skeet/lagcomp/history_continuity.hpp"
 #include "skeet/resolver_runtime/attempt_confidence.hpp"
+#include "skeet/lagcomp/yaw_sequence.hpp"
 #include "skeet/resolver_runtime/environment_update.hpp"
 #include <array>
 #include <cstddef>
@@ -103,6 +104,7 @@ struct PlayerState {
     // publish directly into native_history_links; host-width links stay here.
     lagcomp::LagRecordRing history;
     lagcomp::HistoryContinuity history_continuity;
+    lagcomp::YawSequence yaw_sequence;
     resolver_runtime::AttemptConfidence attempt_confidence;
     std::array<lagcomp::AnimationLayerState, 13> published_animation_layers{};
     bool has_published_animation_layers = false;
