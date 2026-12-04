@@ -1,0 +1,53 @@
+--- a/source/src/lagcomp/history_runtime.cpp
++++ b/source/src/lagcomp/history_runtime.cpp
+@@ -113,7 +113,9 @@
+     auto* player = reinterpret_cast<void*>(std::uintptr_t(item.player));
+     const auto index = engine::invoke<std::uint32_t>(static_cast<std::byte*>(player) + 8, 10);
+-    auto& owner = *bindings_.players.get(index);
++    auto* owner = bindings_.players.get(index);
++    if (!owner)
++        return;
+     auto& record = *reinterpret_cast<LagRecord*>(std::uintptr_t(item.record));
+-    build_record(owner, player, item.speed_fraction, record, true);
++    build_record(*owner, player, item.speed_fraction, record, true);
+ }
+ bool HistoryRecordingRuntime::hypotheses_enabled(void* player) const {
+@@ -225,5 +227,8 @@
+     for (std::int32_t index = 1; index <= maximum;
+          index = std::bit_cast<std::int32_t>(std::uint32_t(index) + 1u)) {
+-        auto& owner = *b.players.get(std::uint32_t(index));
++        auto* player_state = b.players.get(std::uint32_t(index));
++        if (!player_state)
++            continue;
++        auto& owner = *player_state;
+         auto* player = engine::invoke<void*>(entity.entity_list, 3, index);
+         prune_history_records(owner.history, b.records, b.globals.history_clock, entity.interval);
+--- a/source/build-linux-cross.py
++++ b/source/build-linux-cross.py
+@@ -3,4 +3,5 @@
+ from pathlib import Path
+ import argparse,hashlib,json,os,shutil,subprocess,sys,datetime
++from tempfile import TemporaryDirectory
+ 
+ def main():
+@@ -12,6 +13,8 @@
+  p.add_argument('--jobs',type=int,default=5)
+  a=p.parse_args();root=Path(__file__).resolve().parent;build=a.build_dir.resolve();llvm=a.llvm_root.resolve();host=a.host32_cc.resolve();cmake=a.cmake.resolve()
++ if build==root or root.is_relative_to(build):raise ValueError('Build directory cannot contain the source root')
++ report=build/'build_result.json'
++ report.unlink(missing_ok=True)
+  if not 1<=a.jobs<=64:raise ValueError('jobs must be 1..64')
+- if build==root or root.is_relative_to(build):raise ValueError('Build directory cannot contain the source root')
+  for tool in [llvm/'bin/i686-w64-mingw32-clang',llvm/'bin/i686-w64-mingw32-clang++',llvm/'bin/llvm-ar',host,cmake]:
+   if not tool.is_file():raise ValueError('Missing tool: '+str(tool))
+@@ -47,5 +50,9 @@
+  if not dll.is_file() or not check.is_file():raise ValueError('Expected DLL/linkcheck output absent')
+  result={'target':'Windows x86','source':'latest Lagcomp_Animation_Readable_RU source, with build-only adaptations','build_success':True,'dll_size':dll.stat().st_size,'dll_sha256':hashlib.sha256(dll.read_bytes()).hexdigest(),'whole_archive_linkcheck_sha256':hashlib.sha256(check.read_bytes()).hexdigest(),'runtime_tested':False}
+- (build/'build_result.json').write_text(json.dumps(result,indent=2));print('BUILD SUCCESS',json.dumps(result),flush=True)
++ with TemporaryDirectory(dir=build) as temp:
++  pending_report=Path(temp)/report.name
++  pending_report.write_text(json.dumps(result,indent=2),encoding='utf-8')
++  pending_report.replace(report)
++ print('BUILD SUCCESS',json.dumps(result),flush=True)
+ 
+ if __name__=='__main__':
