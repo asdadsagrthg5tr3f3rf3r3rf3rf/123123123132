@@ -1,6 +1,7 @@
 #include "skeet/rage/scanning_chance.hpp"
 #include "skeet/rage/targeting_commit.hpp"
 #include <cassert>
+#include "skeet/rage/scanning_geometry.hpp"
 
 int main() {
     using namespace skeet;
@@ -35,4 +36,19 @@ int main() {
     input.hitgroup = 1;
     input.hypotheses[0] = {};
     assert(evaluate_scan_safe_hitchance(input, samples, {}).hits == 0);
+    std::array<RageScanHitbox, 2> overlapping{{
+        {1, {{50,0,-1}, {50,0,1}, 2}, nullptr, {}},
+        {8, {{48,0,-1}, {48,0,1}, 2}, nullptr, {}}
+    }};
+    const RageRay ray{{}, {100,0,0}};
+    for (auto& pose : input.hypotheses) pose = overlapping;
+    RageHitchanceInput normal{{}, input.basis, 100, overlapping, 3, 1, 1};
+    assert(intersect_scan_hitboxes(ray, overlapping, {}).hitbox == 1);
+    assert(evaluate_rage_hitchance(normal, samples, {}).hits == 0);
+    assert(evaluate_scan_safe_hitchance(input, samples, {}).hits == 0);
+    overlapping[1].capsule.first[0] = overlapping[1].capsule.second[0] = 52;
+    assert(evaluate_rage_hitchance(normal, samples, {}).hits == 32);
+    assert(evaluate_scan_safe_hitchance(input, samples, {}).hits == 32);
+    overlapping[1].capsule = overlapping[0].capsule;
+    assert(!intersect_scan_hitboxes(ray, overlapping, {}).found);
 }

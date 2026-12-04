@@ -214,7 +214,8 @@ void evaluate_final_hitchance_sample(BallisticEngine& engine, const FinalHitchan
                                     : trace_target_direction(engine, input.source, input.origin,
                                                              direction, filter, query);
             const auto total = std::uint32_t(damage) * query.reserved;
-            if (damage > 0 && std::bit_cast<std::int32_t>(total) >= input.minimum_damage)
+            if (query.trace.entity == input.target && (input.hitgroup != 1 || query.trace.hitgroup == 1) &&
+                damage > 0 && std::bit_cast<std::int32_t>(total) >= input.minimum_damage)
                 successes = 1;
         } else {
             const RageRay ray{input.origin,
