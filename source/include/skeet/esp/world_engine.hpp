@@ -98,6 +98,14 @@ private:
         std::vector<FireCellVisual> cells;
     };
     std::unordered_map<const void*, InfernoVisual> inferno_visuals_;
+    struct SmokeVisual {
+        std::int32_t start_tick = 0;
+        Vector3 center{};
+        std::array<Vector3, 64> edge{};
+    };
+    std::unordered_map<const void*, SmokeVisual> smoke_visuals_;
+    void draw_smoke_radius(ui::RenderQueue&, const Projection&, void*, std::int32_t start,
+                           float growth, float opacity);
     WorldEngineBindings bindings_;
     void draw_molotov_radius(ui::RenderQueue&, const Projection&, void*);
     void hostage(ui::RenderQueue&, const EspFrameContext&, RuntimePlayer&, void*);

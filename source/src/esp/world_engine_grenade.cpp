@@ -4,6 +4,7 @@
 #include "world_engine_detail.hpp"
 #include <algorithm>
 #include <bit>
+#include "skeet/engine/trace.hpp"
 #include <numbers>
 
 #pragma STDC FENV_ACCESS ON
@@ -12,7 +13,8 @@ namespace skeet::esp {
 using namespace world_detail;
 namespace {
 constexpr float smoke_duration = 18.f, inferno_duration = 7.f;
-constexpr float smoke_world_radius = 144.f, fire_cell_radius = 60.f;
+constexpr float smoke_world_radius = 150.f, fire_cell_radius = 60.f;
+constexpr float radius_fade_time = 0.6f;
 float ease(float fraction) {
     const auto t = std::clamp(fraction, 0.f, 1.f);
     return t * t * (3.f - 2.f * t);
@@ -25,9 +27,6 @@ struct RadiusVertex {
     std::uint32_t color{};
 };
 static_assert(sizeof(RadiusVertex) == 12);
-struct RadiusRing {
-    float radius, opacity;
-};
 struct ProjectedRadiusVertex {
     RadiusVertex vertex;
     bool valid = false;
@@ -46,50 +45,138 @@ ProjectedRadiusVertex project_radius(const Projection& projection, Vector3 posit
             true};
 }
 
-template <std::size_t Segments, std::size_t RingCount>
-void draw_radius(ui::RenderQueue& queue, const Projection& projection, Vector3 origin,
-                 const std::array<RadiusRing, RingCount>& rings, std::uint32_t rgb) {
-    std::array<std::array<ProjectedRadiusVertex, Segments>, RingCount> points;
-    origin.z += 2.f;
-    for (std::size_t sector = 0; sector < Segments; ++sector) {
-        const auto angle = 2.f * std::numbers::pi_v<float> * float(sector) / float(Segments);
-        const auto x = std::cos(angle), y = std::sin(angle);
-        for (std::size_t ring = 0; ring < RingCount; ++ring) {
-            const auto& band = rings[ring];
-            const auto alpha = static_cast<std::uint32_t>(band.opacity * 255.f + 0.5f);
-            points[ring][sector] = project_radius(
-                projection, {origin.x + band.radius * x, origin.y + band.radius * y, origin.z},
-                rgb | (alpha << 24));
-        }
-    }
-
-    std::array<RadiusVertex, Segments * (2 * RingCount - 3) * 3> mesh;
-    std::uint32_t count = 0;
-    const auto triangle = [&](auto a, auto b, auto c) {
-        if (!a.valid || !b.valid || !c.valid)
-            return;
-        mesh[count++] = a.vertex;
-        mesh[count++] = b.vertex;
-        mesh[count++] = c.vertex;
-    };
-    for (std::size_t sector = 0; sector < Segments; ++sector) {
-        const auto next = (sector + 1) % Segments;
-        triangle(points[0][sector], points[1][sector], points[1][next]);
-        for (std::size_t ring = 1; ring + 1 < RingCount; ++ring) {
-            triangle(points[ring][sector], points[ring + 1][sector], points[ring + 1][next]);
-            triangle(points[ring][sector], points[ring + 1][next], points[ring][next]);
-        }
-    }
-    constexpr std::uint32_t vertices_per_command = 768;
-    for (std::uint32_t offset = 0; offset < count; offset += vertices_per_command) {
-        const auto batch_count = std::min(vertices_per_command, count - offset);
+void submit_mesh(ui::RenderQueue& queue, std::span<const RadiusVertex> mesh) {
+    constexpr std::size_t vertices_per_command = 768;
+    for (std::size_t offset = 0; offset < mesh.size(); offset += vertices_per_command) {
+        const auto batch_count =
+            static_cast<std::uint32_t>(std::min(vertices_per_command, mesh.size() - offset));
         const auto bytes = static_cast<std::uint32_t>(batch_count * sizeof(RadiusVertex));
         auto* payload = queue.append(7, bytes + 4);
         std::memcpy(payload, &batch_count, sizeof batch_count);
         std::memcpy(payload + 4, mesh.data() + offset, bytes);
     }
 }
+std::uint32_t with_alpha(std::uint32_t rgb, float alpha) {
+    return rgb | (static_cast<std::uint32_t>(std::clamp(alpha, 0.f, 1.f) * 255.f + 0.5f) << 24);
 }
+Vector3 blend(Vector3 a, Vector3 b, float t) {
+    return {std::lerp(a.x, b.x, t), std::lerp(a.y, b.y, t), std::lerp(a.z, b.z, t)};
+}
+void append_triangle(std::vector<RadiusVertex>& mesh, ProjectedRadiusVertex a,
+                     ProjectedRadiusVertex b, ProjectedRadiusVertex c) {
+    if (a.valid && b.valid && c.valid)
+        mesh.insert(mesh.end(), {a.vertex, b.vertex, c.vertex});
+}
+void append_edge(std::vector<RadiusVertex>& mesh, ProjectedRadiusVertex a,
+                 ProjectedRadiusVertex b) {
+    if (!a.valid || !b.valid)
+        return;
+    const auto dx = b.vertex.x - a.vertex.x, dy = b.vertex.y - a.vertex.y;
+    const auto length = std::hypot(dx, dy);
+    if (!(length > 0.1f))
+        return;
+    const auto x = -dy / length * 0.6f, y = dx / length * 0.6f;
+    const auto end = [&](RadiusVertex p, float sign) {
+        return RadiusVertex{p.x + x * sign, p.y + y * sign, p.color};
+    };
+    mesh.insert(mesh.end(), {end(a.vertex, -1), end(a.vertex, 1), end(b.vertex, 1),
+                             end(a.vertex, -1), end(b.vertex, 1), end(b.vertex, -1)});
+}
+struct FieldPoint {
+    Vector3 position;
+    float distance;
+};
+struct GrowingFire {
+    Vector3 position;
+    float radius;
+};
+void draw_fire_footprint(ui::RenderQueue& queue, const Projection& projection,
+                         std::span<const GrowingFire> cells, float opacity) {
+    if (cells.empty())
+        return;
+    constexpr float step = 7.f;
+    float left = cells.front().position.x, right = left, top = cells.front().position.y,
+          bottom = top;
+    for (const auto& cell : cells) {
+        left = std::min(left, cell.position.x - cell.radius);
+        right = std::max(right, cell.position.x + cell.radius);
+        top = std::min(top, cell.position.y - cell.radius);
+        bottom = std::max(bottom, cell.position.y + cell.radius);
+    }
+    const auto extent_x = (right - left) / step, extent_y = (bottom - top) / step;
+    if (!(extent_x <= 160.f && extent_y <= 160.f))
+        return;
+    left -= step;
+    top -= step;
+    const auto width = static_cast<int>(std::ceil(extent_x)) + 3;
+    const auto height = static_cast<int>(std::ceil(extent_y)) + 3;
+    std::vector<FieldPoint> field_points;
+    field_points.reserve(std::size_t(width) * height);
+    for (int y = 0; y < height; ++y) {
+        for (int x = 0; x < width; ++x) {
+            FieldPoint point{{left + x * step, top + y * step, cells.front().position.z}, INFINITY};
+            for (const auto& cell : cells) {
+                const auto dx = point.position.x - cell.position.x,
+                           dy = point.position.y - cell.position.y;
+                const auto distance = std::hypot(dx, dy) - cell.radius;
+                if (distance < point.distance) {
+                    point.distance = distance;
+                    point.position.z = cell.position.z + 2.f;
+                }
+            }
+            field_points.push_back(point);
+        }
+    }
+    std::vector<RadiusVertex> fill, edges;
+    const auto interior = with_alpha(0x003948bau, opacity * 0.25f);
+    const auto outline = with_alpha(0x00515dccu, opacity * 0.85f);
+    const auto clip_triangle = [&](std::array<FieldPoint, 3> input) {
+        std::array<ProjectedRadiusVertex, 4> polygon;
+        std::array<ProjectedRadiusVertex, 2> boundary;
+        unsigned n = 0, crossings = 0;
+        for (std::size_t i = 0; i < input.size(); ++i) {
+            const auto& a = input[i];
+            const auto& b = input[(i + 1) % input.size()];
+            const bool inside_a = a.distance <= 0.f, inside_b = b.distance <= 0.f;
+            if (inside_a)
+                polygon[n++] = project_radius(projection, a.position, interior);
+            if (inside_a != inside_b) {
+                const auto point =
+                    blend(a.position, b.position, a.distance / (a.distance - b.distance));
+                polygon[n++] = project_radius(projection, point, interior);
+                boundary[crossings++] = project_radius(projection, point, outline);
+            }
+        }
+        for (unsigned i = 2; i < n; ++i)
+            append_triangle(fill, polygon[0], polygon[i - 1], polygon[i]);
+        if (crossings == 2)
+            append_edge(edges, boundary[0], boundary[1]);
+    };
+    for (int y = 1; y < height; ++y)
+        for (int x = 1; x < width; ++x) {
+            const auto i = std::size_t(y) * width + x;
+            const auto a = field_points[i - width - 1], b = field_points[i - width];
+            const auto c = field_points[i], d = field_points[i - 1];
+            if (std::min({a.distance, b.distance, c.distance, d.distance}) > 0.f)
+                continue;
+            clip_triangle({a, b, c});
+            clip_triangle({a, c, d});
+        }
+    submit_mesh(queue, fill);
+    submit_mesh(queue, edges);
+}
+float trace_world(void* trace, Vector3 start, Vector3 end) {
+    engine::TraceRay ray{};
+    ray.start = {start.x, start.y, start.z, 0};
+    ray.delta = {end.x - start.x, end.y - start.y, end.z - start.z, 0};
+    ray.is_ray = ray.swept = 1;
+    engine::TraceWorldOnlyFilter filter;
+    alignas(16) std::array<std::byte, engine::trace_result_size> result{};
+    engine::invoke<void>(trace, 5, &ray, 0x200400Bu, &filter, result.data());
+    return std::clamp(field<float>(result.data(), engine::trace_fraction_offset), 0.f, 1.f);
+}
+}
+
 void WorldEntityEngine::draw_molotov_radius(ui::RenderQueue& queue, const Projection& projection,
                                             void* entity) {
     const auto start = field<std::int32_t>(entity, bindings_.offsets.inferno_start_tick);
@@ -105,31 +192,103 @@ void WorldEntityEngine::draw_molotov_radius(ui::RenderQueue& queue, const Projec
         visual = {start, now, {}};
     visual.last_seen = now;
     const auto active_cells = bindings_.queries.grenades().fire_cells(entity);
-    const auto fade = ease((inferno_duration - age) / 0.35f);
+    const auto fade = ease((inferno_duration - age) / radius_fade_time);
     const auto same_cell = [](Vector3 a, Vector3 b) { return squared(a, b) < 0.25f; };
     std::erase_if(visual.cells, [&](const auto& cell) {
         return std::none_of(active_cells.begin(), active_cells.end(),
                             [&](Vector3 point) { return same_cell(point, cell.position); });
     });
+    std::vector<GrowingFire> footprint;
+    footprint.reserve(active_cells.size());
     for (const auto& point : active_cells) {
-        auto cell = std::find_if(visual.cells.begin(), visual.cells.end(), [&](const auto& cached) {
-            return same_cell(cached.position, point);
-        });
+        const auto cell =
+            std::find_if(visual.cells.begin(), visual.cells.end(),
+                         [&](const auto& cached) { return same_cell(cached.position, point); });
         if (cell == visual.cells.end()) {
             visual.cells.push_back({point, now});
             continue;
         }
-        const auto growth = ease((now - cell->first_seen) / 0.45f);
-        if (growth <= 0.f)
-            continue;
-        const auto radius = fire_cell_radius * growth;
-        const auto opacity = growth * fade;
-        const std::array bands{
-            RadiusRing{0.f, 0.37f * opacity}, RadiusRing{radius * 0.68f, 0.31f * opacity},
-            RadiusRing{radius * 0.93f, 0.17f * opacity}, RadiusRing{radius, 0.f}};
-        draw_radius<24>(queue, projection, point, bands, 0x002f82ffu);
+        const float growth = ease((now - cell->first_seen) / 0.45f);
+        if (growth > 0.f)
+            footprint.push_back({point, fire_cell_radius * growth});
     }
+    draw_fire_footprint(queue, projection, footprint, fade);
 }
+void WorldEntityEngine::draw_smoke_radius(ui::RenderQueue& queue, const Projection& projection,
+                                          void* entity, std::int32_t start, float growth,
+                                          float opacity) {
+    const auto tick = bindings_.current_tick;
+    std::erase_if(smoke_visuals_, [tick, this](const auto& item) {
+        const auto age = effect_age(tick, item.second.start_tick, bindings_.tick_interval);
+        return age < 0.f || age >= smoke_duration;
+    });
+    auto& smoke = smoke_visuals_[entity];
+    if (smoke.start_tick != start) {
+        smoke.start_tick = start;
+        smoke.center = field<Vector3>(entity, bindings_.offsets.origin);
+        auto* trace = bindings_.queries.grenades().bindings().engine_trace;
+        const auto source = Vector3{smoke.center.x, smoke.center.y, smoke.center.z + 32.f};
+        const auto ground = [&](Vector3 point) {
+            const Vector3 above{point.x, point.y, source.z};
+            const Vector3 below{point.x, point.y, source.z - 100.f};
+            const auto hit = trace_world(trace, above, below);
+            point.z = hit < 1.f ? std::lerp(above.z, below.z, hit) + 2.f : smoke.center.z + 2.f;
+            return point;
+        };
+        if (!trace) {
+            smoke_visuals_.erase(entity);
+            return;
+        }
+        const auto original_center = smoke.center;
+        smoke.center = ground(smoke.center);
+        for (std::size_t i = 0; i < smoke.edge.size(); ++i) {
+            const auto angle =
+                2.f * std::numbers::pi_v<float> * float(i) / float(smoke.edge.size());
+            const Vector3 endpoint{source.x + std::cos(angle) * smoke_world_radius,
+                                   source.y + std::sin(angle) * smoke_world_radius, source.z};
+            const auto limited = blend(source, endpoint, trace_world(trace, source, endpoint));
+            auto boundary = ground(limited);
+            if (!grenade_warning_smoke_overlap(boundary, original_center)) {
+                float inside = 0.f, outside = 1.f;
+                for (int step = 0; step < 5; ++step) {
+                    const auto middle = (inside + outside) * 0.5f;
+                    const auto candidate = ground(blend(source, limited, middle));
+                    if (grenade_warning_smoke_overlap(candidate, original_center)) {
+                        inside = middle;
+                        boundary = candidate;
+                    } else {
+                        outside = middle;
+                    }
+                }
+                if (inside == 0.f)
+                    boundary = smoke.center;
+            }
+            smoke.edge[i] = boundary;
+        }
+    }
+    std::vector<RadiusVertex> fill, edges;
+    fill.reserve(smoke.edge.size() * 9);
+    const std::uint32_t color = 0x00d78d52u;
+    const auto center =
+        project_radius(projection, smoke.center, with_alpha(color, opacity * 0.07f));
+    for (std::size_t i = 0; i < smoke.edge.size(); ++i) {
+        const auto a = blend(smoke.center, smoke.edge[i], growth);
+        const auto b = blend(smoke.center, smoke.edge[(i + 1) % smoke.edge.size()], growth);
+        const auto m = project_radius(projection, blend(smoke.center, a, 0.72f),
+                                      with_alpha(color, opacity * 0.32f));
+        const auto n = project_radius(projection, blend(smoke.center, b, 0.72f),
+                                      with_alpha(color, opacity * 0.32f));
+        const auto edge_a = project_radius(projection, a, with_alpha(color, opacity));
+        const auto edge_b = project_radius(projection, b, with_alpha(color, opacity));
+        append_triangle(fill, center, m, n);
+        append_triangle(fill, m, edge_a, edge_b);
+        append_triangle(fill, m, edge_b, n);
+        append_edge(edges, edge_a, edge_b);
+    }
+    submit_mesh(queue, fill);
+    submit_mesh(queue, edges);
+}
+
 void WorldEntityEngine::inferno(ui::RenderQueue& queue, EspFrameOwner& owner,
                                 const EspFrameContext& frame, RuntimePlayer& view, void* entity) {
     if (!bindings_.suspended && (frame.grenade_config.radius_options.value & molotov_radius_option))
@@ -166,14 +325,8 @@ void WorldEntityEngine::grenade(ui::RenderQueue& queue, EspFrameOwner& owner,
         const auto age = effect_age(bindings_.current_tick, start, bindings_.tick_interval);
         if (start > 0 && age > 0.f && age < smoke_duration) {
             const auto growth = ease(age / 0.8f);
-            const auto radius = smoke_world_radius * growth;
-            const auto opacity = growth * ease((smoke_duration - age) / 0.6f);
-            const std::array bands{
-                RadiusRing{0.f, 0.025f * opacity}, RadiusRing{radius * 0.55f, 0.17f * opacity},
-                RadiusRing{radius * 0.85f, 0.59f * opacity}, RadiusRing{radius, opacity},
-                RadiusRing{radius + 2.f * growth, 0.f}};
-            draw_radius<72>(queue, frame.draw.projection, field<Vector3>(entity, offsets.origin),
-                            bands, 0x00ffd79du);
+            const auto opacity = growth * ease((smoke_duration - age) / radius_fade_time);
+            draw_smoke_radius(queue, frame.draw.projection, entity, start, growth, opacity);
         }
     }
     if (!config.entities.value)

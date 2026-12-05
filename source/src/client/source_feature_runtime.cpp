@@ -184,6 +184,7 @@ struct SourceFeatureRuntime::Data {
                          visual.renderer(),
                          visual.explosive_texture(),
                          visual.fire_texture(),
+                         visual.smoke_texture(),
                          visual.ribbons(),
                          visual.indicators(),
                          {in.storage.data().native_cell<MovementCommandOwner*>(0x434759B0u),

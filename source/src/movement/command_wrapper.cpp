@@ -15,20 +15,21 @@ float horizontal_speed_squared(MovementVector velocity) {
     return velocity.x * velocity.x + velocity.y * velocity.y;
 }
 
-void apply_edge_stop(MovementCommandPhaseOwner& owner, void* player, client::Command& command,
-                     MovementAngleView angles, bool previously_grounded) {
+bool predicts_edge_drop(const MovementCommandPhaseOwner& owner, void* player,
+                        const UserCommand& movement, MovementAngles angles,
+                        bool previously_grounded) {
     const auto& config = owner.state.config;
     const auto& phase = owner.bindings;
     const auto& live = phase.command;
     if (!config.edge_stop.value || !hotkey_active(config.edge_stop_key.value.binding, live.input) ||
         !previously_grounded || movement_command_player_type(player, live) != 2 ||
-        (command.movement.buttons & jump_button) ||
+        (movement.buttons & jump_button) ||
         (config.jump_at_edge.value && hotkey_active(phase.jump_at_edge_key, live.input)))
-        return;
+        return false;
 
     const auto flags = movement_command_player_flags(player, live);
     if (!(flags & on_ground))
-        return;
+        return false;
 
     const auto velocity = movement_command_velocity(player, live);
     MovementSimulation predicted{};
@@ -43,24 +44,29 @@ void apply_edge_stop(MovementCommandPhaseOwner& owner, void* player, client::Com
 
     bool on_surface = true;
     for (int i = 0; i < 5 && on_surface; ++i)
-        on_surface = tick(command.movement, angles);
+        on_surface = tick(movement, angles);
 
     for (int i = 0; i < 16 && on_surface; ++i) {
         const float speed_before = horizontal_speed_squared(predicted.velocity);
         if (!std::isfinite(speed_before) || speed_before < 0.01f)
             break;
-        auto brake = command.movement;
+        auto brake = movement;
         auto brake_angles = static_cast<MovementAngles>(angles);
-        const bool counter = write_live_movement_counter(
-            player, brake, predicted.velocity, MovementAngleView{brake_angles}, live);
+        const bool counter = write_live_movement_counter(player, brake, predicted.velocity,
+                                                         MovementAngleView{brake_angles}, live);
         on_surface = tick(brake, brake_angles);
         if (!counter || horizontal_speed_squared(predicted.velocity) >= speed_before)
             break;
     }
-    if (!on_surface &&
-        write_live_movement_counter(player, command.movement, velocity, angles, live))
-        live.scheduler_flags |= 1u;
+    return !on_surface;
 }
+}
+
+bool movement_needs_edge_brake(const MovementCommandPhaseOwner& owner, void* player,
+                               const client::Command& command) {
+    const auto& angles = command.angles;
+    return predicts_edge_drop(owner, player, command.movement, {angles[0], angles[1], angles[2]},
+                              owner.state.feedback.was_grounded != 0);
 }
 
 void movement_owner_phase1(MovementCommandPhaseOwner& owner, client::Command& command) {
@@ -86,7 +92,11 @@ void movement_owner_phase2(MovementCommandPhaseOwner& owner, void* player, void*
     state.duck_peek.choked = *count;
     process_movement_command(state, player, weapon, command, angles, send_packet, state.feedback,
                              live);
-    apply_edge_stop(owner, player, command, MovementAngleView{angles}, previously_grounded);
+    const MovementAngleView view(angles);
+    if (predicts_edge_drop(owner, player, command.movement, view, previously_grounded) &&
+        write_live_movement_counter(player, command.movement,
+                                    movement_command_velocity(player, live), view, live))
+        live.scheduler_flags |= 1u;
     state.feedback.was_grounded =
         static_cast<std::uint8_t>(movement_command_player_flags(player, live) & 1u);
     update_quick_peek_shot_counter(state.quick_peek,
