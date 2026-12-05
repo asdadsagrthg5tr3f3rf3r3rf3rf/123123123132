@@ -21,9 +21,13 @@ struct AutomaticWeaponsConfig { // owner 0x4347D991
 struct QuickSwitchConfig {
     BooleanConfig enabled;
 }; // 0x4347DC0A: +0x1C
+inline constexpr std::uint32_t reveals_hash = 0xEA6E9801u;
+inline constexpr std::uint32_t reveals_options_hash = 0xEA6E9802u;
+inline constexpr int reveal_enemy_chat = 1, reveal_competitive_ranks = 2;
 struct RevealRanksConfig {
     BooleanConfig enabled;
-}; // 0x4347E8A5: +4
+    IntegerConfig options;
+};
 struct RevealOverwatchConfig {
     BooleanConfig enabled;
 }; // 0x4348E4CC: +0xC

@@ -28,6 +28,9 @@ void exchange_command(RevealRanksCommand* target, RevealRanksCommand value) {
                                reinterpret_cast<void*>(value));
 }
 RevealRanksRuntime* command_owner = nullptr;
+void reveal_ranks_score_alternate(const void* command_arguments) {
+    command_owner->on_score_command(1, command_arguments);
+}
 
 #if defined(_M_IX86) || defined(__i386__)
 #define RANKS_MEMBER __thiscall
@@ -112,7 +115,7 @@ void* find_reveal_ranks_command(void* cvar, std::uint32_t name_hash) {
 
 RevealRanksRuntime::RevealRanksRuntime(RevealRanksConfig& configuration,
                                        RevealRanksBindings bindings)
-    : enabled(&configuration.enabled.value), bindings(bindings) {
+    : configuration(configuration), bindings(bindings) {
     if (!bindings.context)
         return;
     commands[0] = find_reveal_ranks_command(bindings.cvar, 0x48DAD9F1); //+showscores
@@ -120,39 +123,37 @@ RevealRanksRuntime::RevealRanksRuntime(RevealRanksConfig& configuration,
 }
 
 void RevealRanksRuntime::install_hooks() {
-    if (!*enabled) return;
     if (!bindings.context || !bindings.rank_data)
         return;
-    // The supported engine dispatches these modern ConCommand callbacks with
-    // a CCommand reference. Validate both union tags before changing either.
-    for (auto* command : commands)
-        if (command && (field<std::uint8_t>(command, 0x20) & 6u) != 2u)
-            throw std::runtime_error("Score command requires the CCommand callback ABI");
     for (std::size_t index = 0; index != commands.size(); ++index) {
-        if (!commands[index])
+        if (!commands[index] || hooks[index].target ||
+            (field<std::uint8_t>(commands[index], 0x20) & 6u) != 2u)
             continue;
         auto& hook = hooks[index];
-        hook.target =
+        auto* target =
             reinterpret_cast<RevealRanksCommand*>(static_cast<std::byte*>(commands[index]) + 0x18);
-        hook.saved = *hook.target;
-        hook.replacement = reveal_ranks_score_command;
+        if (!*target)
+            continue;
+        hook.target = target;
+        hook.saved = *target;
+        hook.replacement = index ? reveal_ranks_score_alternate : reveal_ranks_score_command;
         exchange_command(hook.target, hook.replacement);
     }
 }
 
 void RevealRanksRuntime::restore_hooks() {
     for (auto& hook : hooks) {
-        if (hook.target && hook.saved)
+        if (hook.target && hook.saved && *hook.target == hook.replacement)
             exchange_command(hook.target, hook.saved);
         hook = {};
     }
 }
 
-void RevealRanksRuntime::on_score_command(const void* command_arguments) {
-    // Native uses4347BDCC for both installed commands. Its zero-argument
-    // declaration loses the current engine's required CCommand argument.
-    hooks[0].saved(command_arguments);
-    if (!*enabled || !bindings.context || !bindings.rank_data || !bindings.game_rules)
+void RevealRanksRuntime::on_score_command(std::size_t command, const void* command_arguments) {
+    hooks[command].saved(command_arguments);
+    if (!configuration.enabled.value ||
+        !(configuration.options.value & reveal_competitive_ranks) ||
+        !bindings.context || !bindings.rank_data || !bindings.game_rules)
         return;
     auto* rules = *bindings.game_rules;
     if (!rules || !field<std::uint8_t>(rules, bindings.valve_matchmaking))
@@ -172,7 +173,7 @@ void RevealRanksRuntime::on_score_command(const void* command_arguments) {
 }
 
 void reveal_ranks_score_command(const void* command_arguments) {
-    command_owner->on_score_command(command_arguments);
+    command_owner->on_score_command(0, command_arguments);
 }
 
 void initialize_reveal_ranks(engine::OwnerRegistryBinding owners, ConfigRegistries& registry,

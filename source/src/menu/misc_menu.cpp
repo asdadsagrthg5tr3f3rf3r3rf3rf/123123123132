@@ -1,5 +1,6 @@
 #include "skeet/menu/misc_menu.hpp"
 #include "skeet/misc/runtime.hpp"
+#include "skeet/misc/config.hpp"
 #include "skeet/misc/rebuy_fix.hpp"
 #include "skeet/misc/quick_switch.hpp"
 #include "config_binding.hpp"
@@ -46,6 +47,7 @@ private:
     std::string saved_text_;
 };
 constexpr Requirement required[] = {
+    {misc::reveals_hash, ConfigType::boolean}, {misc::reveals_options_hash, ConfigType::integer},
     {0xFC225A4F, ConfigType::integer}, {0xCA80F9ED, ConfigType::integer},
     {0x7A5909EE, ConfigType::boolean}, {0xA7C81D9B, ConfigType::integer},
     {0x2E314CE2, ConfigType::boolean}, {0x3D5DE026, ConfigType::boolean},
@@ -110,6 +112,13 @@ MiscellaneousMenu::MiscellaneousMenu(Tab& tab, ConfigRegistries& settings,
     auto& automatic = checkbox(0x3D5DE026, u"Automatic weapons");
     tie(1, automatic, slider(0x3952AAA6, u"", 0, 200, 0x0073006D));
     checkbox(0x0D634908, u"Quick switch");
+    auto& reveals = checkbox(misc::reveals_hash, u"Reveals");
+    auto& reveal_options = add<MultiSelect>(
+        category_, misc::reveals_options_hash, u"",
+        value<IntegerConfig>(settings, misc::reveals_options_hash), identities);
+    reveal_options.add_option("Enemy Chat", misc::reveal_enemy_chat);
+    reveal_options.add_option("Competitive ranks", misc::reveal_competitive_ranks);
+    tie(4, reveals, reveal_options);
     checkbox(0x9F6C4676, u"Clan tag spammer");
     checkbox(0x5086BCF5, u"Log weapon purchases");
     checkbox(0x0CE14F5A, u"Log damage dealt");

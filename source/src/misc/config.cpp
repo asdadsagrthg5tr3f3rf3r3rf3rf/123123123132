@@ -20,8 +20,9 @@ void initialize_automatic_weapons_config(ConfigRegistries& r, AutomaticWeaponsCo
 void initialize_quick_switch_config(ConfigRegistries& r, QuickSwitchConfig& c) noexcept {
     initialize_boolean_config(r.descriptors, c.enabled, 0x0D634908u);
 }
-void initialize_reveal_ranks_config(ConfigRegistries&, RevealRanksConfig& c) noexcept {
-    c.enabled.value = 0;
+void initialize_reveal_ranks_config(ConfigRegistries& r, RevealRanksConfig& c) noexcept {
+    initialize_boolean_config(r.descriptors, c.enabled, reveals_hash);
+    initialize_integer_config(r.descriptors, c.options, reveals_options_hash, 0);
 }
 void initialize_reveal_overwatch_config(ConfigRegistries&, RevealOverwatchConfig& c) noexcept {
     c.enabled.value = 0;
@@ -44,6 +45,7 @@ void initialize_grenade_prediction_config(ConfigRegistries& r, GrenadePrediction
     initialize_color_config(r.descriptors, visual.trajectory_secondary_color, 0xC2611C1Fu,
                             0xFF3BC896u);
     initialize_boolean_config(r.descriptors, visual.proximity_warning, 0x85BDA341u);
+    initialize_integer_config(r.descriptors, visual.radius_options, esp::grenade_radius_hash, 0);
     initialize_boolean_config(r.descriptors, c.automatic_release, 0x969EEF1Fu);
     initialize_hotkey_config(r, c.release_key, 0xDB791DB8u, 0x1B, HotkeyMode::always);
     initialize_integer_config(r.descriptors, c.minimum_damage, 0x510F682Du, 50);

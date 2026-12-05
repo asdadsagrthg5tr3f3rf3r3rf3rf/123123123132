@@ -1,4 +1,5 @@
 #include "skeet/client_menu.hpp"
+#include "skeet/esp/other_config.hpp"
 #include "config_binding.hpp"
 #include <algorithm>
 
@@ -10,6 +11,7 @@ constexpr Requirement other_esp_settings[] = {
     {0xEDF6C582, ConfigType::boolean}, {0x78A1B150, ConfigType::boolean},
     {0xAD37A2EB, ConfigType::boolean}, {0xF2937E07, ConfigType::boolean},
     {0xDC4C1BB9, ConfigType::boolean}, {0x85BDA341, ConfigType::boolean},
+    {esp::grenade_radius_hash, ConfigType::integer},
     {0x38623779, ConfigType::boolean}, {0x1E7432A5, ConfigType::boolean},
     {0x559F78DC, ConfigType::boolean}, {0x0E533025, ConfigType::boolean},
     {0x6834D5DA, ConfigType::boolean}, {0xCBE162F8, ConfigType::boolean},
@@ -106,6 +108,11 @@ OtherEspMenu::OtherEspMenu(Tab& tab, ConfigRegistries& settings, WidgetIdentitie
     auto& hit_color = color(0xC2611C1F);
     tie_pair(trajectory, 0, hit_label, hit_color);
     checkbox(0x85BDA341, u"Grenade proximity warning");
+    auto& radius = add<MultiSelect>(
+        category_, esp::grenade_radius_hash, u"Grenade Radius",
+        value<IntegerConfig>(settings, esp::grenade_radius_hash), identities, false);
+    radius.add_option("Smoke", esp::smoke_radius_option);
+    radius.add_option("Molotov", esp::molotov_radius_option);
     checkbox(0x38623779, u"Spectators");
     checkbox(0x1E7432A5, u"Penetration reticle");
     checkbox(0x559F78DC, u"Hostages");
