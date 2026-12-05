@@ -27,7 +27,7 @@ i32 divide(i32 a, i32 b) {
 }
 Rectangle edit_area(const Listbox& list, int y) {
     const auto width = round_layout_coordinate(list.scale * 41.f);
-    const auto right = list.scroll.enabled ? round_layout_coordinate(list.scale * 25.f) : 3;
+    const auto right = list.scroll.enabled ? round_layout_coordinate(list.scale * 12.f) : 5;
     return {list.geometry.bounds.width - right - width, y, width, list.row_height - 1};
 }
 void arrow(RenderQueue& q, Point p, bool down) {
@@ -115,6 +115,12 @@ bool Listbox::mouse(const InputMessage& message, Point cursor) { // 0x4336C227
     Point relative{sub(cursor.x, geometry.bounds.x), sub(cursor.y, geometry.bounds.y)};
     if (search_visible)
         relative.y = sub(relative.y, row_height);
+    if (message.message == 0x200) {
+        hovered_edit = -1;
+        if (relative.y >= 0 && hit_test(cursor) &&
+            contains(edit_area(*this, relative.y / row_height * row_height), relative))
+            hovered_edit = option_at(relative);
+    }
     if (scroll.enabled && scrollbar_mouse(scroll, message.message, relative, scale))
         return true;
     if (message.message == 0x201 && hit_test(cursor)) {
@@ -124,13 +130,14 @@ bool Listbox::mouse(const InputMessage& message, Point cursor) { // 0x4336C227
             const auto index = option_at(relative);
             if (index == -1)
                 return false;
-            if (index == selected_item && options[index].editable && edit_action.function &&
+            set_selection(std::uint32_t(index));
+            if (options[index].editable && edit_action.function &&
                 contains(edit_area(*this, relative.y / row_height * row_height), relative)) {
                 search_active = false;
+                notify_callbacks();
                 edit_action.function(edit_action.context, *this);
                 return true;
             }
-            set_selection(std::uint32_t(index));
             if (value)
                 *value = options[selected_item].value;
             notify_callbacks();
@@ -228,6 +235,7 @@ void Listbox::value_changed() {
     notify_callbacks();
 } // 0x433EE5AD
 void Listbox::reset_input() {
+    hovered_edit = -1;
     hovered = search_active = scroll.dragging = false;
 } // 0x433BA433
 void Listbox::resize(const SliderMetrics& metrics) { // 0x4333C9A7
@@ -307,15 +315,16 @@ void Listbox::draw(RenderQueue& queue, Point origin, std::uint32_t accent) const
                           add(y, row_height / 2), option.marker,
                           std::max(1.0f, 2.0f * scale), 0.0f, 1.0f});
         auto text_width = geometry.bounds.width - 20 - indent;
-        if (selected && enabled && option.editable && edit_action.function) {
+        if (enabled && option.editable && edit_action.function) {
+            const auto ink = hovered_edit == index ? 0xffffffffu : 0xff8d8d8du;
             const auto area = edit_area(*this, y);
             const auto x = position.x + area.x;
             const auto cy = y + row_height / 2;
             const auto len = std::max(4, round_layout_coordinate(scale * 6.f));
             for (int n = 0; n < std::max(2, round_layout_coordinate(scale * 2.f)); ++n)
-                queue.line({x + n, cy + len / 2, x + len + n, cy - len / 2, accent});
-            queue.rectangle({x - 1, cy + len / 2 + 1, 2, 1, accent});
-            queue.text(x + len + 5, y + text_offset, text_color(0xc8ffffffU), 0, area.width - len - 5, u"Edit");
+                queue.line({x + n, cy + len / 2, x + len + n, cy - len / 2, ink});
+            queue.rectangle({x - 1, cy + len / 2 + 1, 2, 1, ink});
+            queue.text(x + len + 5, y + text_offset, text_color(ink), 0, area.width - len - 5, u"Edit");
             text_width = area.x - 13 - indent;
         }
         queue.text(add(position.x, 10 + indent), add(y, text_offset), text_color(color),

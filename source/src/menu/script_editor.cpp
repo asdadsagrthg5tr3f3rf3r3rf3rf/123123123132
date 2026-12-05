@@ -11,6 +11,7 @@
 #define WIN32_LEAN_AND_MEAN
 #define NOMINMAX
 #include <windows.h>
+#include <shellapi.h>
 
 namespace skeet::ui {
 namespace {
@@ -55,6 +56,53 @@ bool write_text(const std::u16string& path, const std::string& data, const std::
         return true;
     DeleteFileW(temp.data());
     return false;
+}
+struct LuaToken {
+    std::size_t end;
+    std::uint32_t color;
+};
+LuaToken lua_token(std::u16string_view line, std::size_t start) {
+    constexpr unsigned normal = 0xffdddddd, comment = 0xff82936f, literal = 0xffe6bd77;
+    const auto c = line[start];
+    if (line.substr(start).starts_with(u"--"))
+        return {line.size(), comment};
+    if (c == u'"' || c == u'\'') {
+        auto end = start + 1;
+        while (end < line.size()) {
+            if (line[end++] == c)
+                break;
+            if (line[end - 1] == u'\\' && end < line.size())
+                ++end;
+        }
+        return {end, literal};
+    }
+    const auto digit = [](char16_t ch) { return ch >= u'0' && ch <= u'9'; };
+    const auto letter = [](char16_t ch) {
+        return (ch >= u'a' && ch <= u'z') || (ch >= u'A' && ch <= u'Z') || ch == u'_';
+    };
+    if (digit(c)) {
+        auto end = start + 1;
+        while (end < line.size() && (digit(line[end]) || letter(line[end]) || line[end] == u'.'))
+            ++end;
+        return {end, literal};
+    }
+    if (!letter(c))
+        return {start + 1, normal};
+    auto end = start + 1;
+    while (end < line.size() && (letter(line[end]) || digit(line[end])))
+        ++end;
+    constexpr std::u16string_view keywords[] = {
+        u"and",      u"break",  u"do",   u"else", u"elseif", u"end",  u"false", u"for",
+        u"function", u"goto",   u"if",   u"in",   u"local",  u"nil",  u"not",   u"or",
+        u"repeat",   u"return", u"then", u"true", u"until",  u"while"};
+    const auto word = line.substr(start, end - start);
+    if (std::find(std::begin(keywords), std::end(keywords), word) != std::end(keywords))
+        return {end, 0xffc9a1e7};
+    const auto next = line.find_first_not_of(u" \t", end);
+    const auto previous = start ? line.find_last_not_of(u" \t", start - 1) : line.npos;
+    const bool declaration =
+        previous != line.npos && previous >= 7 && line.substr(previous - 7, 8) == u"function";
+    return {end, declaration || (next != line.npos && line[next] == u'(') ? 0xff7ac7ed : normal};
 }
 bool pair(char16_t left, char16_t right) {
     return (left == u'\r' && right == u'\n') ||
@@ -102,6 +150,8 @@ void ScriptEditor::open(const std::u16string& path) {
     active_ = true;
     dirty_ = finding_ = confirming_ = selecting_ = writable_ = false;
     reveal_ = true;
+    placed_ = dragging_ = scrolling_ = false;
+    panel_ = {};
     caret_ = anchor_ = first_ = column_ = 0;
     text_.clear();
     query_.clear();
@@ -226,6 +276,30 @@ bool ScriptEditor::input(MenuWindow& window, WindowMessage& message) {
     auto hwnd = reinterpret_cast<HWND>(window.native_window);
     if (m.message >= WM_MOUSEFIRST && m.message <= WM_MOUSELAST) {
         Point p{static_cast<short>(m.key_data), static_cast<short>(m.key_data >> 16)};
+        if (m.message == WM_MOUSEWHEEL)
+            window.event_services.screen_to_client(window.event_services.context,
+                                                   window.native_window, p);
+        pointer_ = p;
+        const auto limit = std::max(0, int(lines_.size()) - rows_);
+        const bool captured = dragging_ || scrolling_ || selecting_;
+        if (m.message == WM_LBUTTONUP)
+            dragging_ = scrolling_ = selecting_ = false;
+        if (!captured && (!placed_ || !contains(panel_, p)))
+            return false;
+        if (m.message == WM_MOUSEMOVE && dragging_) {
+            origin_.x += p.x - drag_anchor_.x;
+            origin_.y += p.y - drag_anchor_.y;
+            drag_anchor_ = p;
+            return true;
+        }
+        if (scrolling_ && m.message == WM_MOUSEMOVE) {
+            const int travel = track_.height - thumb_.height;
+            const int offset = std::clamp(p.y - scroll_grab_ - track_.y, 0, std::max(0, travel));
+            if (travel > 0)
+                first_ = std::size_t(std::int64_t(offset) * limit / travel);
+            reveal_ = false;
+            return true;
+        }
         if (m.message == WM_MOUSEWHEEL) {
             first_ = std::clamp<int>(int(first_) -
                                          3 * static_cast<short>(m.parameter >> 16) / WHEEL_DELTA,
@@ -234,10 +308,32 @@ bool ScriptEditor::input(MenuWindow& window, WindowMessage& message) {
             return true;
         }
         window.cursor = p;
-        if (m.message == WM_LBUTTONUP)
-            selecting_ = false;
         if (m.message == WM_LBUTTONDOWN) {
             selecting_ = false;
+            if (limit && contains(track_, p)) {
+                if (contains(thumb_, p)) {
+                    scrolling_ = true;
+                    scroll_grab_ = p.y - thumb_.y;
+                } else {
+                    first_ = std::size_t(
+                        std::clamp(int(first_) + (p.y < thumb_.y ? -rows_ : rows_), 0, limit));
+                    reveal_ = false;
+                }
+                return true;
+            }
+            if (p.y < body_.y && (!finding_ || p.y < search_.y)) {
+                dragging_ = true;
+                drag_anchor_ = p;
+                return true;
+            }
+            if (!confirming_ && contains(buttons_[3], p)) {
+                const auto directory = std::filesystem::path(path_).parent_path();
+                const auto result = ShellExecuteW(hwnd, L"open", directory.c_str(), nullptr,
+                                                  nullptr, SW_SHOWNORMAL);
+                if (reinterpret_cast<INT_PTR>(result) <= 32)
+                    status_ = u"Cannot open folder";
+                return true;
+            }
             if (contains(buttons_[0], p)) {
                 if (save() && confirming_)
                     active_ = false;
@@ -388,12 +484,27 @@ void ScriptEditor::draw(MenuWindow& window, RenderQueue& q, std::uint32_t accent
     const auto screen = q.screen();
     int w = std::min(px(610), std::max(1, screen.x - 12));
     int h = std::min(px(430), std::max(1, screen.y - 12));
-    panel_ = {std::clamp(window.position.x + (window.geometry.size.x - w) / 2, 0,
-                         std::max(0, screen.x - w)),
-              std::clamp(window.position.y + (window.geometry.size.y - h) / 2, 0,
-                         std::max(0, screen.y - h)),
-              w, h};
-    const int x = panel_.x, y = panel_.y, pad = px(15), bottom = y + h - pad - px(24);
+    if (!placed_) {
+        const auto right = window.position.x + window.geometry.size.x + px(12);
+        const auto left = window.position.x - px(12);
+        const auto available = screen.x - right - 6;
+        if (available >= px(300)) {
+            w = std::min(w, available);
+            origin_ = {right, window.position.y};
+        } else if (left >= px(300)) {
+            w = std::min(w, left);
+            origin_ = {left - w, window.position.y};
+        } else {
+            origin_ = {screen.x - w - 6, window.position.y};
+        }
+        preferred_width_ = w;
+        placed_ = true;
+    }
+    w = std::min(w, preferred_width_);
+    origin_.x = std::clamp(origin_.x, 0, std::max(0, screen.x - w));
+    origin_.y = std::clamp(origin_.y, 0, std::max(0, screen.y - h));
+    panel_ = {origin_.x, origin_.y, w, h};
+    const int x = panel_.x, y = panel_.y, pad = px(15), bottom = y + h - pad - px(35);
     WindowRenderState frame{panel_, window.background_texture};
     draw_window_frame(q, frame);
     draw_window_accent(q, frame);
@@ -413,7 +524,9 @@ void ScriptEditor::draw(MenuWindow& window, RenderQueue& q, std::uint32_t accent
     cell_ = std::max(1, glyph.x);
     height_ = std::max(px(14), glyph.y + 2);
     rows_ = std::max(1, (body_.height - 6) / height_);
-    columns_ = std::max(1, (body_.width - 8) / cell_);
+    const int track_width = px(10);
+    columns_ = std::max(1, (body_.width - track_width - 12) / cell_);
+    track_ = {body_.x + body_.width - track_width - 2, body_.y + 3, track_width, body_.height - 6};
     const auto caret_row = row(caret_), col = caret_ - lines_[caret_row];
     first_ = std::min(first_, lines_.size() - 1);
     if (reveal_) {
@@ -422,6 +535,18 @@ void ScriptEditor::draw(MenuWindow& window, RenderQueue& q, std::uint32_t accent
         column_ =
             std::clamp(column_, col + 1 > std::size_t(columns_) ? col + 1 - columns_ : 0, col);
         reveal_ = false;
+    }
+    const int extent = std::max(0, int(lines_.size()) - rows_);
+    first_ = std::min(first_, std::size_t(extent));
+    if (extent && track_.height > 0) {
+        const int thumb_height =
+            std::clamp(int(std::int64_t(track_.height) * rows_ / lines_.size()),
+                       std::min(px(18), track_.height), track_.height);
+        const int offset = int(std::int64_t(first_) * (track_.height - thumb_height) / extent);
+        thumb_ = {track_.x, track_.y + offset, track_.width, thumb_height};
+        q.rectangle({track_.x, track_.y, track_.width, track_.height, 0xff262626});
+        q.rectangle({thumb_.x, thumb_.y, thumb_.width, thumb_.height,
+                     scrolling_ || contains(thumb_, pointer_) ? 0xff727272u : 0xff454545u});
     }
     auto [lo, hi] = std::minmax(caret_, anchor_);
     for (int i = 0; i < rows_ && first_ + i < lines_.size(); ++i) {
@@ -433,11 +558,22 @@ void ScriptEditor::draw(MenuWindow& window, RenderQueue& q, std::uint32_t accent
             auto a = std::max(lo, start), b = std::min(hi, end);
             q.rectangle({tx + int(a - start) * cell_, ty, int(b - a) * cell_, height_, 0xff434343});
         }
-        auto display = text_.substr(start, end - start);
+        const auto line_start = lines_[line];
+        auto display = text_.substr(line_start, end - line_start);
         for (auto& ch : display)
             if (ch < 32)
                 ch = u' ';
-        q.text(tx, ty, 0xffdddddd, esp_console_font_flag, body_.width - 8, display);
+        for (std::size_t offset = 0; offset < display.size();) {
+            const auto token = lua_token(display, offset);
+            const auto shown = std::max(offset, start - line_start);
+            if (shown < token.end) {
+                const auto x_offset = int(shown - (start - line_start)) * cell_;
+                q.text(tx + x_offset, ty, token.color, esp_console_font_flag,
+                       body_.width - track_width - 12 - x_offset,
+                       std::u16string_view(display).substr(shown, token.end - shown));
+            }
+            offset = token.end;
+        }
         if (line == caret_row && !finding_ && writable_ && !confirming_ && col >= column_ &&
             col - column_ < std::size_t(columns_))
             q.rectangle({tx + int(col - column_) * cell_, ty, 1, height_ - 1, accent});
@@ -455,6 +591,15 @@ void ScriptEditor::draw(MenuWindow& window, RenderQueue& q, std::uint32_t accent
         q.text(b.x + (bw - size.x) / 2, b.y + (b.height - size.y) / 2, 0xffdddddd, 0, bw - 4,
                labels[i]);
     }
-    q.text(x + pad, bottom + 4, accent, 0, std::max(1, buttons_[0].x - x - pad - 4), status_);
+    buttons_[3] = {x + pad, bottom, std::min(px(110), std::max(1, buttons_[0].x - x - pad - 5)),
+                   px(24)};
+    if (!confirming_) {
+        const auto& b = buttons_[3];
+        q.outlined_rectangle({b.x, b.y, b.width, b.height, 0xff323232}, 0xff0c0c0c, 1);
+        q.vertical_gradient({b.x + 2, b.y + 2, b.width - 4, b.height - 4,
+                             contains(b, pointer_) ? 0xff272727u : 0xff222222u, 0xff1e1e1e});
+        q.text(b.x + 5, b.y + 4, 0xffdddddd, 0, b.width - 10, u"Open in folder");
+    }
+    q.text(x + pad, bottom + px(24), accent, 0, w - 2 * pad, status_);
 }
 }

@@ -1,5 +1,6 @@
 #include "skeet/input/runtime.hpp"
 #include "skeet/menu/script_editor.hpp"
+#include "skeet/hotkey_widget.hpp"
 #include <bit>
 #include <stdexcept>
 
@@ -42,7 +43,12 @@ bool Runtime::dispatch(ui::WindowMessage& original) { // 0x43405C69
             throw std::logic_error("Input menu hotkey is not bound to its registered setting");
         const bool editing = main_menu && (main_menu->input.mouse_flags & 1u) &&
                              main_menu->script_editor && main_menu->script_editor->active();
-        if (!editing && input.parameter == menu_hotkey->binding.packed >> 2)
+        const auto* focused = main_menu && (main_menu->input.mouse_flags & 1u) &&
+                              !main_menu->tabs.empty()
+            ? main_menu->tabs[main_menu->navigation.active_tab]->focused_widget() : nullptr;
+        const bool binding = focused && focused->kind == 9 &&
+                             static_cast<const ui::HotkeyWidget*>(focused)->capturing;
+        if (!editing && !binding && input.parameter == menu_hotkey->binding.packed >> 2)
             toggle_menu();
     }
     if (input.message - 0x200 > 14 &&

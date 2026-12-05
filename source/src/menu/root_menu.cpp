@@ -16,6 +16,11 @@
 #include "skeet/render/menu_window_assets.hpp"
 #include "skeet/render/dpi_bridge.hpp"
 #include "skeet/input/runtime.hpp"
+#include "skeet/menu/category_config.hpp"
+#include "skeet/config_storage/load_state.hpp"
+#include "skeet/button.hpp"
+#include <algorithm>
+#include <cstring>
 #include <optional>
 #include <stdexcept>
 
@@ -89,11 +94,11 @@ void aa_notification(MenuWindow& window, std::uint32_t) { // 4334191F
             .update_value_text();
 }
 struct RootLegitTab final : Tab {
-    LegitMenu menu;
+    Category reserved[3];
     RootLegitTab(MenuWindow& window, RootMenuBindings& b, Point& next)
-        : Tab(window.navigation, window.input, window.geometry, u"LEGIT", next, b.identities),
-          menu(*this, b.configuration, b.identities) {
-        menu.weapon_selector().icons = b.icons.weapon_provider();
+        : Tab(window.navigation, window.input, window.geometry, u"", next, b.identities) {
+        next.y -= geometry.bounds.height;
+        visible = false;
     }
 };
 struct RootMiscTab final : Tab {
@@ -176,6 +181,191 @@ struct RootMenu::Data {
     script::UiBindings& script_ui;
     script::ClientBindings& script_client;
     MenuWindow* window_address;
+    std::array<Button, 3> section_buttons;
+    std::size_t section_tab = static_cast<std::size_t>(RootTab::count);
+    Point section_origin{};
+    Rectangle section_bounds{};
+    bool section_available() const {
+        return section_tab < window.tabs.size();
+    }
+    void position_buttons() {
+        const auto scale = window.input.scale;
+        const int width = round_layout_coordinate(82 * scale);
+        const int height = round_layout_coordinate(23 * scale);
+        section_bounds = {section_origin.x, section_origin.y, width + 6, 3 * height + 6};
+        for (std::size_t i = 0; i < section_buttons.size(); ++i)
+            section_buttons[i].geometry.bounds = {
+                section_origin.x + 3, section_origin.y + 3 + int(i) * height, width, height};
+    }
+    static bool input_section(void* context, WindowMessage& message) {
+        auto& self = *static_cast<Data*>(context);
+        const auto& input = message.input;
+        if (input.message == 0x100 && input.parameter == 0x1b && self.section_available()) {
+            self.section_tab = self.window.tabs.size();
+            return true;
+        }
+        Point cursor{static_cast<std::int16_t>(input.key_data),
+                     static_cast<std::int16_t>(input.key_data >> 16)};
+        if (input.message == 0x204 && !(self.window.input.mouse_flags & 12u)) {
+            const Point local{cursor.x - self.window.position.x, cursor.y - self.window.position.y};
+            self.section_tab = self.window.tabs.size();
+            for (auto* tab : self.window.tabs) {
+                if (!tab->visible || !tab->hit_test(local)) continue;
+                self.section_tab = tab->identity;
+                self.section_origin = {cursor.x, cursor.y};
+                self.position_buttons();
+                WindowClientBounds client{};
+                const auto& services = self.window.event_services;
+                if (services.client_bounds(services.context, self.window.native_window, client)) {
+                    self.section_origin.x = std::clamp(cursor.x, 0, std::max(0, client.right - self.section_bounds.width));
+                    self.section_origin.y = std::clamp(cursor.y, 0, std::max(0, client.bottom - self.section_bounds.height));
+                    self.position_buttons();
+                }
+                for (auto& button : self.section_buttons) button.reset_input();
+                return true;
+            }
+        }
+        if (!self.section_available()) return false;
+        if (input.message == 0x205) return true;
+        if (input.message != 0x200 && input.message != 0x201 && input.message != 0x202) return false;
+        if (input.message == 0x201 && !contains(self.section_bounds, cursor)) {
+            self.section_tab = self.window.tabs.size();
+            return false;
+        }
+        for (auto& button : self.section_buttons)
+            if (button.mouse(input, cursor)) return true;
+        return contains(self.section_bounds, cursor);
+    }
+    static void draw_section(void* context, RenderQueue& queue, std::uint32_t accent) {
+        auto& self = *static_cast<Data*>(context);
+        if (!self.section_available()) return;
+        const auto& bounds = self.section_bounds;
+        const auto old_depth = queue.get_depth();
+        queue.set_depth(0.10f);
+        queue.outlined_rectangle({bounds.x, bounds.y, bounds.width, bounds.height, 0xff282828},
+                                 0xff0c0c0c, 1);
+        for (auto& button : self.section_buttons) button.draw(queue, {}, accent);
+        queue.set_depth(old_depth);
+    }
+    void player_section_action(std::size_t action) {
+        auto& menu = players->menu;
+        const auto slot = menu.selected_player;
+        if (!menu.player_list().enabled || slot < 1 ||
+            std::size_t(slot) >= bindings.player_state.records.size()) return;
+        auto& settings = bindings.player_state.records[slot].adjustments;
+        constexpr ConfigRecordKey key{sizeof(players::Adjustments), 6, 0xCB3072ADu};
+        ConfigBytes stream;
+        if (action == 0) {
+            initialize_config_stream(stream);
+            append_config_record(stream, key, std::as_bytes(std::span(&settings, 1)));
+            write_rage_clipboard(stream, bindings.clipboard, window.native_window);
+            return;
+        }
+        if (action == 1) {
+            read_rage_clipboard(stream, bindings.clipboard);
+            const auto record = find_config_record(stream, key);
+            if (!record) return;
+            players::Adjustments replacement{};
+            std::memcpy(&replacement, record->value.data(), sizeof replacement);
+            replacement.pitch = std::clamp(replacement.pitch, -90, 90);
+            replacement.body_yaw = std::clamp(replacement.body_yaw, -60, 60);
+            replacement.prefer_body_aim = std::min(replacement.prefer_body_aim, 3u);
+            replacement.safe_point = std::min(replacement.safe_point, 2u);
+            settings = replacement;
+        } else settings = {};
+        menu.activate();
+    }
+    void section_action(std::size_t action) {
+        if (!section_available()) return;
+        const auto target = section_tab;
+        section_tab = window.tabs.size();
+        const auto active = static_cast<RootTab>(target);
+        if (active == RootTab::players) {
+            player_section_action(action);
+            return;
+        }
+        if (active == RootTab::lua) {
+            ConfigBytes script_values;
+            if (action == 0) {
+                script_values = script::save_script_ui_values(script_ui);
+                write_rage_clipboard(script_values, bindings.clipboard, window.native_window);
+            } else if (action == 1) {
+                read_rage_clipboard(script_values, bindings.clipboard);
+                script::restore_script_ui_values(script_ui, script_values, &config_loading_flag());
+            } else {
+                script::restore_script_ui_values(script_ui, bindings.baseline_b.bytes(),
+                                                 &config_loading_flag());
+            }
+            return;
+        }
+        auto& registry = bindings.configuration.descriptors;
+        auto& tab = *window.tabs[target];
+        std::vector<ConfigDescriptor*> descriptors;
+        auto add = [&](ConfigDescriptor* descriptor) {
+            if (descriptor && std::find(descriptors.begin(), descriptors.end(), descriptor) == descriptors.end())
+                descriptors.push_back(descriptor);
+        };
+        for (auto* category : tab.categories)
+            for (auto* descriptor : collect_category_config(*category, registry)) add(descriptor);
+        BooleanConfig lua_enabled{{{nullptr, nullptr, 0x49BE01A3u}, 1, ConfigType::boolean, 0},
+                                  bindings.script_values.enabled};
+        BooleanConfig lua_unsafe{{{nullptr, nullptr, 0x49BE01A4u}, 1, ConfigType::boolean, 0},
+                                 bindings.script_values.allow_unsafe};
+        if (active == RootTab::config) {
+            add(&lua_enabled);
+            add(&lua_unsafe);
+        }
+        if (active == RootTab::skins) {
+            constexpr std::uint32_t hashes[] = {
+                0xDE88B6DC, 0x588FC522, 0xF6D4D395, 0x82097AD3, 0x3A8EF907, 0xE5249CA0,
+                0x7439E8B5, 0x5101537E, 0xE13F61E0, 0x7CFD0011, 0x7A96CF10, 0x7A96CF11,
+                0x7A96CF12, 0x7A96CF13, 0x191A5A61, 0x6CAF4832, 0x3EB3F20B, 0x8191D9BC,
+                0xD347BC87, 0xD4F2A320, 0xE0BDA969, 0xB3C4B6CA, 0x9AB5333C, 0xB6218FEC,
+                skins::weapon_ct_config_hash};
+            for (auto hash : hashes) add(static_cast<ConfigDescriptor*>(find_config(registry, hash)));
+        }
+        if (active == RootTab::rage) {
+            for (auto* descriptor : bindings.rage_groups.enabled_descriptors()) add(descriptor);
+            for (auto* descriptor : bindings.rage_groups.blob_descriptors()) add(descriptor);
+        }
+        ConfigBytes stream;
+        if (action == 0) {
+            if (active == RootTab::rage && rage->group_state.last_group < 12) {
+                auto& group = rage->group_state.groups[rage->group_state.last_group]->value;
+                ConfigBytes saved;
+                save_category_config(window, registry, "rage", "aimbot", saved,
+                                     bindings.baseline_a.bytes(), bindings.baseline_b.bytes());
+                group = saved;
+            }
+            initialize_config_stream(stream);
+            for (auto* descriptor : descriptors)
+                if (!serialize_config_value(*descriptor, stream)) return;
+            write_rage_clipboard(stream, bindings.clipboard, window.native_window);
+            return;
+        }
+        if (action == 1) {
+            read_rage_clipboard(stream, bindings.clipboard);
+            std::erase_if(descriptors, [&](const auto* descriptor) {
+                return !find_config_record(stream, config_record_key(*descriptor));
+            });
+            if (descriptors.empty()) return;
+            load_category_config_values(descriptors, stream);
+        } else {
+            load_category_config_values(descriptors, {}, bindings.baseline_a.bytes());
+        }
+        if (active == RootTab::rage) {
+            rage->group_state.last_group = UINT32_MAX;
+            switch_rage_weapon_group(rage->group_state, &rage->selected);
+        }
+        if (active == RootTab::config) {
+            bindings.script_values.enabled = action == 2 ? 0 : lua_enabled.value != 0;
+            bindings.script_values.allow_unsafe = action == 2 ? 0 : lua_unsafe.value != 0;
+        }
+        tab.config_loaded();
+        tab.activate();
+    }
+    template <std::size_t Action>
+    static void use_section(void* context, Widget&) { static_cast<Data*>(context)->section_action(Action); }
     PlayersMenu* player_menu_address = nullptr;
     MainMenuAssets assets;
     std::optional<RendererDpiBridge> renderer_dpi;
@@ -191,7 +381,14 @@ struct RootMenu::Data {
     RootLuaTab* lua = nullptr;
     Data(MenuWindow& w, RootMenuBindings b)
         : window(w), bindings(b), script_ui(b.scripts.modules().ui_bindings()),
-          script_client(b.scripts.modules().client().bindings), window_address(&w) {}
+          script_client(b.scripts.modules().client().bindings), window_address(&w) {
+        constexpr std::array<std::u16string_view, 3> labels{u"Copy", u"Paste", u"Reset"};
+        constexpr std::array callbacks{use_section<0>, use_section<1>, use_section<2>};
+        for (std::size_t i = 0; i < labels.size(); ++i) {
+            section_buttons[i].name = labels[i];
+            section_buttons[i].callbacks.push_back({this, callbacks[i]});
+        }
+    }
     template <class Type> Type* add(Point& next) {
         auto tab = std::make_unique<Type>(window, bindings, next);
         auto* result = tab.get();
@@ -199,10 +396,10 @@ struct RootMenu::Data {
         return result;
     }
     RootMenuLayoutTargets targets() const {
-        const auto legit_categories = legit->menu.categories();
+        auto& legit_categories = legit->reserved;
         return {{{&rage->aimbot.category(), &rage->other.category(), &anti_aim->angles.category(),
-                  &anti_aim->other.category(), &anti_aim->fake_lag.category(), legit_categories[1],
-                  legit_categories[2], legit_categories[3], &visuals->player.category(),
+                  &anti_aim->other.category(), &anti_aim->fake_lag.category(), &legit_categories[0],
+                  &legit_categories[1], &legit_categories[2], &visuals->player.category(),
                   &visuals->models.category(), &visuals->other.category(),
                   &visuals->effects.category(), &misc->miscellaneous.category(),
                   &misc->movement.category(), &misc->settings.category(),
@@ -270,9 +467,15 @@ RootMenu::RootMenu(MenuWindow& window, RootMenuBindings bindings)
     window.navigation.tabs = d.navigation;
     modules.bind_menu(window, bindings.configuration, bindings.identities, bindings.player_state,
                       bindings.input, d.players->menu);
+    window.section_actions = &d;
+    window.section_input = Data::input_section;
+    window.section_draw = Data::draw_section;
 }
 RootMenu::~RootMenu() {
     auto& d = *data_;
+    d.window.section_actions = nullptr;
+    d.window.section_input = nullptr;
+    d.window.section_draw = nullptr;
     if (d.bindings.input.main_menu == d.window_address &&
         d.window.navigation.tabs.data() == d.navigation.data())
         d.window.navigation.tabs = {};
@@ -301,9 +504,6 @@ std::uint32_t& RootMenu::selected_rage_group() const {
 }
 SkinsMenu& RootMenu::skins_menu() const {
     return data_->skins->menu;
-}
-LegitMenu& RootMenu::legit_menu() const {
-    return data_->legit->menu;
 }
 PlayersMenu& RootMenu::players_menu() const {
     return data_->players->menu;

@@ -162,7 +162,7 @@ const lagcomp::EvaluationState* repair_buffered_shot(client::CommandFrame& frame
     } else {
         auto& branch = current.multiple_frame;
         const TargetView view{frame.origin_dc, frame.direction_1a8,
-                              branch.preparation.weapon_settings.maximum_fov.value,
+                              180,
                               std::bit_cast<float>(preamble.scan_template[7])};
         for (std::int32_t entity = 1; entity <= current.multiple.maximum_clients; ++entity) {
             auto& cached = *branch.records.players.get(std::uint32_t(entity));

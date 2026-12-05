@@ -28,6 +28,9 @@ public:
         : event_state(&state), input(0, state.window_size_locked) {}
     MenuWindow* next = nullptr;
     ScriptEditor* script_editor = nullptr;
+    void* section_actions = nullptr;
+    bool (*section_input)(void*, WindowMessage&) = nullptr;
+    void (*section_draw)(void*, RenderQueue&, std::uint32_t) = nullptr;
     Point default_size{};
     Point position{};
     std::uintptr_t native_window = 0;

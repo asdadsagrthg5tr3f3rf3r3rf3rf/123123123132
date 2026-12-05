@@ -103,6 +103,7 @@ void MenuWindow::draw(RenderQueue& queue, std::uint32_t accent) { // 0x433AC5E2
     for (auto* tab : std::span(tabs))
         if (tab->visible)
             tab->draw(queue, position, accent);
+    if (section_draw) section_draw(section_actions, queue, accent);
     if (script_editor && script_editor->active()) script_editor->draw(*this, queue, accent);
 }
 }

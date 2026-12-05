@@ -18,6 +18,7 @@ public:
     std::int32_t row_height = 18, visible_rows = 0, selected_item = 0;
     std::int32_t original_height = 0;
     WidgetCallback edit_action{};
+    int hovered_edit = -1;
     bool search_visible = false, search_active = false;
     float scale = 1.0f;
     Scrollbar scroll;

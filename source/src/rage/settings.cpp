@@ -63,12 +63,13 @@ void initialize_exploit_settings(ConfigRegistries& r, ExploitSettings& c) noexce
     initialize_integer_config(d, c.double_tap_mode, 0x31E2D7DD, 0);
 }
 void initialize_shot_log_settings(ConfigRegistries& r, ShotLogSettings& c) noexcept {
-    initialize_boolean_config(r.descriptors, c.spread_misses, 0xE82BE8DD);
-    c.spread_misses.value = 1; // 0x4347F7BA, after registration
+    (void)r;
+    c.spread_misses.value = 0;
 }
 void initialize_performance_settings(ConfigRegistries& r, PerformanceSettings& c) noexcept {
     initialize_integer_config(r.descriptors, c.mitigations, 0x2B385DC7, c.mitigations.value);
-    initialize_boolean_config(r.descriptors, c.warning, 0x740C32AE);
+    (void)r;
+    c.warning.value = 0;
 }
 void initialize_settings(ConfigRegistries& r, Settings& c) noexcept {
     initialize_global_settings(r, c.global);

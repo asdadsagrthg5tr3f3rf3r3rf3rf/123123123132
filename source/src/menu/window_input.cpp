@@ -45,7 +45,10 @@ bool MenuWindow::dispatch(WindowMessage& message) { // 0x433BA305
     }
     if (!(input.mouse_flags & 1) || transition_state != 0)
         return false;
-    if (script_editor && script_editor->active() && script_editor->input(*this, message))
+    if (script_editor && script_editor->active() && !(input.mouse_flags & 12u) &&
+        script_editor->input(*this, message))
+        return true;
+    if (section_input && section_input(section_actions, message))
         return true;
     auto* focused = tabs.at(navigation.active_tab)->focused_widget();
     if (focused &&

@@ -142,10 +142,6 @@ MiscellaneousMenu::MiscellaneousMenu(Tab& tab, ConfigRegistries& settings,
     checkbox(0x6ED248E1, u"Rebuy fix");
     checkbox(0x52EADF91, u"Draw console output");
     add<ConsoleFilter>(category_, 0xC84E52A1, runtime_, value<BooleanConfig>(settings, 0xC84E52A1), identities);
-    add<Button>(category_, 0, u"Steal player name", Point{158, 28},
-                WidgetCallback{this, steal_player_name}, identities);
-    add<Button>(category_, 0, u"Dump MM wins", Point{158, 28},
-                WidgetCallback{this, dump_matchmaking_wins}, identities);
 }
 MiscellaneousMenu::~MiscellaneousMenu() {
     std::erase(tab_.categories, &category_);
@@ -159,11 +155,5 @@ void MiscellaneousMenu::ping_spike_changed(void* context, Widget& widget) {
 }
 void MiscellaneousMenu::upgrade_tablet_changed(void* context, Widget&) {
     static_cast<MiscellaneousMenu*>(context)->runtime_.upgrade_tablet_changed();
-}
-void MiscellaneousMenu::steal_player_name(void* context, Widget&) {
-    static_cast<MiscellaneousMenu*>(context)->runtime_.steal_player_name();
-}
-void MiscellaneousMenu::dump_matchmaking_wins(void* context, Widget&) {
-    static_cast<MiscellaneousMenu*>(context)->runtime_.dump_matchmaking_wins();
 }
 } // namespace skeet::ui

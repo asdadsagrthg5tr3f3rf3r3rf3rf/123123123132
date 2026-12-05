@@ -35,7 +35,11 @@ private:
     std::vector<std::size_t> lines_;
     std::size_t caret_ = 0, anchor_ = 0, first_ = 0, column_ = 0;
     int rows_ = 1, columns_ = 1, cell_ = 7, height_ = 16;
-    Rectangle panel_{}, body_{}, search_{}, buttons_[3]{};
+    Point origin_{}, drag_anchor_{}, pointer_{};
+    int scroll_grab_ = 0, preferred_width_ = 0;
+    bool placed_ = false, dragging_ = false, scrolling_ = false;
+    Rectangle track_{}, thumb_{};
+    Rectangle panel_{}, body_{}, search_{}, buttons_[4]{};
     bool dirty_ = false, writable_ = false, finding_ = false, confirming_ = false;
     bool bom_ = false, selecting_ = false, reveal_ = true;
 };
