@@ -26,6 +26,9 @@ struct ScreenOverlayConfig {
 };
 inline constexpr std::uint32_t grenade_radius_hash = 0xEA6E9803u;
 inline constexpr int smoke_radius_option = 1, molotov_radius_option = 2;
+inline constexpr std::uint32_t grenade_trail_hash = 0xEA6E9804u;
+inline constexpr std::uint32_t grenade_trail_color_hash = 0xEA6E9805u;
+inline constexpr std::uint32_t grenade_trail_duration_hash = 0xEA6E9806u;
 struct GrenadeEspConfig {
     BooleanConfig entities{{{nullptr, nullptr, 0x25B4B670u}, 1, ConfigType::boolean, 0}, 0};
     ColorConfig entity_color{{{nullptr, nullptr, 0xB8C2C5BCu}, 4, ConfigType::color, 0}, 0};
@@ -33,6 +36,9 @@ struct GrenadeEspConfig {
     ColorConfig trajectory_color, trajectory_secondary_color;
     BooleanConfig proximity_warning;
     IntegerConfig radius_options;
+    BooleanConfig flight_trail;
+    ColorConfig flight_trail_color;
+    IntegerConfig flight_trail_duration;
 };
 struct SharedEspConfig {
     HotkeyConfig activation;

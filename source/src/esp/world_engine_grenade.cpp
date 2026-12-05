@@ -162,9 +162,40 @@ void draw_fire_footprint(ui::RenderQueue& queue, const Projection& projection,
             clip_triangle({a, b, c});
             clip_triangle({a, c, d});
         }
+    const auto previous_depth = queue.get_depth();
+    queue.set_depth(0.62f);
     submit_mesh(queue, fill);
     submit_mesh(queue, edges);
+    queue.set_depth(previous_depth);
 }
+float smoke_lobe_growth(Vector3 center, std::span<const Vector3> boundary, std::size_t sector,
+                        float growth) {
+    if (growth >= 1.f)
+        return 1.f;
+    const auto dx = boundary[sector].x - center.x, dy = boundary[sector].y - center.y;
+    const auto edge_length = std::hypot(dx, dy);
+    if (!(edge_length > 0.1f))
+        return 0.f;
+    const auto rx = dx / edge_length, ry = dy / edge_length;
+    const auto central_radius = smoke_world_radius * growth;
+    float distance = central_radius * 0.72f;
+    constexpr std::size_t patches = 8;
+    for (std::size_t i = 0; i < patches; ++i) {
+        const auto patch_growth = ease((growth - 0.18f - float(i % 3) * 0.07f) / 0.67f);
+        const auto seed =
+            blend(center, boundary[i * boundary.size() / patches], 0.46f * patch_growth);
+        const auto px = seed.x - center.x, py = seed.y - center.y;
+        const auto radius = smoke_world_radius * 0.66f * patch_growth;
+        const auto along = px * rx + py * ry;
+        const auto across = px * ry - py * rx;
+        const auto discriminant = radius * radius - across * across;
+        if (discriminant > 0.f)
+            distance = std::max(distance, along + std::sqrt(discriminant));
+    }
+    const auto visible = std::min(distance / edge_length, 1.f);
+    return std::lerp(visible, 1.f, ease((growth - 0.78f) / 0.22f));
+}
+
 float trace_world(void* trace, Vector3 start, Vector3 end) {
     engine::TraceRay ray{};
     ray.start = {start.x, start.y, start.z, 0};
@@ -175,6 +206,99 @@ float trace_world(void* trace, Vector3 start, Vector3 end) {
     engine::invoke<void>(trace, 5, &ray, 0x200400Bu, &filter, result.data());
     return std::clamp(field<float>(result.data(), engine::trace_fraction_offset), 0.f, 1.f);
 }
+}
+
+void WorldEntityEngine::record_flight_point(void* projectile) {
+    const auto* handle = engine::invoke<const std::uint32_t*>(projectile, 2);
+    if (!handle || *handle == UINT32_MAX)
+        return;
+    const auto position = bindings_.queries.grenades().live_origin(projectile);
+    if (!std::isfinite(position.x) || !std::isfinite(position.y) || !std::isfinite(position.z))
+        return;
+    auto& path = flight_trails_[*handle];
+    const auto tick = bindings_.current_tick;
+    if (!path.empty() &&
+        (path.back().tick > tick || squared(position, path.back().position) > 512.f * 512.f))
+        path.clear();
+    if (!path.empty() &&
+        (path.back().tick == tick || squared(position, path.back().position) < 0.04f))
+        return;
+    path.push_back({position, tick});
+    if (path.size() > 2048)
+        path.pop_front();
+}
+
+void WorldEntityEngine::draw_flight_trails(ui::RenderQueue& queue, const EspFrameContext& frame) {
+    const auto& config = frame.grenade_config;
+    if (bindings_.suspended || !config.flight_trail.value || bindings_.tick_interval <= 0.f) {
+        flight_trails_.clear();
+        return;
+    }
+    const auto duration = float(std::clamp(config.flight_trail_duration.value, 1, 10));
+    const auto age = [&](const FlightPoint& point) {
+        return effect_age(bindings_.current_tick, point.tick, bindings_.tick_interval);
+    };
+    const auto color = config.flight_trail_color.value;
+    const auto hue = color & 0x00ffffffu;
+    const float opacity = float(color >> 24) / 255.f;
+    std::vector<RadiusVertex> halo, core;
+    const auto ribbon = [](std::vector<RadiusVertex>& output, RadiusVertex a, RadiusVertex b,
+                           float nx, float ny, float inner, float outer, float side,
+                           bool fade_outer) {
+        auto shifted = [=](RadiusVertex p, float distance) {
+            p.x += nx * distance * side;
+            p.y += ny * distance * side;
+            return p;
+        };
+        auto ai = shifted(a, inner), bi = shifted(b, inner);
+        auto ao = shifted(a, outer), bo = shifted(b, outer);
+        if (fade_outer) {
+            ao.color &= 0x00ffffffu;
+            bo.color &= 0x00ffffffu;
+        }
+        output.insert(output.end(), {ai, ao, bo, ai, bo, bi});
+    };
+    for (auto trail = flight_trails_.begin(); trail != flight_trails_.end();) {
+        auto& path = trail->second;
+        if (!path.empty() && age(path.back()) < 0.f)
+            path.clear();
+        while (!path.empty() && age(path.front()) >= duration)
+            path.pop_front();
+        if (path.empty()) {
+            trail = flight_trails_.erase(trail);
+            continue;
+        }
+        for (std::size_t i = 1; i < path.size(); ++i) {
+            if (effect_age(path[i].tick, path[i - 1].tick, bindings_.tick_interval) > 0.35f)
+                continue;
+            const auto render_point = [&](const FlightPoint& point) {
+                const auto fade = ease((duration - age(point)) / std::min(duration, 0.65f));
+                return project_radius(frame.draw.projection, point.position,
+                                      with_alpha(hue, opacity * fade));
+            };
+            const auto a = render_point(path[i - 1]), b = render_point(path[i]);
+            if (!a.valid || !b.valid)
+                continue;
+            const auto dx = b.vertex.x - a.vertex.x, dy = b.vertex.y - a.vertex.y;
+            const auto length = std::hypot(dx, dy);
+            if (!(length > 0.1f))
+                continue;
+            const auto nx = -dy / length, ny = dx / length;
+            auto soft_a = a.vertex, soft_b = b.vertex;
+            soft_a.color = with_alpha(hue, float(a.vertex.color >> 24) / 255.f * 0.34f);
+            soft_b.color = with_alpha(hue, float(b.vertex.color >> 24) / 255.f * 0.34f);
+            for (float side : {-1.f, 1.f}) {
+                ribbon(halo, soft_a, soft_b, nx, ny, 0.8f, 5.5f, side, true);
+                ribbon(core, a.vertex, b.vertex, nx, ny, 0.f, 1.f, side, false);
+            }
+        }
+        ++trail;
+    }
+    const auto restore_depth = queue.get_depth();
+    queue.set_depth(0.56f);
+    submit_mesh(queue, halo);
+    submit_mesh(queue, core);
+    queue.set_depth(restore_depth);
 }
 
 void WorldEntityEngine::draw_molotov_radius(ui::RenderQueue& queue, const Projection& projection,
@@ -272,8 +396,11 @@ void WorldEntityEngine::draw_smoke_radius(ui::RenderQueue& queue, const Projecti
     const auto center =
         project_radius(projection, smoke.center, with_alpha(color, opacity * 0.07f));
     for (std::size_t i = 0; i < smoke.edge.size(); ++i) {
-        const auto a = blend(smoke.center, smoke.edge[i], growth);
-        const auto b = blend(smoke.center, smoke.edge[(i + 1) % smoke.edge.size()], growth);
+        const auto next = (i + 1) % smoke.edge.size();
+        const auto a = blend(smoke.center, smoke.edge[i],
+                             smoke_lobe_growth(smoke.center, smoke.edge, i, growth));
+        const auto b = blend(smoke.center, smoke.edge[next],
+                             smoke_lobe_growth(smoke.center, smoke.edge, next, growth));
         const auto m = project_radius(projection, blend(smoke.center, a, 0.72f),
                                       with_alpha(color, opacity * 0.32f));
         const auto n = project_radius(projection, blend(smoke.center, b, 0.72f),
@@ -285,8 +412,11 @@ void WorldEntityEngine::draw_smoke_radius(ui::RenderQueue& queue, const Projecti
         append_triangle(fill, m, edge_b, n);
         append_edge(edges, edge_a, edge_b);
     }
+    const auto previous_depth = queue.get_depth();
+    queue.set_depth(0.62f);
     submit_mesh(queue, fill);
     submit_mesh(queue, edges);
+    queue.set_depth(previous_depth);
 }
 
 void WorldEntityEngine::inferno(ui::RenderQueue& queue, EspFrameOwner& owner,
@@ -313,11 +443,18 @@ void WorldEntityEngine::inferno(ui::RenderQueue& queue, EspFrameOwner& owner,
 void WorldEntityEngine::grenade(ui::RenderQueue& queue, EspFrameOwner& owner,
                                 const EspFrameContext& frame, void* entity) {
     const auto& config = frame.grenade_config;
-    if (!config.entities.value && !(config.radius_options.value & smoke_radius_option))
+    if (!config.entities.value && !config.flight_trail.value &&
+        !(config.radius_options.value & smoke_radius_option))
         return;
     const auto type = static_cast<std::int32_t>(client_class_index(entity));
     const auto& classes = owner.grenade_classes;
     const auto& offsets = bindings_.offsets;
+    if (!bindings_.suspended && config.flight_trail.value &&
+        (type == classes.smoke_projectile || type == classes.base_projectile ||
+         type == classes.decoy_projectile || type == classes.molotov_projectile) &&
+        !field<std::int32_t>(entity, offsets.explosion_effect_tick) &&
+        !(type == classes.smoke_projectile && field<std::uint8_t>(entity, offsets.smoke_active)))
+        record_flight_point(entity);
     if (!bindings_.suspended && type == classes.smoke_projectile &&
         (config.radius_options.value & smoke_radius_option) &&
         field<std::uint8_t>(entity, offsets.smoke_active)) {

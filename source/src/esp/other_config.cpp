@@ -55,6 +55,9 @@ void initialize_grenade_esp_config(ConfigLink& registry, GrenadeEspConfig& c) no
     initialize_color_config(registry, c.trajectory_secondary_color, 0xC2611C1Fu, 0xFF3BC896u);
     initialize_boolean_config(registry, c.proximity_warning, 0x85BDA341u);
     initialize_integer_config(registry, c.radius_options, grenade_radius_hash, 0);
+    initialize_boolean_config(registry, c.flight_trail, grenade_trail_hash);
+    initialize_color_config(registry, c.flight_trail_color, grenade_trail_color_hash, 0xFF61D96Fu);
+    initialize_integer_config(registry, c.flight_trail_duration, grenade_trail_duration_hash, 3);
 }
 void initialize_shared_esp_config(ConfigRegistries& registry, SharedEspConfig& c) noexcept {
     // 0x43485E26..65; static descriptors 0x43467F88/0x43468588.

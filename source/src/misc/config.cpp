@@ -46,6 +46,9 @@ void initialize_grenade_prediction_config(ConfigRegistries& r, GrenadePrediction
                             0xFF3BC896u);
     initialize_boolean_config(r.descriptors, visual.proximity_warning, 0x85BDA341u);
     initialize_integer_config(r.descriptors, visual.radius_options, esp::grenade_radius_hash, 0);
+    initialize_boolean_config(r.descriptors, visual.flight_trail, esp::grenade_trail_hash);
+    initialize_color_config(r.descriptors, visual.flight_trail_color, esp::grenade_trail_color_hash, 0xFF61D96Fu);
+    initialize_integer_config(r.descriptors, visual.flight_trail_duration, esp::grenade_trail_duration_hash, 3);
     initialize_boolean_config(r.descriptors, c.automatic_release, 0x969EEF1Fu);
     initialize_hotkey_config(r, c.release_key, 0xDB791DB8u, 0x1B, HotkeyMode::always);
     initialize_integer_config(r.descriptors, c.minimum_damage, 0x510F682Du, 50);

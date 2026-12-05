@@ -53,7 +53,7 @@ void GrenadeLiveScene::Storage::draw_warnings(ui::RenderQueue& queue,
     }
 
     const auto highest = field<std::int32_t>(raw.bindings().entity_list, 0x24);
-    for (int index = b.maximum_players + 1; index < std::min(highest, 8192); ++index) {
+    for (int index = b.maximum_players + 1; index <= std::min(highest, 8191); ++index) {
         auto* entity = raw.by_index(index);
         if (!entity || raw.client_class(entity) != raw.bindings().smoke_projectile_class ||
             !field<std::uint8_t>(entity, o.smoke_active) || raw.dormant(entity))

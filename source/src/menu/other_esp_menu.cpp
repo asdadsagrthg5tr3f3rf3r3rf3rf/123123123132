@@ -12,6 +12,8 @@ constexpr Requirement other_esp_settings[] = {
     {0xAD37A2EB, ConfigType::boolean}, {0xF2937E07, ConfigType::boolean},
     {0xDC4C1BB9, ConfigType::boolean}, {0x85BDA341, ConfigType::boolean},
     {esp::grenade_radius_hash, ConfigType::integer},
+    {esp::grenade_trail_hash, ConfigType::boolean}, {esp::grenade_trail_color_hash, ConfigType::color},
+    {esp::grenade_trail_duration_hash, ConfigType::integer},
     {0x38623779, ConfigType::boolean}, {0x1E7432A5, ConfigType::boolean},
     {0x559F78DC, ConfigType::boolean}, {0x0E533025, ConfigType::boolean},
     {0x6834D5DA, ConfigType::boolean}, {0xCBE162F8, ConfigType::boolean},
@@ -102,11 +104,17 @@ OtherEspMenu::OtherEspMenu(Tab& tab, ConfigRegistries& settings, WidgetIdentitie
     checkbox(0xAD37A2EB, u"Crosshair");
     checkbox(0xF2937E07, u"Bomb");
     color(0x2ADA481B);
-    auto& trajectory = checkbox(0xDC4C1BB9, u"Grenade trajectory");
+    auto& trajectory = checkbox(0xDC4C1BB9, u"Predict grenade trajectory");
     color(0x8428F8F9);
-    auto& hit_label = add<Label>(category_, 0, u"Grenade trajectory (hit)", identities);
+    auto& hit_label = add<Label>(category_, 0, u"Predict grenade trajectory (hit)", identities);
     auto& hit_color = color(0xC2611C1F);
     tie_pair(trajectory, 0, hit_label, hit_color);
+    auto& flight = checkbox(esp::grenade_trail_hash, u"Grenade Trajectory");
+    auto& flight_color = color(esp::grenade_trail_color_hash);
+    auto& flight_duration = add<Slider>(
+        category_, esp::grenade_trail_duration_hash, u"", 1, 10,
+        value<IntegerConfig>(settings, esp::grenade_trail_duration_hash), true, 0x73u, 1.f, identities);
+    tie_pair(flight, 4, flight_color, flight_duration);
     checkbox(0x85BDA341, u"Grenade proximity warning");
     auto& radius = add<MultiSelect>(
         category_, esp::grenade_radius_hash, u"Grenade Radius",

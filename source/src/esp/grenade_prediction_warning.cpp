@@ -118,36 +118,38 @@ void warning(ui::RenderQueue& queue, const Projection& projection,
     const float opacity = ease((400.f - distance) / 65.f) * view.opacity();
     if (opacity <= 0.f)
         return;
-    constexpr float radius = 23.f;
-    const auto tint = record.kind == GrenadeKind::smoke       ? 0x00e3b58du
-                      : record.kind == GrenadeKind::explosive ? 0x006f9adcu
-                                                              : 0x00666ccfu;
-    for (int i = 3; i >= 1; --i)
-        queue.circle(
-            {point.x, point.y, shade(tint | 0x06000000u, opacity), radius + i * 1.6f, 0.f, 1.f});
-    queue.circle({point.x, point.y, shade(0xe3262423u, opacity), radius, 0.f, 1.f});
-    queue.circle_outline(
-        {point.x, point.y, shade(tint | 0x4a000000u, opacity), radius, 0.f, 1.f, 1.f});
+    constexpr float radius = 32.f;
+    const auto saved_depth = queue.get_depth();
+    queue.set_depth(0.5f);
+    constexpr std::uint32_t bloom[]{0x066e6e6eu, 0x0d6b6b6bu, 0x1b636363u, 0x315b5b5bu,
+                                    0x50535353u};
+    for (std::size_t i = 0; i < std::size(bloom); ++i) {
+        const auto halo_radius = radius + 8.f - float(i) * 1.5f;
+        queue.circle({point.x, point.y, shade(bloom[i], opacity), halo_radius, 0.f, 1.f});
+    }
+    queue.circle({point.x, point.y, shade(0xff242424u, opacity), radius, 0.f, 1.f});
+    queue.circle_outline({point.x, point.y, shade(0xff545454u, opacity), radius, 0.f, 1.f, 1.35f});
 
     const auto texture = view.texture(record.kind);
     const auto ink = shade(0xf2ffffffu, opacity);
     if (texture.texture != UINT32_MAX && texture.width > 0 && texture.height > 0) {
-        const auto scale = std::min(23.f / float(texture.width), 15.f / float(texture.height));
+        const auto scale = std::min(34.f / float(texture.width), 22.f / float(texture.height));
         queue.texture({point.x - int(texture.width * scale / 2.f),
-                       point.y - int(texture.height * scale / 2.f) - 5, texture.texture, ink, 0, 0,
+                       point.y - int(texture.height * scale / 2.f) - 7, texture.texture, ink, 0, 0,
                        texture.width, texture.height, 1, scale});
     } else {
         const auto glyph = record.kind == GrenadeKind::smoke       ? u"S"
                            : record.kind == GrenadeKind::explosive ? u"HE"
                                                                    : u"M";
-        queue.text(point.x, point.y - 5, ink, 0x18, 0, glyph);
+        queue.text(point.x, point.y - 7, ink, 0x18 | ui::grenade_badge_font_flag, 0, glyph);
     }
     const auto tenths = std::int32_t(clamp(record.end_time - view.now(), 0.f, 60.f) * 10.f + 0.5f);
     const auto label =
         record.kind == GrenadeKind::explosive
             ? detail::decimal(truncate(clamp(record.damage, 0.f, 999.f)))
             : detail::decimal(tenths / 10) + u"." + detail::decimal(tenths % 10) + u"s";
-    queue.text(point.x, point.y + 12, ink, 0x18, 0, label);
+    queue.text(point.x, point.y + 16, ink, 0x18 | ui::grenade_badge_font_flag, 0, label);
+    queue.set_depth(saved_depth);
 }
 }
 void draw_grenade_warning(ui::RenderQueue& queue, const Projection& projection,

@@ -3,6 +3,7 @@
 #include "skeet/engine/scene_queries.hpp"
 #include "skeet/engine/offset_storage.hpp"
 #include "skeet/engine/decoded_offset.hpp"
+#include <deque>
 #include <unordered_map>
 
 namespace skeet::esp {
@@ -80,6 +81,7 @@ public:
     char bomb_site(std::int32_t entity_index) const; //complete433AC842, live resource
     void dispatch(ui::RenderQueue&, EspFrameOwner&, std::int32_t& indicator_cursor,
                   const EspFrameContext&, RuntimePlayer& view, void*, EntityOverlayHandler);
+    void draw_flight_trails(ui::RenderQueue&, const EspFrameContext&);
     void collect_dropped(WorldEntityScan&, std::array<WorldEntity, 65>& frame_entities, void*,
                          std::int32_t index, std::uint32_t captured_options, const EspFrameOwner&,
                          const EspFrameContext&);
@@ -88,6 +90,9 @@ public:
     }
 
 private:
+    struct FlightPoint { Vector3 position; std::int32_t tick; };
+    std::unordered_map<std::uint32_t, std::deque<FlightPoint>> flight_trails_;
+    void record_flight_point(void* projectile);
     struct FireCellVisual {
         Vector3 position;
         float first_seen;

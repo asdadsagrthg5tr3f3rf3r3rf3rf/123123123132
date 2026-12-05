@@ -428,8 +428,8 @@ struct RootVisualsTab final : Tab {
             if (page == players)
                 return is(other_group, {u"Shared ESP", u"Shared ESP with other team", u"Restrict shared ESP updates"});
             if (page == world)
-                return is(other_group, {u"Dropped weapons", u"Grenades", u"Bomb", u"Grenade trajectory",
-                                       u"Grenade trajectory (hit)", u"Grenade proximity warning", u"Grenade Radius", u"Hostages"});
+                return is(other_group, {u"Dropped weapons", u"Grenades", u"Bomb", u"Predict grenade trajectory",
+                                       u"Predict grenade trajectory (hit)", u"Grenade Trajectory", u"Grenade proximity warning", u"Grenade Radius", u"Hostages"});
             if (page == hud)
                 return is(other_group, {u"Radar", u"Inaccuracy overlay", u"Recoil overlay", u"Crosshair",
                                        u"Spectators", u"Penetration reticle", u"Feature indicators",
