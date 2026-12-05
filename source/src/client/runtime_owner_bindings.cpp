@@ -23,7 +23,6 @@ void initialize_rage(void* owner) {
     auto& b = *static_cast<Bindings*>(owner);
     (void)rage::construct_rage_owner(b.rage, b.rage_active);
 }
-void initialize_legit(void*) {}
 void initialize_esp(void* owner) {
     auto& b = *static_cast<Bindings*>(owner);
     esp::initialize_esp_owner(b.esp_active, b.esp);
@@ -139,7 +138,6 @@ void bind_runtime_owner_factories(NativeStartupSources& sources,
     require_bindings(sources, bindings);
     const std::array calls{NativeInitializerCall{0x43481f6au, &bindings, initialize_sequences},
                            NativeInitializerCall{0x4348da25u, &bindings, initialize_rage},
-                           NativeInitializerCall{0x4347febcu, &bindings, initialize_legit},
                            NativeInitializerCall{0x43481eabu, &bindings, initialize_esp},
                            NativeInitializerCall{0x4347f6dbu, &bindings, initialize_blur},
                            NativeInitializerCall{0x43484e4eu, &bindings, initialize_console},
