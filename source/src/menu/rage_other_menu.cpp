@@ -38,7 +38,7 @@ RageOtherMenu::RageOtherMenu(Tab& tab, ConfigRegistries& settings, WidgetIdentit
     quick_peek_ = std::make_unique<QuickPeekMenu>(category_, settings, identities);
     const auto peek_bindings = quick_peek_->controls();
     bindings_.insert(bindings_.end(), peek_bindings.begin(), peek_bindings.end());
-    add<Label>(category_, 0, u"Duck peek assist", identities);
+    add<Label>(category_, 0, u"Fake duck", identities);
     add<HotkeyWidget>(category_, 0xD23ED2A7, value<HotkeyConfig>(settings, 0xD23ED2A7), true,
                       identities);
     auto& mitigations =

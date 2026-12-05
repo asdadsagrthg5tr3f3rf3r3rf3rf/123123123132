@@ -20,15 +20,14 @@ void initialize_automatic_weapons_config(ConfigRegistries& r, AutomaticWeaponsCo
 void initialize_quick_switch_config(ConfigRegistries& r, QuickSwitchConfig& c) noexcept {
     initialize_boolean_config(r.descriptors, c.enabled, 0x0D634908u);
 }
-void initialize_reveal_ranks_config(ConfigRegistries& r, RevealRanksConfig& c) noexcept {
-    initialize_boolean_config(r.descriptors, c.enabled, 0x30E0CFE7u);
+void initialize_reveal_ranks_config(ConfigRegistries&, RevealRanksConfig& c) noexcept {
+    c.enabled.value = 0;
 }
-void initialize_reveal_overwatch_config(ConfigRegistries& r, RevealOverwatchConfig& c) noexcept {
-    initialize_boolean_config(r.descriptors, c.enabled, 0xD351D519u);
+void initialize_reveal_overwatch_config(ConfigRegistries&, RevealOverwatchConfig& c) noexcept {
+    c.enabled.value = 0;
 }
-void initialize_auto_accept_config(ConfigRegistries& r, AutoAcceptConfig& c) noexcept {
-    initialize_boolean_config(r.descriptors, c.enabled, 0x141F80B7u);
-    c.enabled.value = 1;
+void initialize_auto_accept_config(ConfigRegistries&, AutoAcceptConfig& c) noexcept {
+    c.enabled.value = 0;
 }
 void initialize_clan_tag_config(ConfigRegistries& r, ClanTagConfig& c) noexcept {
     initialize_boolean_config(r.descriptors, c.enabled, 0x9F6C4676u);

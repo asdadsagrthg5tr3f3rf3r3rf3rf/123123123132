@@ -24,7 +24,6 @@ public:
     }
 
 private:
-    static void auto_accept_changed(void*, Widget&);
     static void ping_spike_changed(void*, Widget&);
     static void upgrade_tablet_changed(void*, Widget&);
     Tab& tab_;

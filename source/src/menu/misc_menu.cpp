@@ -2,7 +2,6 @@
 #include "skeet/misc/runtime.hpp"
 #include "skeet/misc/rebuy_fix.hpp"
 #include "skeet/misc/quick_switch.hpp"
-#include "skeet/misc/reveal_ranks.hpp"
 #include "config_binding.hpp"
 #include "skeet/script/cvar_api.hpp"
 #include "skeet/engine/interface_call.hpp"
@@ -51,8 +50,7 @@ constexpr Requirement required[] = {
     {0x7A5909EE, ConfigType::boolean}, {0xA7C81D9B, ConfigType::integer},
     {0x2E314CE2, ConfigType::boolean}, {0x3D5DE026, ConfigType::boolean},
     {0x3952AAA6, ConfigType::integer}, {0x0D634908, ConfigType::boolean},
-    {0x30E0CFE7, ConfigType::boolean}, {0xD351D519, ConfigType::boolean},
-    {0x141F80B7, ConfigType::boolean}, {0x9F6C4676, ConfigType::boolean},
+    {0x9F6C4676, ConfigType::boolean},
     {0x5086BCF5, ConfigType::boolean}, {0x0CE14F5A, ConfigType::boolean},
     {0x969EEF1F, ConfigType::boolean}, {0xDB791DB8, ConfigType::hotkey},
     {0x510F682D, ConfigType::integer}, {0x37A61386, ConfigType::boolean},
@@ -70,7 +68,6 @@ MiscellaneousMenu::MiscellaneousMenu(Tab& tab, ConfigRegistries& settings,
     : tab_(tab), category_(&tab, u"Miscellaneous", {0, 12, 0, 24}, 13, true, identities),
       runtime_(runtime) {
     require_settings(settings, required);
-    runtime_.auto_accept_enabled = value<BooleanConfig>(settings, 0x141F80B7);
     runtime_.upgrade_tablet_enabled = &upgrade_tablet;
     runtime_.clan_tag.enabled = value<BooleanConfig>(settings, 0x9F6C4676);
     runtime_.ping_spike.enabled = value<BooleanConfig>(settings, 0x916F47DA);
@@ -80,8 +77,6 @@ MiscellaneousMenu::MiscellaneousMenu(Tab& tab, ConfigRegistries& settings,
         runtime_.rebuy_fix->enabled = value<BooleanConfig>(settings, 0x6ED248E1);
     if (runtime_.quick_switch)
         runtime_.quick_switch->enabled = value<BooleanConfig>(settings, 0x0D634908);
-    if (runtime_.reveal_ranks)
-        runtime_.reveal_ranks->enabled = value<BooleanConfig>(settings, 0x30E0CFE7);
     storage_.reserve(32);
     bindings_.reserve(32);
     tab.categories.push_back(&category_);
@@ -115,10 +110,6 @@ MiscellaneousMenu::MiscellaneousMenu(Tab& tab, ConfigRegistries& settings,
     auto& automatic = checkbox(0x3D5DE026, u"Automatic weapons");
     tie(1, automatic, slider(0x3952AAA6, u"", 0, 200, 0x0073006D));
     checkbox(0x0D634908, u"Quick switch");
-    checkbox(0x30E0CFE7, u"Reveal competitive ranks");
-    checkbox(0xD351D519, u"Reveal Overwatch players");
-    checkbox(0x141F80B7, u"Auto-accept matchmaking")
-        .callbacks.push_back({this, auto_accept_changed});
     checkbox(0x9F6C4676, u"Clan tag spammer");
     checkbox(0x5086BCF5, u"Log weapon purchases");
     checkbox(0x0CE14F5A, u"Log damage dealt");
@@ -145,9 +136,6 @@ MiscellaneousMenu::MiscellaneousMenu(Tab& tab, ConfigRegistries& settings,
 }
 MiscellaneousMenu::~MiscellaneousMenu() {
     std::erase(tab_.categories, &category_);
-}
-void MiscellaneousMenu::auto_accept_changed(void* context, Widget&) {
-    static_cast<MiscellaneousMenu*>(context)->runtime_.auto_accept_changed();
 }
 void MiscellaneousMenu::ping_spike_changed(void* context, Widget& widget) {
     const auto* setting = static_cast<Checkbox&>(widget).value;

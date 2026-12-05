@@ -42,15 +42,6 @@ Runtime::Runtime(RuntimeInterfaces& interfaces, AutoAcceptPatchState& patch,
     ping_spike.engine = interfaces.engine;
 }
 
-void Runtime::auto_accept_changed() {
-    auto& patch = auto_accept_patch.metadata;
-    if (!patch.replacement_table || !patch.target)
-        return;
-    InterlockedExchangePointer(static_cast<void* volatile*>(patch.target),
-                               *auto_accept_enabled ? patch.replacement_table
-                                                    : patch.original_table);
-}
-
 void Runtime::ping_spike_changed(bool enabled) {
     if (!enabled)
         return;

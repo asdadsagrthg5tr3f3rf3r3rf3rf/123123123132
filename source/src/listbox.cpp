@@ -130,14 +130,13 @@ bool Listbox::mouse(const InputMessage& message, Point cursor) { // 0x4336C227
             const auto index = option_at(relative);
             if (index == -1)
                 return false;
-            set_selection(std::uint32_t(index));
-            if (options[index].editable && edit_action.function &&
+            if (index == selected_item && options[index].editable && edit_action.function &&
                 contains(edit_area(*this, relative.y / row_height * row_height), relative)) {
                 search_active = false;
-                notify_callbacks();
                 edit_action.function(edit_action.context, *this);
                 return true;
             }
+            set_selection(std::uint32_t(index));
             if (value)
                 *value = options[selected_item].value;
             notify_callbacks();
@@ -315,7 +314,7 @@ void Listbox::draw(RenderQueue& queue, Point origin, std::uint32_t accent) const
                           add(y, row_height / 2), option.marker,
                           std::max(1.0f, 2.0f * scale), 0.0f, 1.0f});
         auto text_width = geometry.bounds.width - 20 - indent;
-        if (enabled && option.editable && edit_action.function) {
+        if (selected && enabled && option.editable && edit_action.function) {
             const auto ink = hovered_edit == index ? 0xffffffffu : 0xff8d8d8du;
             const auto area = edit_area(*this, y);
             const auto x = position.x + area.x;
