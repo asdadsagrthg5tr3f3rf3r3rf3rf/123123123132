@@ -7,6 +7,7 @@ struct ListboxOption {
     std::u16string name;
     std::uint32_t marker = 0;
     bool editable = false;
+    std::uint32_t text_color = 0;
 };
 
 class Listbox : public Widget {

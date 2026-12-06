@@ -56,7 +56,7 @@ void RendererContainer::configure_fonts(std::span<const FontDefinition, 7> defin
     font_definitions[8] = {u"Verdana", 8, 3 | FontRuntime::emoji_fallback};
     font_definitions[9] = {u"Verdana", 8, 2 | FontRuntime::emoji_fallback};
     font_definitions[10] = {u"Small Fonts", 6, 4 | FontRuntime::emoji_fallback};
-    font_definitions[11] = {u"Arial Rounded MT Bold", 13, 3};
+    font_definitions[11] = {u"Arial Rounded MT Bold", 12, 3};
     for (std::size_t i = 0; i < renderer_font_count; ++i) {
         const auto& definition = font_definitions[i];
         auto runtime = std::make_unique<FontRuntime>(definition.face, definition.height,

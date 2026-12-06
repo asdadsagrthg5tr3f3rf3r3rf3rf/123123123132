@@ -1,3 +1,4 @@
+#include "skeet/render/radial_disc.hpp"
 #include "skeet/listbox.hpp"
 #include "skeet/listbox_search.hpp"
 #include "skeet/font_metrics.hpp"
@@ -310,9 +311,8 @@ void Listbox::draw(RenderQueue& queue, Point origin, std::uint32_t accent) const
             option.value < 0 || (value && option.value == *value) ? accent : 0xc8ffffffU;
         const int indent = option.marker ? round_layout_coordinate(scale * 6.0f) : 0;
         if (option.marker)
-            queue.circle({add(position.x, round_layout_coordinate(scale * 6.0f)),
-                          add(y, row_height / 2), option.marker,
-                          std::max(1.0f, 2.0f * scale), 0.0f, 1.0f});
+            draw_rarity_dot(queue, {add(position.x, round_layout_coordinate(scale * 6.f)),
+                                    add(y, row_height / 2)}, scale, option.marker);
         auto text_width = geometry.bounds.width - 20 - indent;
         if (selected && enabled && option.editable && edit_action.function) {
             const auto ink = hovered_edit == index ? 0xffffffffu : 0xff8d8d8du;
@@ -326,7 +326,7 @@ void Listbox::draw(RenderQueue& queue, Point origin, std::uint32_t accent) const
             queue.text(x + len + 5, y + text_offset, text_color(ink), 0, area.width - len - 5, u"Edit");
             text_width = area.x - 13 - indent;
         }
-        queue.text(add(position.x, 10 + indent), add(y, text_offset), text_color(color),
+        queue.text(add(position.x, 10 + indent), add(y, text_offset), text_color(option.text_color ? option.text_color : color),
                    selected ? 1 : 0, std::max(0, text_width), option.name);
         y = add(y, row_height);
     }

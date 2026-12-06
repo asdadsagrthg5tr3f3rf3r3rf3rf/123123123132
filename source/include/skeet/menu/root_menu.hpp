@@ -19,6 +19,10 @@ namespace skeet::skins {
 class NativeCatalog;
 class Refresh;
 }
+namespace skeet::esp {
+struct PlayerEspSettings;
+struct ColoredModelsSettings;
+}
 namespace skeet::players {
 struct State;
 struct Bindings;
@@ -100,6 +104,8 @@ struct RootMenuBindings {
     void* engine;
     const void* accuracy_variable; // decoded43468EA4 ConVar
     input::Runtime& input;
+    const esp::PlayerEspSettings* enemy_esp = nullptr;
+    const esp::ColoredModelsSettings* model_colors = nullptr;
 };
 
 // 4348704A..4348D40C. The initialized window owns the allocated concrete tabs.

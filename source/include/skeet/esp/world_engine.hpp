@@ -106,7 +106,7 @@ private:
     struct SmokeVisual {
         std::int32_t start_tick = 0;
         Vector3 center{};
-        std::array<Vector3, 64> edge{};
+        std::array<Vector3, 128> edge{};
     };
     std::unordered_map<const void*, SmokeVisual> smoke_visuals_;
     void draw_smoke_radius(ui::RenderQueue&, const Projection&, void*, std::int32_t start,

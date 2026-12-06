@@ -367,7 +367,8 @@ ui::RootMenu& SourceFeatureRuntime::compose_menu() {
                                    d.camera.runtime(), d.miscellaneous.runtime(),
                                    d.settings.runtime(), d.skins.catalog(), d.skins.refresh(),
                                    in.players.adjustments(), d.player_menu.bindings(), in.presets,
-                                   in.scripts.require_owner(), in.assets.icon_cache()},
+                                   in.scripts.require_owner(), in.assets.icon_cache(),
+                                   &in.configuration.player_esp_settings(), &in.configuration.colored_model_settings()},
                                   in.renderer, in.engine.variables);
 }
 engine::HookRuntimeOwner& SourceFeatureRuntime::hooks() noexcept {

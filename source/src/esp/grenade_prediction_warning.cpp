@@ -1,6 +1,7 @@
 #include "skeet/esp/grenade_prediction.hpp"
 #include "skeet/render/backend.hpp"
 #include "detail.hpp"
+#include "skeet/render/radial_disc.hpp"
 #include <algorithm>
 #include <bit>
 #include <cmath>
@@ -121,14 +122,11 @@ void warning(ui::RenderQueue& queue, const Projection& projection,
     constexpr float radius = 32.f;
     const auto saved_depth = queue.get_depth();
     queue.set_depth(0.5f);
-    constexpr std::uint32_t bloom[]{0x066e6e6eu, 0x0d6b6b6bu, 0x1b636363u, 0x315b5b5bu,
-                                    0x50535353u};
-    for (std::size_t i = 0; i < std::size(bloom); ++i) {
-        const auto halo_radius = radius + 8.f - float(i) * 1.5f;
-        queue.circle({point.x, point.y, shade(bloom[i], opacity), halo_radius, 0.f, 1.f});
-    }
-    queue.circle({point.x, point.y, shade(0xff242424u, opacity), radius, 0.f, 1.f});
-    queue.circle_outline({point.x, point.y, shade(0xff545454u, opacity), radius, 0.f, 1.f, 1.35f});
+    const ui::DiscRing bands[]{
+        {radius - 2.f, shade(0xff242424u, opacity)}, {radius - 0.6f, shade(0xff444444u, opacity)},
+        {radius + 0.5f, shade(0xa0565656u, opacity)}, {radius + 2.4f, shade(0x465b5b5bu, opacity)},
+        {radius + 5.f, shade(0x19646464u, opacity)}, {radius + 9.f, 0x00646464u}};
+    ui::draw_radial_disc(queue, point, bands);
 
     const auto texture = view.texture(record.kind);
     const auto ink = shade(0xf2ffffffu, opacity);

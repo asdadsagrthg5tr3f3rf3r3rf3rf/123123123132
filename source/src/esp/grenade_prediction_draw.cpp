@@ -1,5 +1,4 @@
 #include "skeet/esp/grenade_prediction.hpp"
-#include <immintrin.h>
 #include <cstring>
 #include <stdexcept>
 
@@ -26,13 +25,12 @@ void record_grenade_point(GrenadePath& path, const Projection& projection, Vecto
         path.bounces.push_back(point);
 }
 void draw_active_grenade_path(ui::RenderQueue& queue, const GrenadeEspConfig& config,
-                              const GrenadePath& path, const GrenadeScreenPoint* endpoint,
+                              const GrenadePath& path, const GrenadeScreenPoint*,
                               std::int32_t damage) {
     if (path.points.empty())
         return;
     const auto color =
         damage > 0 ? config.trajectory_secondary_color.value : config.trajectory_color.value;
-    auto truncate = [](float value) { return _mm_cvttss_si32(_mm_set_ss(value)); };
     // Native 433F22FC is a float vertex stream (opcode 17, primitive 4).
     // Integer polyline opcode 5 would discard the projected subpixel positions.
     if (path.points.size() > (0x07ffffffu - 24u) / 12u)
@@ -47,24 +45,11 @@ void draw_active_grenade_path(ui::RenderQueue& queue, const GrenadeEspConfig& co
         std::memcpy(payload + 16, &color, 4);
         payload += 12;
     }
-    for (const auto& bounce : path.bounces) {
-        const auto x = truncate(bounce.x), y = truncate(bounce.y);
-        queue.circle({x, y, 0x3c000000u, 3.0f, 0.0f, 1.0f});
-        queue.circle({x, y, 0xa0ffffffu, 2.0f, 0.0f, 1.0f});
-    }
-    if (endpoint && damage > 0) {
-        const auto x = truncate(endpoint->x), y = truncate(endpoint->y);
-        queue.circle({x, y, 0x3c000000u, 3.0f, 0.0f, 1.0f});
-        queue.circle({x, y, 0xff28ff00u, 2.0f, 0.0f, 1.0f});
-    }
 }
 void draw_grenade_path(ui::RenderQueue& queue, const GrenadeEspConfig& config,
-                       const GrenadePath& path, const Projection& projection, Vector3 position,
-                       std::int32_t damage) {
+                       const GrenadePath& path, const Projection&, Vector3, std::int32_t damage) {
     if (!config.trajectory.value || path.points.empty())
         return;
-    GrenadeScreenPoint endpoint;
-    const auto visible = project_grenade_point(projection, position, endpoint);
-    draw_active_grenade_path(queue, config, path, visible ? &endpoint : nullptr, damage);
+    draw_active_grenade_path(queue, config, path, nullptr, damage);
 }
 } // namespace skeet::esp

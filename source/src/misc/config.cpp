@@ -52,6 +52,8 @@ void initialize_grenade_prediction_config(ConfigRegistries& r, GrenadePrediction
     initialize_boolean_config(r.descriptors, c.automatic_release, 0x969EEF1Fu);
     initialize_hotkey_config(r, c.release_key, 0xDB791DB8u, 0x1B, HotkeyMode::always);
     initialize_integer_config(r.descriptors, c.minimum_damage, 0x510F682Du, 50);
+    initialize_integer_config(r.descriptors, c.release_types, release_types_hash, release_he | release_fire);
+    initialize_integer_config(r.descriptors, c.molotov_range, molotov_range_hash, 12);
 }
 void initialize_persistent_kill_feed_config(ConfigRegistries& r,
                                             PersistentKillFeedConfig& c) noexcept {

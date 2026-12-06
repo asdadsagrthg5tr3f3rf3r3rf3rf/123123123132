@@ -55,6 +55,7 @@ constexpr Requirement required[] = {
     {0x9F6C4676, ConfigType::boolean},
     {0x5086BCF5, ConfigType::boolean}, {0x0CE14F5A, ConfigType::boolean},
     {0x969EEF1F, ConfigType::boolean}, {0xDB791DB8, ConfigType::hotkey},
+    {misc::release_types_hash, ConfigType::integer}, {misc::molotov_range_hash, ConfigType::integer},
     {0x510F682D, ConfigType::integer}, {0x37A61386, ConfigType::boolean},
     {0x916F47DA, ConfigType::boolean}, {0x3C4135FF, ConfigType::hotkey},
     {0xC5290E81, ConfigType::integer}, {0x77D31850, ConfigType::hotkey},
@@ -97,7 +98,7 @@ MiscellaneousMenu::MiscellaneousMenu(Tab& tab, ConfigRegistries& settings,
     };
     auto tie = [&](std::size_t index, Checkbox& source, Widget& target) {
         target.set_visible(false);
-        dependencies_[index] = {&target, &source.tied};
+        dependencies_[index] = {&target, source.tied.next};
         source.tied.next = &dependencies_[index];
     };
     slider(0xFC225A4F, u"Override FOV", 1, 135, 0xB0);
@@ -124,7 +125,13 @@ MiscellaneousMenu::MiscellaneousMenu(Tab& tab, ConfigRegistries& settings,
     checkbox(0x0CE14F5A, u"Log damage dealt");
     auto& grenade = checkbox(0x969EEF1F, u"Automatic grenade release");
     key(0xDB791DB8);
-    tie(2, grenade, slider(0x510F682D, u"Minimum grenade damage", 1, 50, 0));
+    auto& types = add<MultiSelect>(category_, misc::release_types_hash, u"",
+                                   value<IntegerConfig>(settings, misc::release_types_hash), identities);
+    types.add_option("HE", misc::release_he);
+    types.add_option("Molotov", misc::release_fire);
+    tie(5, grenade, types);
+    tie(2, grenade, slider(0x510F682D, u"HE damage", 1, 50, 0));
+    tie(6, grenade, slider(misc::molotov_range_hash, u"Molotov range", 1, 25, 0x00740066));
     checkbox(0x37A61386, u"Super toss");
     auto& ping = checkbox(0x916F47DA, u"Ping spike");
     ping.callbacks.push_back({this, ping_spike_changed});

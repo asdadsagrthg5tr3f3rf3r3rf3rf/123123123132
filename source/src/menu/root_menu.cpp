@@ -1,5 +1,6 @@
 #include "skeet/menu/root_menu.hpp"
 #include "visuals_categories.hpp"
+#include "enemy_esp_preview.hpp"
 #include "skeet/menu/anti_aim_menu.hpp"
 #include "skeet/menu/anti_aim_extra_menu.hpp"
 #include "skeet/menu/legit_menu.hpp"
@@ -185,6 +186,11 @@ struct RootMenu::Data {
     std::size_t section_tab = static_cast<std::size_t>(RootTab::count);
     Point section_origin{};
     Rectangle section_bounds{};
+    EnemyEspPreview preview;
+    bool preview_active() const {
+        return visuals && window.navigation.active_tab == visuals->identity &&
+               visuals->page == RootVisualsTab::players && bindings.enemy_esp && bindings.model_colors;
+    }
     bool section_available() const {
         return section_tab < window.tabs.size();
     }
@@ -206,6 +212,9 @@ struct RootMenu::Data {
         }
         Point cursor{static_cast<std::int16_t>(input.key_data),
                      static_cast<std::int16_t>(input.key_data >> 16)};
+        if (self.preview_active() && !self.section_available() && !(self.window.input.mouse_flags & 12u) &&
+            self.preview.input(input, cursor))
+            return true;
         if (input.message == 0x204 && !(self.window.input.mouse_flags & 12u)) {
             const Point local{cursor.x - self.window.position.x, cursor.y - self.window.position.y};
             self.section_tab = self.window.tabs.size();
@@ -238,6 +247,11 @@ struct RootMenu::Data {
     }
     static void draw_section(void* context, RenderQueue& queue, std::uint32_t accent) {
         auto& self = *static_cast<Data*>(context);
+        if (self.preview_active()) {
+            self.preview.layout(self.window, queue.screen());
+            self.preview.draw(queue, accent, *self.bindings.enemy_esp, self.bindings.model_colors->player,
+                              self.bindings.icons);
+        }
         if (!self.section_available()) return;
         const auto& bounds = self.section_bounds;
         const auto old_depth = queue.get_depth();

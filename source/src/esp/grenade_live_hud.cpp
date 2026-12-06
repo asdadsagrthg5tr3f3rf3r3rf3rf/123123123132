@@ -155,7 +155,8 @@ void GrenadeLiveScene::Storage::draw(ui::RenderQueue& queue,
         if (local) {
             if (field<std::int32_t>(weapon, offsets.weapon_state) == 190)
                 return;
-        } else if (field<float>(weapon, offsets.weapon_throw_time) > 0.0f)
+        }
+        if (field<float>(weapon, offsets.weapon_throw_time) > 0.0f)
             return;
         const auto strength = field<float>(weapon, offsets.weapon_strength);
         visual.path.points.clear();

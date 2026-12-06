@@ -168,32 +168,21 @@ void draw_fire_footprint(ui::RenderQueue& queue, const Projection& projection,
     submit_mesh(queue, edges);
     queue.set_depth(previous_depth);
 }
-float smoke_lobe_growth(Vector3 center, std::span<const Vector3> boundary, std::size_t sector,
-                        float growth) {
-    if (growth >= 1.f)
-        return 1.f;
-    const auto dx = boundary[sector].x - center.x, dy = boundary[sector].y - center.y;
-    const auto edge_length = std::hypot(dx, dy);
-    if (!(edge_length > 0.1f))
-        return 0.f;
-    const auto rx = dx / edge_length, ry = dy / edge_length;
-    const auto central_radius = smoke_world_radius * growth;
-    float distance = central_radius * 0.72f;
-    constexpr std::size_t patches = 8;
-    for (std::size_t i = 0; i < patches; ++i) {
-        const auto patch_growth = ease((growth - 0.18f - float(i % 3) * 0.07f) / 0.67f);
-        const auto seed =
-            blend(center, boundary[i * boundary.size() / patches], 0.46f * patch_growth);
-        const auto px = seed.x - center.x, py = seed.y - center.y;
-        const auto radius = smoke_world_radius * 0.66f * patch_growth;
-        const auto along = px * rx + py * ry;
-        const auto across = px * ry - py * rx;
-        const auto discriminant = radius * radius - across * across;
-        if (discriminant > 0.f)
-            distance = std::max(distance, along + std::sqrt(discriminant));
+float smoke_lobe_growth(float angle, float growth) {
+    constexpr int lobes = 7;
+    const auto tau = 2.f * std::numbers::pi_v<float>;
+    float reach = 0.43f * growth;
+    for (int i = 0; i < lobes; ++i) {
+        const float phase = ease((growth - 0.10f - 0.06f * float(i % 3)) / 0.74f);
+        const float offset = (0.625f + 0.022f * float(i % 2)) * phase;
+        const float radius = (0.35f - 0.015f * float(i % 3)) * phase;
+        const float delta = angle - tau * float(i) / float(lobes);
+        const float across = offset * std::sin(delta);
+        const float discriminant = radius * radius - across * across;
+        if (discriminant >= 0.f)
+            reach = std::max(reach, offset * std::cos(delta) + std::sqrt(discriminant));
     }
-    const auto visible = std::min(distance / edge_length, 1.f);
-    return std::lerp(visible, 1.f, ease((growth - 0.78f) / 0.22f));
+    return std::min(reach, 1.f);
 }
 
 float trace_world(void* trace, Vector3 start, Vector3 end) {
@@ -395,12 +384,13 @@ void WorldEntityEngine::draw_smoke_radius(ui::RenderQueue& queue, const Projecti
     const std::uint32_t color = 0x00d78d52u;
     const auto center =
         project_radius(projection, smoke.center, with_alpha(color, opacity * 0.07f));
-    for (std::size_t i = 0; i < smoke.edge.size(); ++i) {
-        const auto next = (i + 1) % smoke.edge.size();
-        const auto a = blend(smoke.center, smoke.edge[i],
-                             smoke_lobe_growth(smoke.center, smoke.edge, i, growth));
-        const auto b = blend(smoke.center, smoke.edge[next],
-                             smoke_lobe_growth(smoke.center, smoke.edge, next, growth));
+    const auto point = [&](std::size_t sector) {
+        const float angle = 2.f * std::numbers::pi_v<float> * float(sector) / float(smoke.edge.size());
+        return blend(smoke.center, smoke.edge[sector], smoke_lobe_growth(angle, growth));
+    };
+    auto a = point(0);
+    for (std::size_t i = 1; i <= smoke.edge.size(); ++i) {
+        const auto b = point(i % smoke.edge.size());
         const auto m = project_radius(projection, blend(smoke.center, a, 0.72f),
                                       with_alpha(color, opacity * 0.32f));
         const auto n = project_radius(projection, blend(smoke.center, b, 0.72f),
@@ -411,6 +401,7 @@ void WorldEntityEngine::draw_smoke_radius(ui::RenderQueue& queue, const Projecti
         append_triangle(fill, m, edge_a, edge_b);
         append_triangle(fill, m, edge_b, n);
         append_edge(edges, edge_a, edge_b);
+        a = b;
     }
     const auto previous_depth = queue.get_depth();
     queue.set_depth(0.62f);

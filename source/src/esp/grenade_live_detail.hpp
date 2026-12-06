@@ -62,7 +62,7 @@ struct GrenadeLiveScene::Storage {
     void* thrower(void* projectile, std::uint32_t type);
     float damage_scale(std::uint32_t handle, std::uint32_t type);
     GrenadeDamageResult damage(void*, Vector3 explosion, Vector3 distance_origin);
-    GrenadeDamageSelection select_damage(Vector3, const IntegerConfig&);
+    GrenadeDamageSelection select_damage(Vector3, const IntegerConfig&, bool strict = false);
     void assess(GrenadeWarningRecord&, void*, std::uint32_t&);
     void update(GrenadeWarningOwner&, const GrenadeEspConfig&, void*, std::uintptr_t);
     void draw(ui::RenderQueue&, const misc::GrenadePredictionConfig&, const GrenadeEspConfig&,

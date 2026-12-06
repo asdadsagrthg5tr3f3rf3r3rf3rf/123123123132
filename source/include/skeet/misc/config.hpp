@@ -40,11 +40,14 @@ struct ClanTagConfig {
 struct EventLogConfig {
     BooleanConfig purchases, damage;
 }; // 0x434819DE: +0xC/+0x20
+inline constexpr std::uint32_t release_types_hash = 0xea6e9810u, molotov_range_hash = 0xea6e9811u;
+inline constexpr int release_he = 1, release_fire = 2;
 struct GrenadePredictionConfig { // owner 0x4348675E, shared with ESP trajectory settings
     BooleanConfig super_toss; // +0x58
     BooleanConfig automatic_release; // +0x128
     HotkeyConfig release_key; // +0x13C: Escape / always
     IntegerConfig minimum_damage; // +0x164: 50
+    IntegerConfig release_types, molotov_range;
 };
 struct PersistentKillFeedConfig {
     BooleanConfig enabled;
