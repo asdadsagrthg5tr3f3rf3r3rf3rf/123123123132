@@ -261,7 +261,10 @@ void choose_resolver_yaw(client::PlayerState& owner, void* player, void* animati
             } else if (mode < 3) {
                 const auto index =
                     engine::invoke<std::int32_t>(static_cast<std::byte*>(player) + 8, 10);
-                if (phase_attempt && state.resolver_status != 3)
+                if (phase_attempt && state.resolver_status != 3 &&
+                    (owner.attempt_confidence.generation != owner.history_continuity.generation ||
+                     owner.attempt_confidence.score(mode, *phase_attempt) + 0.25f >=
+                         owner.attempt_confidence.score(mode, state.resolver_slots[mode].attempt)))
                     state.resolver_slots[mode].attempt = static_cast<std::uint8_t>(*phase_attempt);
                 attempt = state.resolver_slots[mode].attempt % 3u;
                 if (attempt == 0) {

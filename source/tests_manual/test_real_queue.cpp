@@ -12,7 +12,7 @@ int dispatch_aim_hit(Bridge&,const AimShot&,std::int32_t,std::int32_t,std::int32
 int dispatch_aim_miss(Bridge&,const AimShot&,std::uint32_t){return 0;}
 }
 namespace skeet::rage { void log_spread_miss(const ShotLogSettings&,misc::NormalLog&){} }
-static std::string resolver_line, ray_line, damage_line;
+static std::string resolver_line, ray_line, damage_line, selection_line;
 namespace skeet::misc {
 void NormalLog::console_format(const char* fmt, ...) {
     char text[1024];
@@ -21,13 +21,12 @@ void NormalLog::console_format(const char* fmt, ...) {
     std::vsnprintf(text, sizeof text, fmt, args);
     va_end(args);
     resolver_line = text;
+    if (resolver_line.find("event=pose_selection") != std::string::npos) selection_line = text;
     if (resolver_line.find("event=damage_paths") != std::string::npos) damage_line = text;
     if (resolver_line.find("event=hitgroup_rays") != std::string::npos) ray_line = text;
 }
 }
-namespace skeet::resolver_runtime {
-std::uint8_t choose_next_resolver_attempt(const AttemptOwner&, const AttemptShot& shot, float,bool,const RageVector*,const RageVector*,const AttemptEngineBinding&){assert(shot.distance == 100.f);return 2;}
-}
+
 
 namespace skeet::misc {void NormalLog::write(std::string_view) {}}
 bool blocked = false;
@@ -75,6 +74,7 @@ int main(){
  auto begin = [&](int id) {
      rt.now = 10;
      s.notices.clear();
+     a->native.resolver_index = 1;
      a->native.resolver_slots[1].attempt = 1;
      players.records[2].adjustments.correction_active = 0;
      auto r = shot(2,id);
@@ -297,5 +297,78 @@ int main(){
  s.events.feedback.back().payload[1] = 2;
  run();
  assert(ray_line.find("saved_origin_group=1 origin_shift=10.000 angle_deg=0.000 comparison=origin_shift_required") != std::string::npos);
+ begin(29);
+ a->native.resolver_slots[1].attempt = 2;
+ const auto before = a->attempt_confidence.outcomes[1][1];
+ s.events.feedback = {fire(), impact()};
+ run();
+ rt.now = 10.5f;
+ run();
+ assert(resolver_line.find("decision=miss_recorded guard=active_attempt_changed") != std::string::npos);
+ assert(a->native.resolver_slots[1].attempt == 2);
+ assert(!players.records[2].adjustments.correction_active);
+ assert(a->attempt_confidence.outcomes[1][1].misses == before.misses + 1);
+ run();
+ assert(a->attempt_confidence.outcomes[1][1].misses == before.misses + 1);
+ begin(30);
+ a->native.resolver_slots[1].attempt = 2;
+ s.events.feedback = {fire(), hurt(2)};
+ run();
+ assert(resolver_line.find("decision=hurt_recorded guard=active_attempt_changed") != std::string::npos);
+ assert(a->native.resolver_slots[1].attempt == 2);
+ assert(a->attempt_confidence.outcomes[1][1].hits == before.hits + 1);
+ begin(31);
+ a->native.resolver_index = 2;
+ s.events.feedback = {fire(), hurt(2)};
+ run();
+ assert(resolver_line.find("decision=hurt_recorded guard=active_mode_changed") != std::string::npos);
+ begin(32);
+ const auto key = rage::ResolverFeedbackGuard::key(20,33);
+ rage::ResolverShotIdentity newer{2,22,a->history_continuity.generation,0,1,1};
+ s.resolver_feedback.capture(key, newer);
+ assert(s.resolver_feedback.consume(key, newer));
+ s.events.feedback = {fire(), impact()};
+ run();
+ rt.now = 10.5f;
+ run();
+ assert(resolver_line.find("decision=miss_recorded guard=superseded") != std::string::npos);
+ unchanged();
+ begin(34);
+ auto& pose = s.pending.front().state.record;
+ pose.header.flags |= 0x80;
+ for (auto& matrix : pose.matrices)
+     matrix.rows[0][0] = matrix.rows[1][1] = matrix.rows[2][2] = 1.f;
+ for (auto& variant : pose.alternatives) variant.matrices = pose.matrices;
+ pose.alternatives[1].matrices[0].rows[2][3] = 3.f;
+ auto historical = pose;
+ a->history.records[0] = &historical;
+ a->history.count = 1;
+ ae.lookup_handle = [](void*, std::uint32_t) -> resolver_runtime::AttemptTarget* { return nullptr; };
+ assert(s.resolver_feedback.replace(rage::ResolverFeedbackGuard::key(20,34), newer, 0));
+ s.events.feedback = {fire(), impact()};
+ run();
+ rt.now = 10.5f;
+ run();
+ assert(a->native.resolver_slots[1].attempt == 0);
+ assert(historical.header.resolver_mode == 0 && historical.matrices[0].rows[2][3] == 3.f);
+ assert(selection_line.find("old_attempt=1 new_attempt=0 old_variant=2 new_variant=1 "
+                            "saved_head_delta=3.000 history_updated=1") != std::string::npos);
+ begin(35);
+ auto& follow = s.pending.front().state.record;
+ follow = historical;
+ follow.alternatives[2].matrices[0].rows[2][3] = 4.f;
+ historical = follow;
+ a->native.resolver_slots[1].attempt = 0;
+ auto next_identity = newer;
+ next_identity.attempt = 0;
+ assert(s.resolver_feedback.replace(rage::ResolverFeedbackGuard::key(20,35), next_identity, 0));
+ s.events.feedback = {fire(), impact()};
+ run();
+ rt.now = 10.5f;
+ run();
+ assert(a->native.resolver_slots[1].attempt != 0);
+ assert(historical.header.resolver_mode == a->native.resolver_slots[1].attempt);
+ assert(historical.matrices[0].rows[2][3] != 3.f);
+ a->history = {};
  puts("real_queue PASS");
 }

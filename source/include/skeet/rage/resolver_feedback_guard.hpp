@@ -69,7 +69,7 @@ public:
         const auto found = pending_.find(key);
         return found == pending_.end() ? std::nullopt : found->second.time_flags;
     }
-    const char* mismatch(std::uint64_t key, const ResolverShotIdentity& current) const {
+    const char* snapshot_mismatch(std::uint64_t key, const ResolverShotIdentity& current) const {
         if (!current.target || current.target >= applied_.size()) return "invalid_target";
         if (current.handle == UINT32_MAX) return "invalid_handle";
         const auto found = pending_.find(key);
@@ -82,18 +82,29 @@ public:
         if (entry.identity.tick != current.tick) return "tick_changed";
         if (entry.identity.mode != current.mode) return "mode_changed";
         if (entry.identity.attempt != current.attempt) return "snapshot_attempt_changed";
-        if (entry.sequence <= applied_[current.target]) return "superseded";
+
         return nullptr;
+    }
+    bool superseded(std::uint64_t key, const ResolverShotIdentity& current) const {
+        return pending_.at(key).sequence <= applied_[current.target];
+    }
+    const char* mismatch(std::uint64_t key, const ResolverShotIdentity& current) const {
+        if (const auto reason = snapshot_mismatch(key, current)) return reason;
+        return superseded(key, current) ? "superseded" : nullptr;
+    }
+    bool account(std::uint64_t key, const ResolverShotIdentity& current) {
+        if (snapshot_mismatch(key, current)) return false;
+        auto& entry = pending_.at(key);
+        entry.consumed = true;
+        auto& latest = applied_[current.target];
+        if (entry.sequence > latest) latest = entry.sequence;
+        return true;
     }
     bool matches(std::uint64_t key, const ResolverShotIdentity& current) const {
         return !mismatch(key, current);
     }
     bool consume(std::uint64_t key, const ResolverShotIdentity& current) {
-        if (!matches(key, current)) return false;
-        auto& entry = pending_.at(key);
-        entry.consumed = true;
-        applied_[current.target] = entry.sequence;
-        return true;
+        return matches(key, current) && account(key, current);
     }
     void invalidate(std::uint64_t key) {
         if (const auto it = pending_.find(key); it != pending_.end())

@@ -3,6 +3,9 @@
 #include "skeet/rage/shot_feedback.hpp"
 #include "skeet/rage/feedback_entity_owner.hpp"
 #include "skeet/misc/logs.hpp"
+#include "skeet/resolver_runtime/attempts.hpp"
+#include "skeet/resolver_runtime/build_validation.hpp"
+#include "skeet/resolver_runtime/variant_index.hpp"
 #include <algorithm>
 #include <bit>
 #include <cmath>
@@ -215,6 +218,7 @@ struct ResolverCheck {
     const char* rejection = nullptr;
     int attempt = -1;
     int health = -1;
+    const char* history_only = nullptr;
 };
 ResolverCheck check_resolver_feedback(ShotFeedbackState& state, ShotFeedbackRecord& record,
                                       ShotFeedbackRuntime& runtime, bool consume) {
@@ -225,17 +229,29 @@ ResolverCheck check_resolver_feedback(ShotFeedbackState& state, ShotFeedbackReco
     const auto identity = feedback_identity(*target, record);
     if (identity.mode >= std::size(target->native.resolver_slots)) return {"invalid_mode"};
     const int attempt = target->native.resolver_slots[identity.mode].attempt;
-    if (attempt != identity.attempt) return {"active_attempt_changed", attempt};
     const auto key = rage::ResolverFeedbackGuard::key(record.words[1], record.words[5]);
-    if (auto reason = state.resolver_feedback.mismatch(key, identity)) return {reason, attempt};
+    if (auto reason = state.resolver_feedback.snapshot_mismatch(key, identity)) return {reason, attempt};
     const auto entity = runtime.engine.entity_by_index(index);
     if (!entity.exists) return {"player_lookup_failed", attempt};
     if (entity.player_handle != identity.handle) return {"player_handle_changed", attempt};
     if (entity.hidden) return {"hidden", attempt};
     const int hp = entity.health;
     if (hp <= 0) return {"player_health_nonpositive", attempt, hp};
-    if (consume && !state.resolver_feedback.consume(key, identity)) return {"consume_failed", attempt, hp};
-    return {nullptr, attempt, hp};
+    const char* history_only = nullptr;
+    if (state.resolver_feedback.superseded(key, identity)) history_only = "superseded";
+    else if (target->native.resolver_index != identity.mode) history_only = "active_mode_changed";
+    else if (attempt != identity.attempt) history_only = "active_attempt_changed";
+    if (consume && !state.resolver_feedback.account(key, identity)) return {"consume_failed", attempt, hp};
+    return {nullptr, attempt, hp, history_only};
+}
+void account_pose_result(client::PlayerState& target, const lagcomp::LagRecordHeader& pose, bool hit,
+                         float interval) {
+    auto& confidence = target.attempt_confidence;
+    const auto motion = confidence.motion_class(pose.velocity[0], pose.velocity[1], pose.player_flags);
+    if (!confidence.active || confidence.generation != target.history_continuity.generation)
+        confidence.observe(target.history_continuity.generation, pose.simulation_tick, motion, interval);
+    if (confidence.generation == target.history_continuity.generation)
+        confidence.feedback(pose.resolver_index, resolver_runtime::feedback_slot(pose, pose.resolver_mode), motion, hit);
 }
 void confirm_target_hit(client::PlayerState& target, ShotFeedbackRecord& record) {
     for (std::uint32_t i = 0; i < target.history.count; ++i) {
@@ -274,6 +290,57 @@ Matrix3x4 compose(const Matrix3x4& matrix, const Matrix3x4& rotation) {
             result.rows[row][column] = value + (column == 3 ? m[3] : 0.0f);
         }
     return result;
+}
+void evaluate_saved_alternatives(resolver_runtime::AttemptShot& attempt_shot, const RageRay& ray,
+                                 std::span<const RageLocalHitbox> boxes, ShotFeedbackRuntime& runtime) {
+    auto& rays = attempt_shot.saved_rays.emplace();
+    const auto& record = attempt_shot.record;
+    if (boxes.empty() || boxes.size() > record.matrices.size()) return;
+    for (std::size_t i = 0; i < boxes.size(); ++i) {
+        const auto& box = boxes[i];
+        if (box.hitgroup != 1) continue;
+        attempt_shot.head_index = int(i);
+        for (unsigned axis = 0; axis < 3; ++axis)
+            attempt_shot.local_head_center[axis] = (box.minimum[axis] + box.maximum[axis]) * 0.5f;
+        if (!(box.radius > 0)) {
+            const auto rotation = hitbox_rotation(box.rotation, runtime.trigonometry);
+            const auto center = attempt_shot.local_head_center;
+            for (unsigned axis = 0; axis < 3; ++axis) {
+                const auto& row = rotation.rows[axis];
+                attempt_shot.local_head_center[axis] = row[0] * center[0] + row[1] * center[1] + row[2] * center[2];
+            }
+        }
+        break;
+    }
+    if (attempt_shot.head_index < 0) return;
+    for (unsigned attempt = 0; attempt < 3; ++attempt) {
+        if (attempt == record.header.resolver_mode % 3u) continue;
+        const int index = resolver_runtime::variant_index(record.header, attempt);
+        if (index < 0) continue;
+        const auto& matrices = record.alternatives[index].matrices;
+        bool valid = true, hit = false;
+        for (std::size_t i = 0; i < boxes.size(); ++i) {
+            const auto& box = boxes[i];
+            auto matrix = matrices[i];
+            if (!(box.radius > 0.f))
+                matrix = compose(matrix, hitbox_rotation(box.rotation, runtime.trigonometry));
+            if (!resolver_runtime::valid_hitbox_matrix(matrix)) {
+                valid = false;
+                break;
+            }
+            if (hit || (attempt_shot.shot_flags & 0x28u)) continue;
+            RageTrace trace{};
+            if (runtime.engine.clip_hitbox(ray, box, matrix, trace) < 0) continue;
+            if (!trace.start_solid && !(trace.fraction >= 0.f && trace.fraction <= 1.f)) {
+                valid = false;
+                break;
+            }
+            hit = true;
+        }
+        if (!valid) continue;
+        rays.valid |= 1u << attempt;
+        if (!hit && !(attempt_shot.shot_flags & 0x28u)) rays.missed |= 1u << attempt;
+    }
 }
 struct FirstHitbox {
     const char* status = "unavailable";
@@ -719,10 +786,19 @@ void classify_shot_ray_body(ShotFeedbackState& state, ShotFeedbackRecord& record
         return;
     }
     auto& target = target_state(runtime, shot.target());
+    account_pose_result(target, record.state.record.header, false, values.interval());
+    if (final_check.history_only) {
+        log_resolver_decision(state, runtime, shot, "miss_recorded", final_check.history_only,
+                              final_check.attempt, final_check.health, &evidence);
+        return;
+    }
+    const auto now = values.now();
+    const resolver_runtime::AttemptOwner previous_times{
+        target_field<float>(target, 0x88), target_field<float>(target, 0x1a0)};
     runtime.player_adjustments.records[std::size_t(shot.target())].adjustments.correction_active =
         1;
     target_field(target, 0xa8, std::uint16_t(target_field<std::uint16_t>(target, 0xa8) + 1U));
-    target_field(target, 0x1a0, values.now());
+    target_field(target, 0x1a0, now);
     target_field(target, 0xa4, std::uint8_t(0));
     const auto mode = record.state.record.header.resolver_index;
     const auto attempt = record.state.record.header.resolver_mode;
@@ -730,15 +806,34 @@ void classify_shot_ray_body(ShotFeedbackState& state, ShotFeedbackRecord& record
     target_field(target, slot, values.now());
     target_field(target, slot + 4, target_field<std::uint32_t>(target, slot + 4) + 1U);
     if (!(shot.flags() & 0x40U)) {
-        const resolver_runtime::AttemptShot attempt_shot{
+        resolver_runtime::AttemptShot attempt_shot{
             record.state.record, shot.flags(), shot.shot_flags(), std::uint32_t(shot.target()),
             length(diagnostic_ray.delta)};
+        if (mode && (record.state.record.header.flags & 0x80u))
+            evaluate_saved_alternatives(attempt_shot, diagnostic_ray,
+                runtime.engine.hitboxes(shot.model(), shot.hitbox_set()), runtime);
+        for (unsigned i = 0; i < attempt_shot.scores.size(); ++i)
+            attempt_shot.scores[i] = target.attempt_confidence.score(
+                mode, resolver_runtime::feedback_slot(record.state.record.header, i));
         const auto next = resolver_runtime::choose_next_resolver_attempt(
-            {target_field<float>(target, 0x88), target_field<float>(target, 0x1a0)}, attempt_shot,
-            values.now(), values.enabled(state), origin, direction, runtime.attempt_engine);
+            previous_times, attempt_shot, now, values.enabled(state), origin, direction, runtime.attempt_engine);
         target.native.resolver_slots[mode].attempt = next;
-        if (next != attempt)
+        std::uint32_t updated = 0;
+        if (next != attempt && mode) {
             target.native.resolver_status = 0;
+            resolver_runtime::LagRecordHistory history{target.history.records, target.history.first, target.history.count};
+            updated = resolver_runtime::propagate_attempt_through_history(history, mode, attempt, next, false);
+        }
+        if (state.shot_log.enabled()) {
+            const auto& pose = record.state.record.header;
+            const auto shift = resolver_runtime::saved_head_displacement(attempt_shot, next);
+            runtime.normal_log.console_format(
+                "[resolver] cmd=%u id=%u event=pose_selection old_attempt=%u new_attempt=%u "
+                "old_variant=%d new_variant=%d saved_head_delta=%.3f history_updated=%u",
+                record.words[1], record.words[5], unsigned(attempt), unsigned(next),
+                resolver_runtime::variant_index(pose, attempt), resolver_runtime::variant_index(pose, next),
+                double(shift.value_or(-1.f)), updated);
+        }
     }
     log_resolver_decision(state, runtime, shot, "miss_applied", "ok",
         target.native.resolver_slots[mode].attempt, final_check.health, &evidence);
@@ -750,15 +845,7 @@ void classify_shot_ray_body(ShotFeedbackState& state, ShotFeedbackRecord& record
     }
     if (record.state.record.header.resolver_state == 2)
         target_field(target, 0xcc, values.now());
-    if ((shot.shot_flags() & 5U) == 4U && mode) {
-        for (std::uint32_t age = 0; age < target.history.count; ++age) {
-            auto& current = history_record(target, age);
-            if (current.header.resolver_index == mode && current.header.resolver_mode == attempt)
-                current.header.flags |= 0x40U;
-            if (current.header.flags & 0x200U)
-                break;
-        }
-    }
+
 }
 
 template <class Values>
@@ -1063,10 +1150,14 @@ void reconcile_shot_feedback_body(ShotFeedbackState& state, ShotFeedbackRuntime&
                 else
                     check = check_resolver_feedback(state, record, runtime, true);
             }
-            if (!check.rejection)
-                confirm_target_hit(target_state(runtime, shot.target()), record);
-            log_resolver_decision(state, runtime, shot, check.rejection ? "hurt_skipped" : "hurt_applied",
-                                  check.rejection ? check.rejection : "ok", check.attempt, check.health);
+            if (!check.rejection) {
+                auto& target = target_state(runtime, shot.target());
+                account_pose_result(target, record.state.record.header, true, values.interval());
+                if (!check.history_only) confirm_target_hit(target, record);
+            }
+            const auto decision = check.rejection ? "hurt_skipped" : check.history_only ? "hurt_recorded" : "hurt_applied";
+            const auto reason = check.rejection ? check.rejection : check.history_only ? check.history_only : "ok";
+            log_resolver_decision(state, runtime, shot, decision, reason, check.attempt, check.health);
         } else if (!(shot.flags() & 0x20U) && relevant_death(shot) && !last_impact) {
             log_resolver_decision(state, runtime, shot, "skipped", "death_without_impact");
             notify_miss(state, shot, 0, runtime);
