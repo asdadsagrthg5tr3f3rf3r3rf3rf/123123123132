@@ -1,11 +1,12 @@
 #pragma once
 #include "history.hpp"
+#include "update_timing.hpp"
 #include <cmath>
 #include <cstdint>
 #include <limits>
 
 namespace skeet::lagcomp {
-enum class HistoryObservation { rejected, duplicate, advanced, new_segment };
+enum class HistoryObservation { rejected, duplicate, advanced, new_segment, visual_rollback };
 
 // Portable sidecar: never changes the native LagRecord or player-cache ABI.
 // A segment cannot span an entity serial change, clock reset or teleport.
@@ -17,6 +18,7 @@ struct HistoryContinuity {
     float interval = 0;
     Vector origin{};
     bool active = false;
+    bool replaying = false;
 
     bool matches(const HistoryContinuity& live) const noexcept {
         return active && live.active && entity == live.entity && handle == live.handle &&
@@ -27,6 +29,7 @@ struct HistoryContinuity {
         if (active)
             ++generation;
         active = false;
+        replaying = false;
         entity = 0;
         handle = UINT32_MAX;
     }
@@ -44,9 +47,10 @@ struct HistoryContinuity {
         bool boundary = !active || entity != address || handle != serial_handle ||
                         received < receive_tick || interval != step;
         if (!boundary) {
-            // Delayed/out-of-order samples never replace the newest snapshot.
-            if (simulated < simulation_tick)
-                return HistoryObservation::rejected;
+            if (simulated < simulation_tick || (replaying && simulated == simulation_tick)) {
+                replaying = true;
+                return HistoryObservation::visual_rollback;
+            }
             if (simulated == simulation_tick) {
                 receive_tick = received;
                 return HistoryObservation::duplicate;
@@ -68,7 +72,23 @@ struct HistoryContinuity {
         interval = step;
         origin = position;
         active = true;
+        replaying = false;
         return boundary ? HistoryObservation::new_segment : HistoryObservation::advanced;
+    }
+    HistoryObservation observe_frame(std::uintptr_t address, std::uint32_t serial_handle,
+                                     std::int32_t received, SimulationTickSpan& ticks, float step,
+                                     const Vector& position) noexcept {
+        const auto previous = simulation_tick;
+        const bool recovering = replaying;
+        const auto result = observe(address, serial_handle, received, ticks.last, step, position);
+        if (result == HistoryObservation::duplicate || result == HistoryObservation::visual_rollback) {
+            ticks.first = ticks.last;
+            ticks.count = 0;
+        } else if (recovering && result == HistoryObservation::advanced && ticks.first < previous) {
+            ticks.first = previous;
+            ticks.count = ticks.last - previous;
+        }
+        return result;
     }
 };
 inline bool history_source_is_current(const LagRecordRing& history, const HistoryContinuity& live,

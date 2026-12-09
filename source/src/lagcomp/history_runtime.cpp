@@ -375,31 +375,19 @@ void PlayerHistoryRecordingRuntime::record_players(void* local, HistoryRecording
         // Preparation can restore simulation time. Observe the tick that will
         // actually be published, not the incoming value before restoration.
         auto continuity = owner.history_continuity;
-        const auto observation = continuity.observe(
-            reinterpret_cast<std::uintptr_t>(player), handle,
-            receive_tick, frame.ticks.last, interval,
+        const auto observation = continuity.observe_frame(
+            reinterpret_cast<std::uintptr_t>(player), handle, receive_tick, frame.ticks, interval,
             read<Vector>(player, entity.offsets.origin));
-        const auto visual_origin = read<Vector>(player, entity.offsets.origin);
-        const bool visual_rollback = observation == HistoryObservation::rejected &&
-            owner.history_continuity.active &&
-            frame.ticks.last != std::numeric_limits<std::int32_t>::min() &&
-            frame.ticks.last < owner.history_continuity.simulation_tick &&
-            receive_tick >= owner.history_continuity.receive_tick &&
-            std::all_of(visual_origin.begin(), visual_origin.end(),
-                        [](float axis) { return std::isfinite(axis); });
-        if (observation == HistoryObservation::rejected) owner.yaw_sequence.clear();
-        if (observation == HistoryObservation::rejected && !visual_rollback)
+        if (observation == HistoryObservation::rejected) {
+            owner.yaw_sequence.clear();
             continue;
+        }
         if (observation == HistoryObservation::new_segment)
             owner.reset_history(b.records);
-        if (!visual_rollback)
-            owner.history_continuity = continuity;
+        owner.history_continuity = continuity;
+        const bool visual_rollback = observation == HistoryObservation::visual_rollback;
         const bool new_history_sample = observation == HistoryObservation::advanced ||
                                         observation == HistoryObservation::new_segment;
-        // A duplicate history tick may still carry changed animation layers.
-        // Do not replay resolver steps or publish another record for that tick.
-        if (!new_history_sample)
-            frame.ticks.count = 0;
         const auto max_yaw = maximum_yaw(frame.animation_state);
         const auto old_index = owner.native.resolver_index;
         const auto receive = receive_tick;
