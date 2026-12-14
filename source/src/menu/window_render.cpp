@@ -100,10 +100,11 @@ void MenuWindow::draw(RenderQueue& queue, std::uint32_t accent) { // 0x433AC5E2
     const WindowRenderState state{{position.x, position.y, geometry.size.x, geometry.size.y},
                                   background_texture};
     draw_window_decorations(queue, state, tabs.at(navigation.active_tab)->geometry.bounds);
+    if (section_draw) section_draw(section_actions, queue, accent, true);
     for (auto* tab : std::span(tabs))
         if (tab->visible)
             tab->draw(queue, position, accent);
-    if (section_draw) section_draw(section_actions, queue, accent);
+    if (section_draw) section_draw(section_actions, queue, accent, false);
     if (script_editor && script_editor->active()) script_editor->draw(*this, queue, accent);
 }
 }

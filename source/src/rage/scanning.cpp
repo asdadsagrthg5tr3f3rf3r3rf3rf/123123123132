@@ -214,7 +214,10 @@ void scan_candidate(ScanContext& context, ScanRequest& request) {
                                       context.configuration_flags,
                                       policy.body_disabler_reasons};
     std::vector<TargetPoint> accepted;
+    PerfectPoints perfect;
     for (const auto& descriptor : points) {
+        if (policy.hit_first && perfect.full_for(descriptor.flags | request.descriptor_flags))
+            continue;
         TargetPoint point{};
         point.hitbox = point.hitgroup = -1;
         // trace_ballistic_bullet resets the mutable query fields for every ray.
@@ -295,6 +298,7 @@ void scan_candidate(ScanContext& context, ScanRequest& request) {
             point.reference_damage = admission.reference.damage;
             point.descriptor_weight = descriptor.scale;
             accepted.push_back(point);
+            if (policy.hit_first) perfect.observe(point, policy.minimum_damage);
         }
         context.configuration_flags = admission.evaluation_flags;
     }

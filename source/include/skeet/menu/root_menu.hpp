@@ -1,5 +1,6 @@
 #pragma once
 #include "skeet/menu_window.hpp"
+#include "skeet/menu/enemy_esp_preview_3d.hpp"
 #include "skeet/menu/rage_clipboard.hpp"
 #include "skeet/menu/misc_menu.hpp"
 #include "skeet/menu/scripts_menu.hpp"
@@ -106,6 +107,7 @@ struct RootMenuBindings {
     input::Runtime& input;
     const esp::PlayerEspSettings* enemy_esp = nullptr;
     const esp::ColoredModelsSettings* model_colors = nullptr;
+    EnemyEspPreviewEngine preview_engine{};
 };
 
 // 4348704A..4348D40C. The initialized window owns the allocated concrete tabs.

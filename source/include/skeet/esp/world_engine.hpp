@@ -101,6 +101,9 @@ private:
         std::int32_t start_tick;
         float last_seen;
         std::vector<FireCellVisual> cells;
+        std::vector<Vector3> triangles, outline;
+        std::int32_t mesh_tick = -1;
+        bool growing = false;
     };
     std::unordered_map<const void*, InfernoVisual> inferno_visuals_;
     struct SmokeVisual {

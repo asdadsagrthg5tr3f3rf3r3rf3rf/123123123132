@@ -212,8 +212,11 @@ struct RootMenu::Data {
         }
         Point cursor{static_cast<std::int16_t>(input.key_data),
                      static_cast<std::int16_t>(input.key_data >> 16)};
-        if (self.preview_active() && !self.section_available() && !(self.window.input.mouse_flags & 12u) &&
-            self.preview.input(input, cursor))
+        auto* focused = self.window.tabs.at(self.window.navigation.active_tab)->focused_widget();
+        if (!self.preview_active() || (focused && focused->input_priority() >= 2))
+            self.preview.reset_input();
+        else if (!self.section_available() && !(self.window.input.mouse_flags & 12u) &&
+                 self.preview.input(input, cursor))
             return true;
         if (input.message == 0x204 && !(self.window.input.mouse_flags & 12u)) {
             const Point local{cursor.x - self.window.position.x, cursor.y - self.window.position.y};
@@ -245,12 +248,19 @@ struct RootMenu::Data {
             if (button.mouse(input, cursor)) return true;
         return contains(self.section_bounds, cursor);
     }
-    static void draw_section(void* context, RenderQueue& queue, std::uint32_t accent) {
+    static void draw_section(void* context, RenderQueue& queue, std::uint32_t accent, bool background) {
         auto& self = *static_cast<Data*>(context);
-        if (self.preview_active()) {
+        if (background) {
+            if (!self.preview_active()) {
+                if (self.bindings.enemy_esp && self.bindings.model_colors)
+                    self.preview.model_3d.warm_up(self.bindings.preview_engine);
+                return;
+            }
             self.preview.layout(self.window, queue.screen());
-            self.preview.draw(queue, accent, *self.bindings.enemy_esp, self.bindings.model_colors->player,
-                              self.bindings.icons);
+            self.preview.draw(queue, accent, *self.bindings.enemy_esp,
+                              self.bindings.model_colors->player, self.bindings.icons,
+                              self.bindings.preview_engine, self.bindings.renderer);
+            return;
         }
         if (!self.section_available()) return;
         const auto& bounds = self.section_bounds;
@@ -487,6 +497,7 @@ RootMenu::RootMenu(MenuWindow& window, RootMenuBindings bindings)
 }
 RootMenu::~RootMenu() {
     auto& d = *data_;
+    d.preview.shutdown(&d.bindings.renderer);
     d.window.section_actions = nullptr;
     d.window.section_input = nullptr;
     d.window.section_draw = nullptr;

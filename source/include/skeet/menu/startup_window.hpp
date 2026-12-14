@@ -13,6 +13,7 @@ class BuildStartupConVarBindings;
 }
 namespace skeet::effects {
 class CameraRuntime;
+class ModelRenderRuntime;
 }
 namespace skeet::misc {
 class Runtime;
@@ -60,6 +61,7 @@ struct MainMenuFeatureOwners {
     IconCache& icons;
     const esp::PlayerEspSettings* enemy_esp = nullptr;
     const esp::ColoredModelsSettings* model_colors = nullptr;
+    effects::ModelRenderRuntime* model_render = nullptr;
 };
 #if defined(_M_IX86) || defined(__i386__)
 using FindMainGameWindow = std::uintptr_t(__stdcall*)(const char*, const char*);

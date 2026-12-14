@@ -21,6 +21,24 @@ inline bool prefer_hit(const TargetPoint& a, int a_tick, const TargetPoint& b, i
     if (a_tick != b_tick) return a_tick > b_tick;
     return (a.flags & 2U) < (b.flags & 2U);
 }
+// Within one record even a perfect spread result cannot displace three
+// earlier distinct safe points with the same or better descriptor rank.
+struct PerfectPoints {
+    std::array<RageVector, 3> positions{};
+    unsigned count = 0, centers = 0;
+    void observe(const TargetPoint& point, int minimum_damage) noexcept {
+        if (!(point.flags & 1u) || !viable_hit(point, 1.f, minimum_damage)) return;
+        for (unsigned i = 0; i < count; ++i)
+            if (positions[i] == point.position) return;
+        if (count < positions.size()) {
+            positions[count++] = point.position;
+            if (!(point.flags & 2u)) ++centers;
+        }
+    }
+    bool full_for(unsigned flags) const noexcept {
+        return count == positions.size() && ((flags & 2u) || centers == positions.size());
+    }
+};
 // Keep up to three distinct, already evaluated points without re-aiming at an
 // interpolated position. Equal scores retain descriptor order.
 inline void select_hit_points(TargetCandidate& candidate, std::span<const TargetPoint> points,

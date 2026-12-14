@@ -125,7 +125,16 @@ RootMenu& MainMenuWindowOwner::compose(MainMenuFeatureOwners owners, StartupRend
                               menu.root_globals(),
                               engine,
                               variables.accuracy_variable().get(),
-                              storage_.input_runtime(), owners.enemy_esp, owners.model_colors};
+                              storage_.input_runtime(),
+                              owners.enemy_esp,
+                              owners.model_colors,
+                              {storage_.data().native_cell<void*>(0x4346A55Cu),
+                               storage_.data().native_cell<void*>(0x4346A4E0u),
+                               storage_.data().native_cell<void*>(0x43468A4Cu),
+                               storage_.data().native_cell<void*>(0x43469330u),
+                               owners.model_render,
+                               &storage_.data().native_cell<void*>(0x43475808u),
+                               storage_.data().native_cell<void*>(0x4346A614u)}};
     auto result = std::make_unique<RootMenu>(window_, bindings);
     storage_.config_storage().bind_source_menu_registry(*result, registry_name_);
     controller_ = std::move(result);

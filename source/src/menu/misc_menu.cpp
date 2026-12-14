@@ -130,8 +130,8 @@ MiscellaneousMenu::MiscellaneousMenu(Tab& tab, ConfigRegistries& settings,
     types.add_option("HE", misc::release_he);
     types.add_option("Molotov", misc::release_fire);
     tie(5, grenade, types);
-    tie(2, grenade, slider(0x510F682D, u"HE damage", 1, 50, 0));
-    tie(6, grenade, slider(misc::molotov_range_hash, u"Molotov range", 1, 25, 0x00740066));
+    tie(2, grenade, slider(0x510F682D, u"", 1, 50, 0));
+    tie(6, grenade, slider(misc::molotov_range_hash, u"", 1, 25, 0x00740066));
     checkbox(0x37A61386, u"Super toss");
     auto& ping = checkbox(0x916F47DA, u"Ping spike");
     ping.callbacks.push_back({this, ping_spike_changed});

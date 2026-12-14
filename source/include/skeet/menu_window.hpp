@@ -30,7 +30,7 @@ public:
     ScriptEditor* script_editor = nullptr;
     void* section_actions = nullptr;
     bool (*section_input)(void*, WindowMessage&) = nullptr;
-    void (*section_draw)(void*, RenderQueue&, std::uint32_t) = nullptr;
+    void (*section_draw)(void*, RenderQueue&, std::uint32_t, bool) = nullptr;
     Point default_size{};
     Point position{};
     std::uintptr_t native_window = 0;
