@@ -433,9 +433,9 @@ bool evaluate_target_hitchance_impl(FinalHitchanceContext& context,
             const auto info = context.ballistics.entity_info(context.target);
             base_damage = hitgroup_damage_scale(info.armor, info.helmet, candidate.primary.hitgroup,
                                                 bullet.weapon_id, bullet.armor_ratio);
+            minimum_multiplier =
+                rage_detail::hitgroup_multipliers[std::uint32_t(candidate.primary.hitgroup) & 15U];
             if (!hit_first) {
-                minimum_multiplier =
-                    rage_detail::hitgroup_multipliers[std::uint32_t(candidate.primary.hitgroup) & 15U];
                 const auto shots =
                     rage_detail::shots_to_kill(candidate.health, candidate.primary.damage);
                 const auto raw = float(candidate.primary.damage) / minimum_multiplier;

@@ -6,6 +6,7 @@ RageHitchance evaluate_scan_safe_hitchance(const ScanSafeHitchanceInput& input,
                                            std::span<const RageSpreadSample, 32> samples,
                                            const RageBoxClipper& clipper) {
     std::uint32_t hits = 0;
+    unsigned remaining = samples.size();
     for (const auto& sample : samples) {
         RageVector direction;
         for (std::size_t axis = 0; axis != 3; ++axis)
@@ -22,6 +23,8 @@ RageHitchance evaluate_scan_safe_hitchance(const ScanSafeHitchanceInput& input,
         if (rage_point_safe({input.origin, direction}, input.hitgroup,
                             input.minimum_hitgroup_multiplier, input.hypotheses, clipper, input.primary))
             ++hits;
+        --remaining;
+        if (float(hits + remaining) * 0.03125f < input.minimum_chance) return {};
     }
     return {hits, float(hits) * 0.03125f};
 }

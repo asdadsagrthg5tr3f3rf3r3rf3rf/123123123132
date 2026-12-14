@@ -72,6 +72,8 @@ struct BacktrackRangeAudit {
     HistorySelectionAudit selection{};
     bool hit_first = false;
     bool corrected_pose = false;
+    bool damage_override = false;
+    std::int32_t minimum_damage = 0;
 };
 
 inline const char* history_selection_reject_name(HistorySelectionReject value) noexcept {

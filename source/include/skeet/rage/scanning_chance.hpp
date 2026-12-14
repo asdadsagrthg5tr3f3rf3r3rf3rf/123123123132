@@ -10,6 +10,7 @@ struct ScanSafeHitchanceInput {
     float minimum_hitgroup_multiplier;
     RageResolverHitboxes hypotheses;
     std::span<const RageScanHitbox> primary{};
+    float minimum_chance = 0.f; // Positive enables early rejection, never early acceptance.
 };
 // Native4335F8FA..4335FEB9 safe branch. Each sample has one normalization;
 // its ray then spans the weapon range and must qualify in all three records.

@@ -29,6 +29,10 @@ bool convar_nonzero(const void* object) noexcept {
 bool validate_acquired_shot(const TargetCandidate& candidate, const AcquisitionEvaluation& evaluation,
                             const client::CommandFrame& frame, const AcquisitionRecordBindings& b,
                             float tick_correction, std::int32_t& final_tick) {
+    if (use_hit_priority(frame)) {
+        const auto minimum = std::bit_cast<std::int32_t>(evaluation.settings.words[5]);
+        if (minimum < 1 || candidate.primary.damage < minimum) return false;
+    }
     const auto* cached = b.players.find(candidate.entity_index);
     if (!cached || !evaluation.selected_history.active)
         return false;
@@ -129,6 +133,8 @@ void prepare_and_submit_target_records(PreambleState& state, PreambleResult& pre
     lagcomp::BacktrackRangeAudit common_audit{};
     common_audit.captured = true;
     common_audit.hit_first = hit_first;
+    common_audit.minimum_damage = std::bit_cast<std::int32_t>(settings.words[5]);
+    common_audit.damage_override = settings.option(0xE0) != 0;
     common_audit.command_number = frame.command_number_ac;
     common_audit.lag_compensation_enabled = lag_compensation_enabled;
     common_audit.command_tick = preamble.command ? preamble.command->tick : -1;
@@ -220,7 +226,6 @@ void prepare_and_submit_target_records(PreambleState& state, PreambleResult& pre
         slot.source_receive_tick = 0;
         slot.settings = settings;
         slot.settings.hit_first = hit_first;
-        if (hit_first) slot.settings.words[5] = 1U;
 
         std::uint32_t output_flags = 0;
         if (!usable) {
@@ -336,6 +341,10 @@ void prepare_and_submit_target_records(PreambleState& state, PreambleResult& pre
         submit_acquisition_scan(storage, state, bindings.scanner, player, ordinal,
                                 policy.evaluation_flags, bindings.settings_menu);
         ++state.evaluation_count;
+
+        // This path runs synchronously. Older poses are fallbacks when the
+        // fresher scan has no point meeting both damage and chance.
+        if (hit_first && candidate.primary.damage > 0) break;
 
         // A non-lag-compensated fallback produces one current extrapolated pose,
         // independent of the requested tick list. Do not queue duplicate scans.

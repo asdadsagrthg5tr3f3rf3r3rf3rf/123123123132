@@ -11,6 +11,8 @@ namespace skeet::rage::scan_detail {
 bool wall_path_allows_shot(const ScanContext& context, const TargetCandidate& candidate,
                            const lagcomp::LagRecord& record, std::int32_t minimum_damage,
                            bool verify_pose) {
+    if (verify_pose && (minimum_damage < 1 || candidate.primary.damage < minimum_damage))
+        return false;
     const auto delta = rage_point_detail::subtract(candidate.primary.position, context.origin);
     if (delta == RageVector{} ||
         !std::all_of(delta.begin(), delta.end(), [](float axis) { return std::isfinite(axis); }))
@@ -53,10 +55,11 @@ bool wall_path_allows_shot(const ScanContext& context, const TargetCandidate& ca
                     local.hitboxes, record.alternatives[i].matrices, context.trigonometry);
             auto direction = hit.direction;
             for (float& axis : direction) axis *= bullet.range;
-            if (!geometry.is_point_safe({context.origin, direction}, hit.hitgroup, 0.f, context.box_clipper))
+            if (!geometry.is_point_safe({context.origin, direction}, hit.hitgroup,
+                    rage_detail::hitgroup_multipliers[std::uint32_t(hit.hitgroup) & 15U], context.box_clipper))
                 return false;
         }
-        if (clear) return true;
+        // Even a clear ray needs a fresh damage estimate after movement.
     }
     filter.require_confirmed_path = true;
     if (trace_ballistic_bullet(context.ballistics, context.source, context.origin, hit.position,

@@ -190,16 +190,21 @@ void prepare_acquisition_target_settings(const client::CommandFrame& frame, void
             settings.words[0] = 1;
     } else
         settings.words[0] = 0;
-    const auto health = engine::invoke<std::int32_t>(target, 122);
     const auto raw = std::bit_cast<std::int32_t>(settings.words[5]);
-    float factor = 0;
-    std::int32_t source_limit = 0;
-    if (raw == 0) {
-        factor = engine::invoke<float>(weapon(frame), 433, std::int32_t(0));
-        source_limit = engine::invoke<std::int32_t>(weapon(frame), 431);
+    const int fixed = use_hit_priority(frame) ? fixed_record_damage(settings.option(0xE0), raw) : 0;
+    if (fixed) {
+        settings.words[5] = std::uint32_t(fixed);
+    } else {
+        const auto health = engine::invoke<std::int32_t>(target, 122);
+        float factor = 0;
+        std::int32_t source_limit = 0;
+        if (raw == 0) {
+            factor = engine::invoke<float>(weapon(frame), 433, std::int32_t(0));
+            source_limit = engine::invoke<std::int32_t>(weapon(frame), 431);
+        }
+        settings.words[5] =
+            std::uint32_t(rage_minimum_damage(raw, health, b.state.flags, factor, source_limit));
     }
-    settings.words[5] =
-        std::uint32_t(rage_minimum_damage(raw, health, b.state.flags, factor, source_limit));
     if (settings.words[4])
         settings.words[3] = std::bit_cast<std::uint32_t>(point_scale(frame, target, settings, b));
     const auto origin = field<RageVector>(target, b.targeting.offsets.origin);
@@ -367,6 +372,7 @@ bool prediction_damage_gate(const client::CommandFrame& frame, const client::Pla
                             const AcquisitionTargetSettings& settings,
                             const TargetPredictionBindings& b) {
     const auto& trace = b.trace;
+    if (use_hit_priority(frame)) return false; // The command already owns its resolved threshold.
     if (!settings.option(0xDE) || !(frame.flags & 0x400U) || (trace.context_flags & 3U) ||
         (b.scheduler_flags & 8U) || !player.history.count || (frame.flags & 0x8000000U))
         return false;

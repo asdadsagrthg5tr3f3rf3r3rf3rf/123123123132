@@ -15,6 +15,13 @@ inline bool use_hit_priority(const client::CommandFrame& frame) noexcept {
     return frame.weapon_kind_124 != 0 && frame.weapon_id_d8 != 31;
 }
 
+// Only Auto (0) and HP+N (>100) need the dynamic menu calculation.
+// A literal slider value must survive low health and prediction adjustments.
+inline constexpr int fixed_record_damage(bool override_active, int raw) noexcept {
+    if (!override_active) return 100;
+    return raw >= 1 && raw <= 100 ? raw : 0;
+}
+
 inline bool usable_pose(const lagcomp::LagRecord& record) noexcept {
     const auto& h = record.header;
     const auto& a = record.animation;
@@ -53,16 +60,16 @@ inline std::vector<std::int32_t> reliable_ticks(const client::PlayerState& playe
     const auto& ring = player.history;
     const auto& live = player.history_continuity;
     if (first > last || !live.active || live.replaying || ring.count > ring.records.size()) return {};
+    if (!std::isfinite(live.interval) || live.interval <= 0) return {};
+    lagcomp::HistoryCursor cursor(live);
     std::array<std::int32_t, 32> ticks{};
     std::size_t count = 0;
     for (std::uint32_t age = 0; age < ring.count; ++age) {
         const auto* record = ring.find(age);
         if (!record || record->header.simulation_tick < first) break;
         const auto& h = record->header;
+        if (!cursor.advance(h)) break;
         if (h.simulation_tick > last) continue;
-        if (!lagcomp::history_source_is_current(ring, live, h.simulation_tick, h.receive_tick))
-            break;
-        if (count && h.simulation_tick >= ticks[count - 1]) break;
         if (published_pose(player, age, *record)) ticks[count++] = h.simulation_tick;
     }
     if (count <= 3) return {ticks.begin(), ticks.begin() + count};

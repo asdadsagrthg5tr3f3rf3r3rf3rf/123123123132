@@ -43,6 +43,20 @@ int main() {
             input.primary = {};
         }
     }
+    // Stop only once even perfect remaining samples cannot meet the slider.
+    int clips = 0;
+    RageBoxClipper clipper{&clips, [](void* data, const RageRay&, const RageScanHitbox&, RageTrace&) {
+        ++*static_cast<int*>(data);
+        return -1;
+    }};
+    RageScanHitbox miss{};
+    input.primary = {&miss, 1};
+    input.minimum_chance = .75f;
+    assert(evaluate_scan_safe_hitchance(input, samples, clipper).hits == 0 && clips == 9);
+    input.minimum_chance = 0.f;
+    clips = 0;
+    assert(evaluate_scan_safe_hitchance(input, samples, clipper).hits == 0 && clips == 32);
+    input.primary = {};
     input.hitgroup = 1;
     input.hypotheses[0] = {};
     assert(evaluate_scan_safe_hitchance(input, samples, {}).hits == 0);

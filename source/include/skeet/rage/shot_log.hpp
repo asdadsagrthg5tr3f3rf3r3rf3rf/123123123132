@@ -210,6 +210,9 @@ inline std::string shot_log_metadata(const ShotLogSnapshot* shot) {
             audit.source_tick == audit.candidate_oldest_tick ? "oldest" : "middle";
         text += std::string(", record: ") + position +
                 (audit.corrected_pose ? ", anim: corrected" : ", anim: captured");
+        if (audit.minimum_damage > 0)
+            text += ", min: " + shot_log_integer(audit.minimum_damage) +
+                    (audit.damage_override ? " (override)" : "");
     }
     return text + ")";
 }

@@ -23,13 +23,17 @@ TargetShotChoice select_acquired_target_for_shot(TargetBatch& batch, Acquisition
     if (use_hit_priority(frame)) {
         auto comparison = bindings;
         comparison.comparing_records = true;
-        auto* winner = best_record_hit(batch, [&](TargetCandidate& trial,
-                                                   const TargetCandidate& source, int& tick) {
+        const auto limits = [&](const TargetCandidate& source) {
             const auto& evaluation = acquisition_evaluation_for(storage, source);
-            tick = evaluation.requested_tick;
+            return RecordLimits{evaluation.requested_tick,
+                                std::bit_cast<std::int32_t>(evaluation.settings.words[5])};
+        };
+        auto* winner = best_record_hit(batch, limits, [&](TargetCandidate& trial,
+                                                          const TargetCandidate& source, int minimum) {
+            const auto& evaluation = acquisition_evaluation_for(storage, source);
             std::int32_t command_tick;
             if (!validate_acquired_shot(trial, evaluation, frame, records, tick_correction, command_tick) ||
-                !scan_detail::wall_path_allows_shot(bindings.scan, trial, evaluation.record, 1, true))
+                !scan_detail::wall_path_allows_shot(bindings.scan, trial, evaluation.record, minimum, true))
                 return false;
             auto flags = state.flags;
             return evaluate_final_target(frame, state, trial, evaluation, flags, comparison,

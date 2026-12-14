@@ -99,18 +99,16 @@ struct HistoryContinuity {
         return result;
     }
 };
-inline bool history_source_is_current(const LagRecordRing& history, const HistoryContinuity& live,
-                                      std::int32_t source_tick, std::int32_t receive_tick) noexcept {
-    if (!live.active || !std::isfinite(live.interval) || live.interval <= 0 ||
-        history.count > history.records.size())
-        return false;
-    auto previous = live.origin;
-    std::int64_t previous_tick = std::int64_t(live.simulation_tick) + 1;
-    for (std::uint32_t age = 0; age < history.count; ++age) {
-        const auto* entry = history.find(age);
-        if (!entry)
-            return false;
-        const auto& record = entry->header;
+// Walk a contiguous history segment once, even when selecting several ticks.
+struct HistoryCursor {
+    Vector previous;
+    std::int64_t previous_tick;
+    float interval;
+
+    explicit HistoryCursor(const HistoryContinuity& live) noexcept
+        : previous(live.origin), previous_tick(std::int64_t(live.simulation_tick) + 1),
+          interval(live.interval) {}
+    bool advance(const LagRecordHeader& record) noexcept {
         double squared = 0;
         for (unsigned axis = 0; axis < 3; ++axis) {
             const double delta = double(record.origin[axis]) - previous[axis];
@@ -118,12 +116,28 @@ inline bool history_source_is_current(const LagRecordRing& history, const Histor
         }
         if (!std::isfinite(squared) || squared > 4096.0 || !(record.flags & 4U) ||
             record.simulation_tick >= previous_tick ||
-            (previous_tick - record.simulation_tick) * double(live.interval) > 1.0)
+            (previous_tick - record.simulation_tick) * double(interval) > 1.0)
             return false;
-        if (record.simulation_tick == source_tick && record.receive_tick == receive_tick)
-            return true;
         previous = record.origin;
         previous_tick = record.simulation_tick;
+        return true;
+    }
+};
+
+inline bool history_source_is_current(const LagRecordRing& history, const HistoryContinuity& live,
+                                      std::int32_t source_tick, std::int32_t receive_tick) noexcept {
+    if (!live.active || !std::isfinite(live.interval) || live.interval <= 0 ||
+        history.count > history.records.size())
+        return false;
+    HistoryCursor cursor(live);
+    for (std::uint32_t age = 0; age < history.count; ++age) {
+        const auto* entry = history.find(age);
+        if (!entry)
+            return false;
+        const auto& record = entry->header;
+        if (!cursor.advance(record)) return false;
+        if (record.simulation_tick == source_tick && record.receive_tick == receive_tick)
+            return true;
     }
     return false;
 }
