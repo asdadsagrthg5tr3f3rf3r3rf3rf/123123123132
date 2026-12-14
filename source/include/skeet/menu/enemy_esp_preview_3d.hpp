@@ -1,4 +1,5 @@
 #pragma once
+#include "skeet/menu/preview_animation.hpp"
 #include "skeet/core.hpp"
 #include "skeet/esp/config.hpp"
 #include "skeet/esp/model_color_config.hpp"
@@ -85,6 +86,7 @@ private:
     std::int32_t rt_width_ = 256;
     std::int32_t rt_height_ = 352;
     alignas(16) std::array<std::byte, 0x75C> merged_mdl_{};
+    PreviewAnimation animation_{};
     bool mdl_constructed_ = false;
     bool mdl_loaded_ = false;
     bool weapon_loaded_ = false;

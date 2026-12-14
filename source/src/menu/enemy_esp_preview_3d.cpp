@@ -292,7 +292,7 @@ bool EnemyEspPreview3D::ensure_render_target(void* material_system) {
 bool EnemyEspPreview3D::select_idle_sequence(void* model_cache, bool lobby) noexcept {
     if (!model_cache || !mdl_constructed_)
         return false;
-    const auto handle = read_at<std::uint16_t>(merged_mdl_.data(), 0x40u);
+    const auto handle = read_at<std::uint16_t>(merged_mdl_.data(), animation_.handle);
     if (handle == 0xFFFFu)
         return false;
     // The staged loader already holds the model cache lock.
@@ -330,8 +330,16 @@ bool EnemyEspPreview3D::select_idle_sequence(void* model_cache, bool lobby) noex
         }
     }
     if (best_seq >= 0) {
-        write_at<std::int32_t>(merged_mdl_.data(), 0x58u, best_seq); // m_RootMDL.m_nSequence
-        write_at<std::uint8_t>(merged_mdl_.data(), 0x679u, 1u); // m_bUseSequencePlaybackFPS
+        write_at<std::int32_t>(merged_mdl_.data(), animation_.sequence(), best_seq);
+        // Keep CMDL's default 30 fps clock. A static bind pose can have a zero
+        // sequence FPS and the playback flag differs between client builds.
+        write_at<float>(merged_mdl_.data(), animation_.time(), 0.f);
+        if (preview_diag_enabled()) {
+            char diagnostic[160]{};
+            std::snprintf(diagnostic,sizeof diagnostic,"preview root=%zu lobby=%d sequence=%d score=%d",
+                          animation_.handle,int(lobby),best_seq,best_priority);
+            preview_diag_log(diagnostic);
+        }
     }
     return best_seq >= 0;
 }
@@ -378,6 +386,11 @@ bool EnemyEspPreview3D::ensure_initialized(const EnemyEspPreviewEngine& engine) 
         merged_mdl_.fill(std::byte{0});
         reinterpret_cast<MergedMdlCtorFn>(functions_.ctor)(merged_mdl_.data());
         mdl_constructed_ = true;
+        animation_ = PreviewAnimation::from_constructor(merged_mdl_);
+        if (!animation_.handle) {
+            preview_diag_log("preview unsupported CMDL layout");
+            init_failed_ = true;
+        }
         return false;
     }
     MdlCacheLock cache_lock(engine.model_cache);
@@ -388,11 +401,11 @@ bool EnemyEspPreview3D::ensure_initialized(const EnemyEspPreviewEngine& engine) 
         constexpr auto animation = "models/player/custom_player/uiplayer/animset_uiplayer.mdl";
         set(data, animation, nullptr, nullptr);
         if (select_idle_sequence(engine.model_cache, true)) {
-            merge(data, agent_.c_str(), nullptr, nullptr, false);
+            merge(data, agent_.c_str(), nullptr, nullptr, true);
         } else {
             // Some client installations have no separate menu animation set.
             set(data, agent_.c_str(), nullptr, nullptr);
-            if (read_at<std::uint16_t>(data, 0x40u) == 0xffffu) {
+            if (read_at<std::uint16_t>(data, animation_.handle) == 0xffffu) {
                 init_failed_ = true;
                 return false;
             }
@@ -444,7 +457,7 @@ EnemyEspPreviewFrame EnemyEspPreview3D::render(const EnemyEspPreviewEngine& engi
     out.animation_time = elapsed;
 
     // Advance the actual sequence. Only mouse input rotates the root.
-    write_at<float>(merged_mdl_.data(), 0x64u, elapsed); // m_RootMDL.m_flTime
+    write_at<float>(merged_mdl_.data(), animation_.time(), elapsed); // m_RootMDL.m_flTime
     const float yaw = user_yaw_offset;
     out.facing_yaw = yaw;
     const Matrix3x4 root_to_world = make_root_matrix(yaw, 1.0f, 0.0f);
@@ -537,7 +550,7 @@ EnemyEspPreviewFrame EnemyEspPreview3D::render(const EnemyEspPreviewEngine& engi
     set_studio_lighting(engine.studio_renderer, out.camera_origin);
 
     // Optional Glow pass (slightly expanded unlit shell behind the character).
-    if ((visible_tab || use_chams) && esp_config.glow.value && engine.model_render && engine.model_render->solid_material) {
+    if (esp_config.glow.value && engine.model_render && engine.model_render->solid_material) {
         if (log_this)
             preview_diag_log("step=16a_draw_glow");
         ScopedMaterialVarFlags glow_flags(engine.model_render->solid_material, false);
@@ -554,19 +567,15 @@ EnemyEspPreviewFrame EnemyEspPreview3D::render(const EnemyEspPreviewEngine& engi
     }
 
     // Main character pass (either real textured agent or real in-game chams material).
-    if (visible_tab || use_chams) {
+    {
         if (log_this)
             preview_diag_log("step=16b_draw_main");
         void* override_mat = use_chams ? prepared_chams_mat : nullptr;
         ScopedMaterialVarFlags chams_flags(override_mat, true);
-        if (use_chams) {
-            if (override_mat)
-                override_studio_material(engine.studio_renderer, override_mat);
-            // The merged model can override studio modulation while drawing.
-            // Apply this frame's RGBA once at composition, after all submodels.
-            effects::ModelRenderRuntime::modulate(engine.studio_renderer, 0xffffffffu);
-            engine::invoke<void>(engine.studio_renderer, 28, 1.f);
-        }
+        if (override_mat)
+            override_studio_material(engine.studio_renderer, override_mat);
+        effects::ModelRenderRuntime::modulate(engine.studio_renderer, 0xffffffffu);
+        engine::invoke<void>(engine.studio_renderer, 28, 1.f);
         engine::invoke<void>(merged_mdl_.data(), 0, &root_to_world);
         if (override_mat)
             override_studio_material(engine.studio_renderer, nullptr);
@@ -644,7 +653,7 @@ EnemyEspPreviewFrame EnemyEspPreview3D::render(const EnemyEspPreviewEngine& engi
     // Extract real 3D bone matrices & hitboxes for 1-to-1 Skeleton / Box / Aimbot Capsule / LoS.
     if (log_this)
         preview_diag_log("step=19_bones_start");
-    const auto handle = read_at<std::uint16_t>(merged_mdl_.data(), 0x40u);
+    const auto handle = read_at<std::uint16_t>(merged_mdl_.data(), animation_.handle);
     {
         MdlCacheLock cache_lock(engine.model_cache);
         const auto* studiohdr =

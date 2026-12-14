@@ -155,7 +155,7 @@ struct EnemyEspPreview {
         const auto area =
             preview_layout(panel, buttons[0], left, widest, above, below, rows, small);
         const auto viewport = area.viewport;
-        const auto tint = preview_tint(model, visible);
+        const auto tint = preview_tint(model, visible) | 0xff000000u;
 
         const auto preview3d = model_3d.render(preview_engine, renderer, viewport, q.screen(),
                                                visible, user_yaw_offset, c, model);
@@ -172,7 +172,7 @@ struct EnemyEspPreview {
         if (preview3d.ready && preview3d.texture_index != UINT32_MAX) {
             // 1. Real animated 3D CS:GO character (opaque blit matching 0x0c0c0c background).
             q.texture({viewport.x, viewport.y, preview3d.texture_index, tint, 0, 0,
-                       viewport.width, viewport.height, 3u, 1.0f});
+                       viewport.width, viewport.height, 4u, 1.0f});
 
             // 3. Real 1-to-1 Skeleton ESP from live 3D C_MergedMDL bone transforms.
             if (c.skeleton.value && !preview3d.skeleton_bones.empty() &&
@@ -244,7 +244,7 @@ struct EnemyEspPreview {
             };
             const bool colored = visible ? model.enabled.value : model.behind_wall.value;
             const auto body =
-                colored ? (visible ? model.primary_color.value : model.behind_wall_color.value)
+                colored ? tint
                         : 0xff72695eu;
             const auto silhouette = [&](int extra, std::uint32_t ink) {
                 for (const auto& segment : pose)
@@ -254,8 +254,7 @@ struct EnemyEspPreview {
             };
             if (c.glow.value)
                 silhouette(2, c.glow_color.value);
-            if (visible || colored)
-                silhouette(0, body);
+            silhouette(0, body);
             if (c.skeleton.value) {
                 for (const auto& segment : pose) {
                     const auto a = p(segment.ax, segment.ay), b = p(segment.bx, segment.by);

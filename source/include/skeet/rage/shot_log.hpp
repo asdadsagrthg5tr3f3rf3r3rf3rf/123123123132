@@ -5,6 +5,7 @@
 #include "skeet/lagcomp/history_reset_trace.hpp"
 #include "skeet/misc/logs.hpp"
 #include <array>
+#include <bit>
 #include <algorithm>
 #include <chrono>
 #include <cmath>
@@ -135,7 +136,7 @@ struct ShotLogSnapshot {
     int sent_tick = 0;
     int target_armor = -1, target_helmet = -1;
     std::array<float, 3> shot_origin{}, aim_point{};
-    float yaw = 0;
+    float desync = 0;
     double delay_ms = 0, published_at = 0;
     std::uint64_t publication_order = 0;
     std::string name;
@@ -193,16 +194,19 @@ inline const char* shot_log_miss_reason(unsigned reason, unsigned flags, bool ra
     if (reason == 0 && correction_evidence) return "correction";
     return "insufficient shot data";
 }
+inline float shot_desync(std::uint32_t eye_bits, float feet_yaw) noexcept {
+    const auto eye = std::bit_cast<float>(eye_bits);
+    return std::remainder(eye - feet_yaw, 360.f);
+}
 inline std::string shot_log_metadata(const ShotLogSnapshot* shot) {
     std::string bt = "n/a", angle = "n/a", delay = "n/a";
     if (shot && shot->valid) {
-        angle = std::isfinite(shot->yaw) ?
-            shot_log_real(std::remainder(double(shot->yaw), 360.0), "deg") : "n/a";
+        angle = shot_log_real(shot->desync, "\xc2\xb0");
         if (shot->timing_known)
             bt = shot_log_integer(std::int64_t(shot->client_tick) - shot->requested_tick) + " ticks";
         if (shot->delay_known) delay = shot_log_real(shot->delay_ms, "ms");
     }
-    auto text = " (bt: " + bt + ", angel: " + angle + ", delay: " + delay;
+    auto text = " (bt: " + bt + ", desync: " + angle + ", delay: " + delay;
     if (shot && shot->valid && shot->backtrack_audit.hit_first) {
         const auto& audit = shot->backtrack_audit;
         const char* position = audit.candidate_count == 1 ? "only" :

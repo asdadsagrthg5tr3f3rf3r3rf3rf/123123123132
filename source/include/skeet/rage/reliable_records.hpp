@@ -51,7 +51,9 @@ inline bool published_pose(const client::PlayerState& player, std::uint32_t age,
     const auto& h = record.header;
     return pose.published && pose.generation == live.generation &&
            pose.simulation_tick == h.simulation_tick && pose.receive_tick == h.receive_tick &&
-           (!player.correction_required || pose.corrected) && usable_pose(record);
+           (!player.correction_required || pose.corrected) &&
+           (!player.resolver_activity.bypass() || player.correction_required || !pose.corrected) &&
+           usable_pose(record);
 }
 
 // The ring is newest first. Pick a real interior sample closest to the time midpoint.

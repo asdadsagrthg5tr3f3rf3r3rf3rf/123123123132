@@ -99,15 +99,17 @@ void capture_weapon_bullet(void* system, std::uint16_t identifier, void* destina
     field(destination, 24, field<std::uint32_t>(data, 0xfc));
 }
 void write_mode_yaw(client::NativePlayerStateLayout& owner,
-                    const lagcomp::EvaluationState& source) noexcept {
+                    const lagcomp::EvaluationState& source, bool jittering) noexcept {
     const auto mode = source.record.header.resolver_index;
     const auto yaw = source.record.header.player_history_1ac;
     if (mode == 1) {
         field(&owner, 0x3c, yaw);
-        field(&owner, 0x60, real(yaw) + 180.0f);
+        if (!jittering)
+            field(&owner, 0x60, real(yaw) + 180.0f);
     } else if (mode == 2) {
         field(&owner, 0x60, yaw);
-        field(&owner, 0x3c, real(yaw) + 180.0f);
+        if (!jittering)
+            field(&owner, 0x3c, real(yaw) + 180.0f);
     }
 }
 }
@@ -172,9 +174,39 @@ void update_selection_log(ShotLogSnapshot& snapshot, const lagcomp::EvaluationSt
     else
         snapshot.extrapolation_ticks = std::max(extrapolation_ticks, 0);
     snapshot.animation_evidence.reset(); snapshot.animation_desync = false;
-    if (const auto* target = bindings.players.find(source.words[1]))
+    snapshot.shot_context_captured = false;
+    snapshot.target_any_jitter = false;
+    snapshot.target_two_way_jitter = false;
+    snapshot.defensive_tickbase = false;
+    snapshot.defensive_breaking_lc = false;
+    snapshot.defensive_fake_update = false;
+    snapshot.shot_phase = 0;
+    if (const auto* target = bindings.players.find(source.words[1])) {
         capture_animation_log(snapshot, source.record, target->history);
-    snapshot.yaw = source.record.header.animation_yaw;
+        snapshot.shot_context_captured = true;
+        const bool resolver_matches =
+            target->history_continuity.active &&
+            target->resolver_state.matches_continuity(target->history_continuity.handle,
+                                                      target->history_continuity.generation);
+        snapshot.target_any_jitter =
+            target->yaw_sequence.any_jitter() ||
+            (resolver_matches && target->resolver_state.jittering);
+        snapshot.target_two_way_jitter =
+            target->yaw_sequence.fast_jitter() ||
+            target->yaw_sequence.alternating(source.record.header.simulation_tick);
+        snapshot.defensive_tickbase = target->defensive_lag.tickbase_shift_active;
+        snapshot.defensive_breaking_lc = target->defensive_lag.breaking_lc;
+        snapshot.defensive_fake_update = target->defensive_lag.fake_update;
+        if (resolver_matches) {
+            const ResolverPlayerId pid{
+                source.words[1], target->history_continuity.handle,
+                target->history_continuity.generation};
+            snapshot.shot_phase =
+                target->resolver_state.phase_for_tick(pid, source.record.header.simulation_tick);
+        }
+    }
+    snapshot.desync = rage::shot_desync(source.record.header.player_history_1ac,
+            source.record.header.animation_yaw);
     for (unsigned axis = 0; axis < 3; ++axis)
         snapshot.aim_point[axis] = real(source.words[3 + axis]);
     snapshot.origin_log = {};
@@ -227,13 +259,19 @@ bool publish_pending_shot(const client::CommandFrame& frame, const lagcomp::Eval
     *appended = shot;
     if (const auto* target = bindings.players.find(source.words[1]);
         target && target->history_continuity.active) {
+        const ResolverPlayerId shot_player_id{
+            source.words[1], target->history_continuity.handle,
+            target->history_continuity.generation};
+        const auto phase = target->resolver_state.phase_for_tick(
+            shot_player_id, source.record.header.simulation_tick);
         feedback_owner_state(bindings.active)->resolver_feedback.capture(
             ResolverFeedbackGuard::key(shot.words[1], shot.words[5]),
             {source.words[1], target->history_continuity.handle,
              target->history_continuity.generation, source.record.header.simulation_tick,
              source.record.header.resolver_index, source.record.header.resolver_mode},
             selection && command ? shot_time_flags(selection->backtrack_audit, command->number,
-                selection->requested_tick, source.record.header.simulation_tick) : std::nullopt);
+                selection->requested_tick, source.record.header.simulation_tick) : std::nullopt,
+            phase);
     }
     auto& log_book = feedback_owner_state(bindings.active)->shot_log;
     if (log_book.enabled()) {
@@ -255,9 +293,16 @@ bool publish_pending_shot(const client::CommandFrame& frame, const lagcomp::Eval
     log_book.draft = {};
     log_book.delay.reset();
     auto& player = *bindings.players.get(source.words[1]);
+    if (player.resolver_activity.bypass()) return true;
     const auto mode = source.record.header.resolver_index;
     field(&player.native, 0x14 + std::uint32_t(mode) * 0x24, bits(*bindings.current_time));
-    write_mode_yaw(player.native, source);
+    const bool target_jittering =
+        player.yaw_sequence.any_jitter() ||
+        (player.history_continuity.active &&
+         player.resolver_state.matches_continuity(player.history_continuity.handle,
+                                                  player.history_continuity.generation) &&
+         player.resolver_state.jittering);
+    write_mode_yaw(player.native, source, target_jittering);
     // Publication is not feedback. Wait for the actual shot ray before
     // rejecting a pose; a pending high-chance shot has not missed yet.
     return true;
@@ -285,11 +330,20 @@ bool refresh_pending_shot_selection(const client::CommandFrame& frame, const cli
     const auto& history = selection.selected_history;
     const auto& record = selection.record.header;
     const auto key = ResolverFeedbackGuard::key(replacement.words[1], replacement.words[5]);
+    std::optional<std::uint8_t> refreshed_phase;
+    if (const auto* target = bindings.players.find(selection.native.words[1]);
+        target && target->history_continuity.active) {
+        const ResolverPlayerId shot_player_id{
+            selection.native.words[1], history.handle, history.generation};
+        refreshed_phase =
+            target->resolver_state.phase_for_tick(shot_player_id, record.simulation_tick);
+    }
     if (!feedback->resolver_feedback.replace(key,
         {selection.native.words[1], history.handle, history.generation, record.simulation_tick,
          record.resolver_index, record.resolver_mode},
         shot_time_flags(selection.backtrack_audit, command.number, selection.requested_tick,
-                        record.simulation_tick)))
+                        record.simulation_tick),
+        refreshed_phase))
         return false;
     *found = replacement;
     if (auto* snapshot = feedback->shot_log.find(command.number, integer(replacement.words[5]))) {

@@ -1,4 +1,5 @@
 #pragma once
+#include "skeet/lagcomp/resolver_activity.hpp"
 #include "skeet/animation/state_copy.hpp"
 #include "skeet/engine/jobs.hpp"
 #include "skeet/esp/player_geometry.hpp"
@@ -128,6 +129,7 @@ struct PlayerState {
     lagcomp::HistoryResetTrace history_resets;
     std::array<RecordedPose, 32> recorded_poses{};
     bool correction_required = false;
+    lagcomp::ResolverActivity resolver_activity;
     lagcomp::DefensiveLagState defensive_lag;
     lagcomp::YawSequence yaw_sequence;
     resolver_runtime::AttemptConfidence attempt_confidence;

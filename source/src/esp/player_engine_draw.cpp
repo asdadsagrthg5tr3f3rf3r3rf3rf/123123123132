@@ -171,7 +171,8 @@ std::uint32_t collect_flags(const RuntimePlayer& player, const PlayerDrawContext
         }
     }
     const bool timing = rage_enabled && (wanted & 0x22000u) && records.count;
-    const bool indicator = (wanted & indicators) && (!prepared || !prepared->teammate);
+    const bool indicator = (wanted & indicators) && !cached.resolver_activity.bypass() &&
+                           (!prepared || !prepared->teammate);
     if (!timing && !indicator) return flags;
     const float sim_interval = source.simulation_tick_interval();
     const bool valid_interval = std::isfinite(sim_interval) && sim_interval > 0.f;

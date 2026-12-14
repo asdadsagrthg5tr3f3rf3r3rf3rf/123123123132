@@ -190,7 +190,7 @@ void PlayerHistoryRecordingRuntime::build_record(client::PlayerState& owner, voi
     const auto count = b.bones.build_resolver_hitbox_matrices(player, record.header.animation_yaw,
                                                               record.matrices);
     const bool matrices_ready = resolver_runtime::complete_hitbox_matrices(count, record.matrices);
-    if (hypotheses_enabled(player))
+    if (!owner.resolver_activity.bypass() && hypotheses_enabled(player))
         build_live_hypotheses(player, owner, fraction, record);
     if (record.header.flags & 0x80u)
         for (const auto& alternative : record.alternatives)
@@ -235,6 +235,10 @@ void PlayerHistoryRecordingRuntime::publish_record(client::PlayerState& owner, v
         HistoryProfileScope profile(HistoryStage::capture);
         entity.capture_record(*record, player, b.players, &frame.receive_tick);
         record->header.simulation_tick = frame.ticks.last;
+        if (owner.resolver_activity.bypass()) {
+            record->header.resolver_index = record->header.resolver_mode = 0;
+            record->header.resolver_state = 0;
+        }
         const auto* newest = owner.history.find(0);
         const auto* previous = newest && frame.ticks.last <= newest->header.simulation_tick ?
             owner.history.find(1) : newest;
@@ -271,11 +275,12 @@ void PlayerHistoryRecordingRuntime::commit_pending() {
         if (slot.kind == HistoryCaptureKind::inserted)
             owner.recorded_poses[owner.history.first] = {pending.result.generation,
                 record.header.simulation_tick, record.header.receive_tick, pending.corrected_pose, true};
-        owner.attempt_confidence.observe(owner.history_continuity.generation,
-            record.header.simulation_tick,
-            resolver_runtime::AttemptConfidence::motion_class(
-                record.header.velocity[0], record.header.velocity[1], record.header.player_flags),
-            pending.interval);
+        if (owner.resolver_activity.active())
+            owner.attempt_confidence.observe(owner.history_continuity.generation,
+                record.header.simulation_tick,
+                resolver_runtime::AttemptConfidence::motion_class(
+                    record.header.velocity[0], record.header.velocity[1], record.header.player_flags),
+                pending.interval);
         publish_live_fallback(owner, slot.kind == HistoryCaptureKind::fallback,
                              record.header.receive_tick, pending.interval, pending.maximum_unlag_ms);
         owner.publish_history();
@@ -474,13 +479,10 @@ void PlayerHistoryRecordingRuntime::record_players(void* local, HistoryRecording
                                              b.globals.adjustments,
                                              b.targeting.offsets};
         const bool enemy = rage::target_is_enemy(targeting, player);
-        if (enemy && !visual_rollback) {
-            const ResolverPlayerId player_id{
-                index > 0 ? std::uint32_t(index) : 0u, handle, owner.history_continuity.generation};
+        const bool bot = information[0x13c] != std::byte{};
+        const bool resolver_enabled = *b.configuration.resolver_enabled != 0;
+        if (enemy && !bot && resolver_enabled && new_history_sample) {
             owner.yaw_sequence.observe(frame.ticks.last, owner.native.reference_yaw);
-            owner.resolver_state.observe_yaw(player_id, frame.ticks.last,
-                                             owner.native.reference_yaw, (flags & 4u) != 0,
-                                             entity.interval);
         }
         const auto current_layers = read<std::array<AnimationLayerState, 13>>(&owner.native, 0x2FC);
         const auto previous_layers =
@@ -538,35 +540,50 @@ void PlayerHistoryRecordingRuntime::record_players(void* local, HistoryRecording
                           receive_tick);
                 }
             }
-            ResolverDetectionState detection{bool(player_table[table_offset + 6]),
-                                             read<float>(&owner.native, 0x1C0),
-                                             read<float>(&owner.native, 0x178),
-                                             read<std::uint16_t>(&owner.native, 0xA6),
-                                             {}};
-            for (unsigned mode = 0; mode < 4; ++mode)
-                detection.selection.attempt_by_mode[mode] =
-                    owner.native.resolver_slots[mode].attempt;
-            detection.selection.status = owner.native.resolver_status;
-            const auto packets = make_player_history_timeline(owner);
-            update_resolver_detection(
-                detection, {frame.ticks.count, entity.interval, read<float>(&owner.native, 0x118),
-                            owner.native.reference_yaw,
-                            read<float>(player, entity.offsets.eye_angles), packets});
-            player_table[table_offset + 6] = std::uint8_t(detection.enabled);
-            write(&owner.native, 0x1C0, detection.yaw_duration_1c0);
-            write(&owner.native, 0x178, detection.pitch_duration_178);
-            for (unsigned mode = 0; mode < 4; ++mode)
-                owner.native.resolver_slots[mode].attempt =
-                    detection.selection.attempt_by_mode[mode];
-            owner.native.resolver_status = detection.selection.status;
-            if (detection.enabled)
-                update_history_environment(
-                    owner, player, scratch.environment,
-                    {b.globals.local_origin, frame.ticks.count,
-                     std::uint32_t(reinterpret_cast<std::uintptr_t>(&owner.native) + 0x5D4),
-                     frame_time},
-                    b.environment);
         }
+        const bool force_body_yaw = !bot && player_table[table_offset + 5] != 0;
+        auto& activity = owner.resolver_activity;
+        const bool was_active = activity.active();
+        const auto& lag = owner.defensive_lag;
+        // A >64-unit displacement starts a new history segment. Preserve that
+        // signal even though the old origin and the lag state were just reset.
+        const bool broke = (segment_reason && std::strcmp(segment_reason, "origin_jump") == 0) ||
+                           (defensive_packet_event &&
+                            (lag.breaking_lc || lag.tickbase_shift_active || visual_rollback));
+        const int span = observation == HistoryObservation::advanced ? frame.ticks.count : 1;
+        // A stationary player can look away from the lower body indefinitely.
+        // Measure eye-to-eye changes between consecutive observations instead.
+        const float turn = owner.has_published_eye_angles
+            ? owner.published_eye_angles[1] - owner.native.reference_yaw : 0.f;
+        activity.update(bot, enemy && resolver_enabled, new_history_sample, broke,
+                        !bot && owner.yaw_sequence.any_jitter(frame.ticks.last), span,
+                        entity.interval, turn, read<float>(player, entity.offsets.eye_angles));
+        player_table[table_offset + 6] = std::uint8_t(activity.active());
+        if (!activity.active()) {
+            owner.native.resolver_index = owner.native.resolver_status = 0;
+            owner.has_resolver_animation_state = false;
+            if (was_active) {
+                owner.native.resolver_slots = {};
+                owner.movement_confidence = {};
+                owner.attempt_confidence = {};
+                owner.resolver_state.reset();
+                write(&owner.native, 0xA2, std::uint16_t(0));
+            }
+        }
+        if (activity.active() && new_history_sample) {
+            const ResolverPlayerId player_id{std::uint32_t(index), handle,
+                                             owner.history_continuity.generation};
+            owner.resolver_state.observe_yaw(player_id, frame.ticks.last,
+                                             owner.native.reference_yaw, (flags & 4u) != 0,
+                                             entity.interval);
+        }
+        if (activity.active() && new_history_sample && frame.ticks.count)
+            update_history_environment(
+                owner, player, scratch.environment,
+                {b.globals.local_origin, frame.ticks.count,
+                 std::uint32_t(reinterpret_cast<std::uintptr_t>(&owner.native) + 0x5D4),
+                 frame_time},
+                b.environment);
         if (enemy)
             publish_history_eye_angles(owner, player, frame.ticks.count != 0,
                                        {bool(player_table[table_offset + 4]),
@@ -580,9 +597,7 @@ void PlayerHistoryRecordingRuntime::record_players(void* local, HistoryRecording
             continue;
         }
         float fraction = frame.animation_speed_fraction;
-        const bool force_body_yaw = player_table[table_offset + 5] != 0;
-        const bool resolver_enabled = *b.configuration.resolver_enabled != 0;
-        const bool correct_record = enemy && (resolver_enabled || force_body_yaw);
+        const bool correct_record = enemy && (activity.active() || force_body_yaw);
         owner.correction_required = correct_record;
         bool record_published = false;
         const auto simulation_time = float(frame.ticks.last) * entity.interval;
@@ -612,7 +627,7 @@ void PlayerHistoryRecordingRuntime::record_players(void* local, HistoryRecording
         if (update_visual) {
             const auto saved_origin = *engine::invoke<const Vector*>(player, 10);
             set_absolute_origin(player, read<Vector>(player, entity.offsets.origin), entity);
-            if (new_history_sample)
+            if (new_history_sample && activity.active())
                 update_history_yaw_side(owner, enemy, flags, b.globals.transition_enabled,
                                         b.yaw_side_fmod);
             const auto& publication_source = b.publication;
@@ -736,10 +751,8 @@ void PlayerHistoryRecordingRuntime::record_players(void* local, HistoryRecording
                         set_absolute_origin(player, read<Vector>(player, entity.offsets.origin), entity);
                     } else {
                         owner.has_resolver_animation_state = false;
-                        const auto result = update_history_resolver(
-                            owner, player, frame.animation_state, seed, frame.ticks, shot, flags,
-                            input, scratch.resolver, resolver);
-                        fraction = result.speed_fraction;
+                        // Preserve the reconstructed velocity for the normal animation pass.
+                        write(player, entity.offsets.velocity, seed.velocity);
                     }
                 }
                 publish_history_animation(owner, player, frame.animation_state, frame.ticks.last,

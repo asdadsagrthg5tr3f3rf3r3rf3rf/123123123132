@@ -1,3 +1,4 @@
+#include "skeet/esp/warning_timer.hpp"
 #include "grenade_live_detail.hpp"
 #include "detail.hpp"
 #include "skeet/misc/grenade_command.hpp"
@@ -20,18 +21,24 @@ void GrenadeLiveScene::Storage::draw_warnings(ui::RenderQueue& queue,
     }
     const auto origin = raw.live_origin(local);
     const auto interval = b.queries.environment().tick_interval;
-    const auto now = float(b.tick_count) * interval;
-    const auto visit = [&](const GrenadeWarningRecord& record, float distance) {
+    const auto now = (float(b.tick_count) - 1.f + b.interpolation) * interval;
+    const auto visit = [&](const GrenadeWarningRecord& record, float distance,
+                           float icon_distance) {
         if (!(distance < 400.f) || record.end_time <= now)
             return;
-        auto& current =
-            warning_animations
-                .try_emplace(record.handle, WarningAnimation{record, now, now, distance})
-                .first->second;
+        auto& current = warning_animations
+                            .try_emplace(record.handle, WarningAnimation{record, now, now, distance,
+                                                                         icon_distance})
+                            .first->second;
         if (current.last_seen > now || now - current.last_seen > 0.3f ||
             current.record.kind != record.kind ||
-            current.record.creation_time != record.creation_time)
+            current.record.creation_time != record.creation_time) {
             current.first_seen = now;
+            current.icon_distance = icon_distance;
+        } else {
+            current.icon_distance = warning_timer::smooth_distance(
+                current.icon_distance, icon_distance, now - current.last_seen);
+        }
         current.record = record;
         current.last_seen = now;
         current.distance = distance;
@@ -49,7 +56,11 @@ void GrenadeLiveScene::Storage::draw_warnings(ui::RenderQueue& queue,
         if (record.type == 2)
             for (const auto& cell : raw.fire_cells(entity))
                 distance = std::min(distance, std::sqrt(squared(difference(cell, origin))));
-        visit(record, distance);
+        const auto icon_distance =
+            record.type == 2
+                ? distance
+                : std::sqrt(squared(difference(field<Vector3>(entity, o.origin), origin)));
+        visit(record, distance, icon_distance);
     }
 
     const auto highest = field<std::int32_t>(raw.bindings().entity_list, 0x24);
@@ -67,7 +78,7 @@ void GrenadeLiveScene::Storage::draw_warnings(ui::RenderQueue& queue,
             continue;
         const auto time = float(start) * interval;
         visit({handle, position, 0.f, 3, GrenadeKind::smoke, false, time, time + 18.f},
-              std::sqrt(squared(difference(position, origin))));
+              std::sqrt(squared(difference(position, origin))),400.f);
     }
     const auto ease = [](float t) {
         t = std::clamp(t, 0.f, 1.f);
@@ -85,9 +96,10 @@ void GrenadeLiveScene::Storage::draw_warnings(ui::RenderQueue& queue,
         const auto alpha = appearing * expiration * removed;
         if (alpha <= 0.f)
             continue;
-        const GrenadeWarningLiveFrame frame{local,          b.renderer,       b.tick_count,
-                                            interval,       b.interpolation,  b.explosive_texture,
-                                            b.fire_texture, &b.smoke_texture, alpha};
+        const GrenadeWarningLiveFrame frame{local,           b.renderer,        b.tick_count,
+                                            interval,        b.interpolation,   b.explosive_texture,
+                                            b.fire_texture,  &b.smoke_texture,  alpha,
+                                            anim.first_seen, anim.icon_distance};
         draw_grenade_warning(queue, b.projection, anim.record, anim.distance, frame);
     }
 }

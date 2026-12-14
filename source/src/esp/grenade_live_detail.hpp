@@ -51,7 +51,7 @@ struct GrenadeLiveScene::Storage {
     GrenadeAuxiliaryLiveContext auxiliary_context;
     struct WarningAnimation {
         GrenadeWarningRecord record;
-        float first_seen, last_seen, distance;
+        float first_seen, last_seen, distance, icon_distance;
     };
     std::unordered_map<std::uint32_t, WarningAnimation> warning_animations;
     explicit Storage(const GrenadeLiveBindings&);

@@ -297,6 +297,7 @@ struct GrenadeWarningLiveFrame {
     const GrenadeWarningTexture& fire_texture;
     const GrenadeWarningTexture* smoke_texture = nullptr;
     float opacity = 1.f;
+    float first_seen = -1.f, icon_distance = -1.f;
 };
 bool project_grenade_warning(const Projection&, Vector3, Point&,
                              bool& in_front) noexcept; // 433AB8BD

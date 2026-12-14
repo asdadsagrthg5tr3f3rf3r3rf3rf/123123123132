@@ -70,6 +70,7 @@ void PlayerState::reset_history(lagcomp::LagRecordPool& pool, const char* reason
     history_continuity.invalidate();
     recorded_poses = {};
     correction_required = false;
+    resolver_activity = {};
     history_resets.record({reason, previous, history_continuity.generation,
                            history_continuity.receive_tick, history_continuity.simulation_tick, context});
     defensive_lag.reset();

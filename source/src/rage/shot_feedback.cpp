@@ -178,7 +178,8 @@ void notify_miss(ShotFeedbackState& state, const ShotRecordView& shot, std::uint
         fallback.expected_hitgroup = integer(shot.record.state.words[12]);
         fallback.expected_damage = integer(shot.record.state.words[10]);
         fallback.last_known_health = shot.target_health();
-        fallback.yaw = shot.record.state.record.header.animation_yaw;
+        fallback.desync = rage::shot_desync(shot.record.state.record.header.player_history_1ac,
+            shot.record.state.record.header.animation_yaw);
         fallback.requested_tick = shot.record_tick();
         fallback.pose_tick = shot.record.state.record.header.simulation_tick;
         fallback.record_known = true;
@@ -260,7 +261,9 @@ ResolverCheck check_resolver_feedback(ShotFeedbackState& state, ShotFeedbackReco
     if (index < 1 || index > 64) return {"invalid_target"};
     auto* target = runtime.players.find(std::uint32_t(index));
     if (!target || !target->history_continuity.active) return {"no_active_history"};
+    if (target->resolver_activity.bypass()) return {"resolver_inactive"};
     const auto identity = feedback_identity(*target, record);
+    if (target->resolver_activity.active() && !identity.mode) return {"uncorrected_record"};
     if (identity.mode >= std::size(target->native.resolver_slots)) return {"invalid_mode"};
     const int attempt = target->native.resolver_slots[identity.mode].attempt;
     const auto key = rage::ResolverFeedbackGuard::key(record.words[1], record.words[5]);
