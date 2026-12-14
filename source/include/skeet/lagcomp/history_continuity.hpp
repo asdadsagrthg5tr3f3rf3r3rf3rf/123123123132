@@ -36,7 +36,8 @@ struct HistoryContinuity {
 
     HistoryObservation observe(std::uintptr_t address, std::uint32_t serial_handle,
                                std::int32_t received, std::int32_t simulated, float step,
-                               const Vector& position) noexcept {
+                               const Vector& position, const char** segment_reason = nullptr) noexcept {
+        if (segment_reason) *segment_reason = nullptr;
         if (!address || serial_handle == UINT32_MAX || !std::isfinite(step) || step <= 0 ||
             received == std::numeric_limits<std::int32_t>::min() ||
             simulated == std::numeric_limits<std::int32_t>::min())
@@ -44,8 +45,12 @@ struct HistoryContinuity {
         for (float axis : position)
             if (!std::isfinite(axis))
                 return HistoryObservation::rejected;
-        bool boundary = !active || entity != address || handle != serial_handle ||
-                        received < receive_tick || interval != step;
+        const char* boundary = nullptr;
+        if (!active) boundary = "activation";
+        else if (entity != address) boundary = "entity_changed";
+        else if (handle != serial_handle) boundary = "handle_changed";
+        else if (received < receive_tick) boundary = "receive_tick_rollback";
+        else if (interval != step) boundary = "interval_changed";
         if (!boundary) {
             if (simulated < simulation_tick || (replaying && simulated == simulation_tick)) {
                 replaying = true;
@@ -60,11 +65,14 @@ struct HistoryContinuity {
                 const double delta = double(position[axis]) - origin[axis];
                 squared += delta * delta;
             }
-            boundary = squared > 4096.0 ||
-                       (std::int64_t(simulated) - simulation_tick) * double(step) > 1.0;
+            if (squared > 4096.0) boundary = "origin_jump";
+            else if ((std::int64_t(simulated) - simulation_tick) * double(step) > 1.0)
+                boundary = "simulation_gap";
         }
-        if (boundary)
+        if (boundary) {
+            if (segment_reason) *segment_reason = boundary;
             ++generation;
+        }
         entity = address;
         handle = serial_handle;
         receive_tick = received;
@@ -77,10 +85,10 @@ struct HistoryContinuity {
     }
     HistoryObservation observe_frame(std::uintptr_t address, std::uint32_t serial_handle,
                                      std::int32_t received, SimulationTickSpan& ticks, float step,
-                                     const Vector& position) noexcept {
+                                     const Vector& position, const char** segment_reason = nullptr) noexcept {
         const auto previous = simulation_tick;
         const bool recovering = replaying;
-        const auto result = observe(address, serial_handle, received, ticks.last, step, position);
+        const auto result = observe(address, serial_handle, received, ticks.last, step, position, segment_reason);
         if (result == HistoryObservation::duplicate || result == HistoryObservation::visual_rollback) {
             ticks.first = ticks.last;
             ticks.count = 0;

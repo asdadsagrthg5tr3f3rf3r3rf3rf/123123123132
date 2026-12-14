@@ -32,6 +32,16 @@ int main() {
         auto scan = evaluate_scan_safe_hitchance(input, samples, {});
         assert(scan.hits == (mask == 7 ? 32u : 0u));
         assert(scan.fraction == (mask == 7 ? 1.f : 0.f));
+        if (mask == 7) {
+            RageScanHitbox primary = boxes[0];
+            final.primary = input.primary = {&primary, 1};
+            assert(final_safe_sample_hits(ray, final, [] { return true; }));
+            assert(evaluate_scan_safe_hitchance(input, samples, {}).hits == 32);
+            primary.capsule.first[1] = primary.capsule.second[1] = 10.f;
+            assert(!final_safe_sample_hits(ray, final, [] { return true; }));
+            assert(evaluate_scan_safe_hitchance(input, samples, {}).hits == 0);
+            input.primary = {};
+        }
     }
     input.hitgroup = 1;
     input.hypotheses[0] = {};

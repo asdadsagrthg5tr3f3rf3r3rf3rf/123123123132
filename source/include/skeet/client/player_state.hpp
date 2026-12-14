@@ -1,9 +1,13 @@
 #pragma once
+#include "skeet/animation/state_copy.hpp"
 #include "skeet/engine/jobs.hpp"
 #include "skeet/esp/player_geometry.hpp"
 #include "skeet/lagcomp/history.hpp"
 #include "skeet/lagcomp/history_continuity.hpp"
+#include "skeet/lagcomp/history_reset_trace.hpp"
+#include "skeet/lagcomp/defensive_timing.hpp"
 #include "skeet/resolver_runtime/attempt_confidence.hpp"
+#include "skeet/resolver.hpp"
 #include "skeet/lagcomp/yaw_sequence.hpp"
 #include "skeet/resolver_runtime/environment_update.hpp"
 #include <array>
@@ -93,6 +97,23 @@ static_assert(offsetof(NativePlayerStateLayout, history_first) == 0x5D4);
 static_assert(offsetof(NativePlayerStateLayout, native_history_links) == 0x5DC);
 static_assert(offsetof(NativePlayerStateLayout, fallback) == 0x660);
 
+struct ResolverMovementConfidence {
+    std::uint64_t generation = 0;
+    std::int32_t simulation_tick = 0;
+    std::uint32_t ordinal = UINT32_MAX;
+    float best_score = 1e9f;
+    float runner_up_seed_score = 1e9f;
+    bool strictly_unique = false;
+};
+
+// Source-only provenance for the corresponding physical LagRecordRing slot.
+struct RecordedPose {
+    std::uint64_t generation = 0;
+    std::int32_t simulation_tick = 0, receive_tick = 0;
+    bool corrected = false;
+    bool published = false;
+};
+
 struct PlayerState {
     explicit PlayerState(NativePlayerStateLayout&);
     NativePlayerStateLayout& native;
@@ -104,14 +125,25 @@ struct PlayerState {
     // publish directly into native_history_links; host-width links stay here.
     lagcomp::LagRecordRing history;
     lagcomp::HistoryContinuity history_continuity;
+    lagcomp::HistoryResetTrace history_resets;
+    std::array<RecordedPose, 32> recorded_poses{};
+    bool correction_required = false;
+    lagcomp::DefensiveLagState defensive_lag;
     lagcomp::YawSequence yaw_sequence;
     resolver_runtime::AttemptConfidence attempt_confidence;
+    ResolverState resolver_state;
+    ResolverMovementConfidence movement_confidence;
     std::array<lagcomp::AnimationLayerState, 13> published_animation_layers{};
     bool has_published_animation_layers = false;
     lagcomp::AnimationState published_visual_animation{};
     std::array<float, 3> published_eye_angles{};
     bool has_published_eye_angles = false;
-    void reset_history(lagcomp::LagRecordPool&);
+    alignas(16) std::array<std::byte, animation::copied_animation_state_size> resolver_animation_state{};
+    const void* resolver_animation_source = nullptr;
+    std::uint64_t resolver_animation_generation = 0;
+    bool has_resolver_animation_state = false;
+    void reset_history(lagcomp::LagRecordPool&, const char* reason = "explicit_reset",
+                       const lagcomp::HistoryResetContext& context = {});
     resolver_runtime::EnvironmentOwner environment() const noexcept;
     void environment(const resolver_runtime::EnvironmentOwner&) noexcept;
     lagcomp::PlayerCaptureState capture_state() const noexcept;

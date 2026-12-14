@@ -37,6 +37,14 @@ int main() {
     assert(!delayed.final_command_tick(88, 88, timing.latency_198, timing.interval, cap, output));
     timing.ping_spike_rewind_ticks = 3;
     delayed = lagcomp::command_history_window(frame, timing);
+    // The rewind limit and the 200 ms correction window must both admit the tick.
+    // Tick 86 is 250 ms old at arrival. With 35.625 ms correction it misses the window.
+    assert(delayed.ticks.first == 87);
+    assert(delayed.final_command_tick(87, 87, timing.latency_198, timing.interval, cap, output));
+    assert(!delayed.final_command_tick(86, 86, timing.latency_198, timing.interval, cap, output));
+    timing.interpolation = .04f;
+    delayed = lagcomp::command_history_window(frame, timing);
+    assert(delayed.ticks.first == 86);
     assert(delayed.final_command_tick(86, 86, timing.latency_198, timing.interval, cap, output));
     assert(!delayed.final_command_tick(85, 85, timing.latency_198, timing.interval, cap, output));
     window.valid = false;

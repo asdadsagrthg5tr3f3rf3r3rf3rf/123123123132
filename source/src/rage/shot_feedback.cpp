@@ -12,6 +12,7 @@
 #include <cstring>
 #include <limits>
 #include <stdexcept>
+#include <string_view>
 #include <xmmintrin.h>
 
 namespace skeet {
@@ -103,12 +104,25 @@ client::PlayerState& target_state(ShotFeedbackRuntime& runtime, std::int32_t ind
 void log_resolver_decision(ShotFeedbackState& state, ShotFeedbackRuntime& runtime,
                            const ShotRecordView& shot, const char* decision, const char* guard,
                            int current_attempt = -1, int health = -1,
-                           const rage::ResolverMissEvidence* evidence = nullptr) {
+                           const rage::ResolverMissEvidence* evidence = nullptr,
+                           const char* cause_detail = nullptr) {
     if (!state.shot_log.enabled()) return;
     int index_health = -1;
     if (shot.target() >= 1 && shot.target() <= 64) {
         const auto player = runtime.engine.entity_by_index(shot.target());
         if (player.exists) index_health = player.health;
+        const std::string_view gate = guard ? guard : "";
+        if (gate == "history_changed" || gate == "no_active_history") {
+            const auto key = rage::ResolverFeedbackGuard::key(shot.record.words[1], shot.record.words[5]);
+            const auto captured = state.resolver_feedback.captured_generation(key);
+            const auto* target = runtime.players.find(std::uint32_t(shot.target()));
+            if (captured && target) {
+                const auto detail = rage::format_history_reset(
+                    *captured, target->history_continuity.generation, target->history_resets.find(*captured));
+                runtime.normal_log.console_format("[history_reset] cmd=%u id=%u target=%d %s",
+                    shot.record.words[1], shot.record.words[5], shot.target(), detail.c_str());
+            }
+        }
     }
     const auto& pose = shot.record.state.record.header;
     const auto& events = state.events.feedback;
@@ -117,6 +131,23 @@ void log_resolver_decision(ShotFeedbackState& state, ShotFeedbackRuntime& runtim
             return event.kind == kind;
         }));
     };
+    if (cause_detail && *cause_detail) {
+        runtime.normal_log.console_format(
+            "[resolver] cmd=%u id=%u target=%d requested_tick=%d sim_tick=%d receive_tick=%d "
+            "mode=%u state=%u shot_attempt=%u current_attempt=%d yaw=%.2f pitch=%.2f "
+            "record_flags=%x feedback_flags=%x shot_flags=%x queue_fire=%d queue_impact=%d queue_hurt=%d queue_death=%d "
+            "decision=%s guard=%s guard_hp=%d index_hp=%d fire_evidence=%d impact=%d intersection=%d ready=%d valid_record=%d clear_path=%d cause=\"%s\"",
+            shot.record.words[1], shot.record.words[5], shot.target(), shot.record_tick(),
+            pose.simulation_tick, pose.receive_tick, unsigned(pose.resolver_index), unsigned(pose.resolver_state),
+            unsigned(pose.resolver_mode), current_attempt, double(pose.animation_yaw), double(pose.eye_pitch),
+            pose.flags, shot.flags(), shot.shot_flags(), count(events::ShotEventKind::fire), count(events::ShotEventKind::impact),
+            count(events::ShotEventKind::hurt), count(events::ShotEventKind::death), decision, guard, health, index_health,
+            evidence ? int(evidence->matched_fire) : -1, evidence ? int(evidence->impact) : -1,
+            evidence ? int(evidence->intersection) : -1, evidence ? int(evidence->ready) : -1,
+            evidence ? int(evidence->valid_record) : -1, evidence ? int(evidence->clear_path) : -1,
+            cause_detail);
+        return;
+    }
     runtime.normal_log.console_format(
         "[resolver] cmd=%u id=%u target=%d requested_tick=%d sim_tick=%d receive_tick=%d "
         "mode=%u state=%u shot_attempt=%u current_attempt=%d yaw=%.2f pitch=%.2f "
@@ -133,7 +164,8 @@ void log_resolver_decision(ShotFeedbackState& state, ShotFeedbackRuntime& runtim
 }
 void notify_miss(ShotFeedbackState& state, const ShotRecordView& shot, std::uint32_t reason,
                  ShotFeedbackRuntime& runtime, bool ray_known = false, bool correction_evidence = false,
-                 const rage::ShotOriginLog& origin_log = {}) {
+                 const rage::ShotOriginLog& origin_log = {},
+                 const rage::MissDiagnostics& miss_diag = {}) {
     auto& book = state.shot_log;
     unsigned log_flags = shot.flags();
     if (book.enabled()) {
@@ -157,8 +189,10 @@ void notify_miss(ShotFeedbackState& state, const ShotRecordView& shot, std::uint
             fallback.origin_log = origin_log;
         else
             fallback.origin_log.unmatched_packet = origin_log.unmatched_packet;
+        fallback.miss_diag = miss_diag;
         if (auto* stored = book.find(fallback.command, fallback.id)) {
             stored->origin_log = fallback.origin_log;
+            stored->miss_diag = miss_diag;
             if (correction_evidence) {
                 // A buffered shot can refresh the evaluated record after publication.
                 stored->requested_tick = fallback.requested_tick;
@@ -239,7 +273,7 @@ ResolverCheck check_resolver_feedback(ShotFeedbackState& state, ShotFeedbackReco
     if (hp <= 0) return {"player_health_nonpositive", attempt, hp};
     const char* history_only = nullptr;
     if (state.resolver_feedback.superseded(key, identity)) history_only = "superseded";
-    else if (target->native.resolver_index != identity.mode) history_only = "active_mode_changed";
+    else if (identity.mode == 0 && target->native.resolver_index != identity.mode) history_only = "active_mode_changed";
     else if (attempt != identity.attempt) history_only = "active_attempt_changed";
     if (consume && !state.resolver_feedback.account(key, identity)) return {"consume_failed", attempt, hp};
     return {nullptr, attempt, hp, history_only};
@@ -643,11 +677,14 @@ void classify_shot_ray_body(ShotFeedbackState& state, ShotFeedbackRecord& record
                             const RageVector* origin, const RageVector* direction,
                              ShotFeedbackRuntime& runtime, Values& values, bool confirmed_impact = false,
                              const rage::ShotOriginLog& origin_log = {}, bool matched_fire = false,
-                             float impact_distance = 0.0f) {
+                             float impact_distance = 0.0f,
+                             rage::MissDiagnostics miss_diag = {}) {
     ShotRecordView shot{record};
     std::uint32_t reason = 0;
     if (shot.flags() & 0x20u)
         return;
+    if (miss_diag.stage == rage::MissDiagStage::none)
+        miss_diag.stage = rage::MissDiagStage::classified_ray;
     const auto finite = [](const RageVector& value) {
         return std::all_of(value.begin(), value.end(),
                            [](float axis) { return std::isfinite(axis); });
@@ -659,6 +696,7 @@ void classify_shot_ray_body(ShotFeedbackState& state, ShotFeedbackRecord& record
     }
     bool verified_intersection = false;
     bool clear_path = false;
+    bool penetrated_path = false;
     bool diagnostic_ray_known = false;
     RageRay diagnostic_ray{};
     std::span<const RageLocalHitbox> diagnostic_hitboxes;
@@ -670,6 +708,8 @@ void classify_shot_ray_body(ShotFeedbackState& state, ShotFeedbackRecord& record
                       rage::shot_origin_mismatch_threshold) {
         reason = 2;
         diagnostic_ray_known = unique_fire && origin_log.saved_to_packet.has_value() && finite(*origin);
+        if (miss_diag.origin_shift_units < 0.0f)
+            miss_diag.origin_shift_units = std::sqrt(distance_squared_zyx(difference(*origin, shot.origin())));
     }
     else if (origin && direction && !values.ray_tests_disabled()) {
         auto query = shot_bullet_query(record);
@@ -683,8 +723,10 @@ void classify_shot_ray_body(ShotFeedbackState& state, ShotFeedbackRecord& record
                                      0x600400bU, 1.0f, BallisticFilterKind::reject_players};
         filter.require_confirmed_path = true;
         const auto damage = trace_ballistic_bullet(runtime.ballistics, 0, *origin, end, filter, query);
-        clear_path = damage > 0 && query.point_count == 0 && !query.trace.start_solid &&
-                     !query.trace.all_solid && finite(end) && query.trace.end == end;
+        penetrated_path = damage > 0 && !query.trace.start_solid &&
+                          !query.trace.all_solid && finite(end) &&
+                          query.trace.end == end;
+        clear_path = penetrated_path && query.point_count == 0;
         const RageRay ray{*origin, difference(query.trace.end, *origin)};
         const auto hitboxes = runtime.engine.hitboxes(shot.model(), shot.hitbox_set());
         diagnostic_ray = ray;
@@ -695,6 +737,8 @@ void classify_shot_ray_body(ShotFeedbackState& state, ShotFeedbackRecord& record
         diagnostic_ray_known = confirmed_impact && unique_fire && count > 0 && finite(ray.start) &&
             finite(ray.delta) && distance_squared_zyx(ray.delta) > 1e-8f && !origin_log.unmatched_packet;
         reason = 1;
+        bool impact_beyond_hitbox = false;
+        float best_fraction = 1.0f;
         for (std::size_t index = 0; index < count; ++index) {
             const auto& box = hitboxes[index];
             auto matrix = record.state.record.matrices[index];
@@ -705,7 +749,32 @@ void classify_shot_ray_body(ShotFeedbackState& state, ShotFeedbackRecord& record
                 std::isfinite(trace.fraction) && trace.fraction >= 0 && trace.fraction <= 1) {
                 reason = 0;
                 verified_intersection = true;
-                break;
+                if (confirmed_impact && trace.fraction < 0.999f) {
+                    impact_beyond_hitbox = true;
+                    if (trace.fraction < best_fraction)
+                        best_fraction = trace.fraction;
+                }
+                if (clear_path)
+                    break;
+            }
+        }
+        if (!clear_path && impact_beyond_hitbox) {
+            if (penetrated_path && query.point_count > 0)
+                clear_path = true;
+            else if (best_fraction > 0.0f && best_fraction < 0.999f) {
+                const RageVector hitbox_point{
+                    ray.start[0] + ray.delta[0] * best_fraction,
+                    ray.start[1] + ray.delta[1] * best_fraction,
+                    ray.start[2] + ray.delta[2] * best_fraction};
+                if (finite(hitbox_point)) {
+                    auto hitbox_query = shot_bullet_query(record);
+                    const auto hitbox_damage = trace_ballistic_bullet(
+                        runtime.ballistics, 0, *origin, hitbox_point, filter, hitbox_query);
+                    if (hitbox_damage > 0 && !hitbox_query.trace.start_solid &&
+                        !hitbox_query.trace.all_solid &&
+                        hitbox_query.trace.end == hitbox_point)
+                        clear_path = true;
+                }
             }
         }
     }
@@ -763,33 +832,174 @@ void classify_shot_ray_body(ShotFeedbackState& state, ShotFeedbackRecord& record
     const auto* feedback_target = shot.target() > 0 && shot.target() <= 64 ?
         runtime.players.find(std::uint32_t(shot.target())) : nullptr;
     const auto check = check_resolver_feedback(state, record, runtime, false);
+    const bool has_time_flags = state.resolver_feedback.time_flags(
+        rage::ResolverFeedbackGuard::key(record.words[1], record.words[5])).has_value();
+    const bool record_expired = feedback_target && !(shot.flags() & 0x1Eu) &&
+        !has_time_flags && shot_record_expired_body(shot, *feedback_target, runtime, values);
     const rage::ResolverMissEvidence evidence{
         matched_fire, confirmed_impact && std::isfinite(impact_distance) && impact_distance > 0,
         verified_intersection, (record.state.record.header.flags & 4u) != 0,
-        feedback_target && !(shot.flags() & 0x1Eu) &&
-            (state.resolver_feedback.time_flags(rage::ResolverFeedbackGuard::key(
-                record.words[1], record.words[5])).has_value() ||
-             !shot_record_expired_body(shot, *feedback_target, runtime, values)),
+        feedback_target && !(shot.flags() & 0x1Eu) && !record_expired,
         !check.rejection, clear_path && reason == 0};
     const bool resolver_miss = evidence.permits_feedback();
+    miss_diag.has_origin_and_dir = (origin != nullptr && direction != nullptr);
+    miss_diag.confirmed_impact = confirmed_impact;
+    miss_diag.ray_tests_disabled = values.ray_tests_disabled();
+    miss_diag.has_hitboxes = !diagnostic_hitboxes.empty();
+    miss_diag.ray_intersected_hitbox = verified_intersection;
+    miss_diag.clear_path = clear_path;
+    miss_diag.penetrated_path = penetrated_path;
+    miss_diag.record_ready = (record.state.record.header.flags & 4u) != 0;
+    miss_diag.record_expired = record_expired;
+    miss_diag.raw_shot_flags = shot.flags();
+    miss_diag.has_log_snapshot = (log_snapshot != nullptr);
+    miss_diag.log_fire_confirmed = (log_snapshot != nullptr && log_snapshot->fired);
+    miss_diag.unique_fire = unique_fire;
+    miss_diag.guard_rejection = check.rejection;
+    miss_diag.guard_history_only = check.history_only;
+    {
+        const auto& pose = record.state.record.header;
+        miss_diag.has_correction_context = true;
+        miss_diag.record_flags = pose.flags;
+        miss_diag.eval_flags = shot.shot_flags();
+        miss_diag.target_player_flags = pose.player_flags;
+        miss_diag.target_duck_amount = pose.duck_amount;
+        miss_diag.target_eye_pitch = pose.eye_pitch;
+        miss_diag.resolver_index = pose.resolver_index;
+        miss_diag.resolver_state = pose.resolver_state;
+        miss_diag.resolver_attempt = pose.resolver_mode % 3u;
+        if (shot.target() >= 0 &&
+            std::size_t(shot.target()) < runtime.player_adjustments.records.size())
+            miss_diag.force_body_yaw =
+                runtime.player_adjustments.records[std::size_t(shot.target())]
+                    .adjustments.force_body_yaw != 0;
+        const auto diag_shot_key =
+            rage::ResolverFeedbackGuard::key(record.words[1], record.words[5]);
+        if (const auto captured_phase = state.resolver_feedback.shot_phase(diag_shot_key))
+            miss_diag.shot_phase = *captured_phase;
+        if (log_snapshot && log_snapshot->shot_context_captured) {
+            miss_diag.target_any_jitter = log_snapshot->target_any_jitter;
+            miss_diag.target_two_way_jitter = log_snapshot->target_two_way_jitter;
+            miss_diag.defensive_tickbase = log_snapshot->defensive_tickbase;
+            miss_diag.defensive_breaking_lc = log_snapshot->defensive_breaking_lc;
+            miss_diag.defensive_fake_update = log_snapshot->defensive_fake_update;
+            if (!state.resolver_feedback.shot_phase(diag_shot_key).has_value())
+                miss_diag.shot_phase = log_snapshot->shot_phase;
+        } else if (feedback_target) {
+            const bool resolver_matches =
+                feedback_target->history_continuity.active &&
+                feedback_target->resolver_state.matches_continuity(
+                    feedback_target->history_continuity.handle,
+                    feedback_target->history_continuity.generation);
+            miss_diag.target_any_jitter =
+                feedback_target->yaw_sequence.any_jitter() ||
+                (resolver_matches && feedback_target->resolver_state.jittering);
+            miss_diag.target_two_way_jitter =
+                feedback_target->yaw_sequence.fast_jitter() ||
+                feedback_target->yaw_sequence.alternating(pose.simulation_tick);
+            miss_diag.defensive_tickbase = feedback_target->defensive_lag.tickbase_shift_active;
+            miss_diag.defensive_breaking_lc = feedback_target->defensive_lag.breaking_lc;
+            miss_diag.defensive_fake_update = feedback_target->defensive_lag.fake_update;
+            if (!state.resolver_feedback.shot_phase(diag_shot_key).has_value() && resolver_matches) {
+                const ResolverPlayerId pid{
+                    std::uint32_t(shot.target()), feedback_target->history_continuity.handle,
+                    feedback_target->history_continuity.generation};
+                miss_diag.shot_phase =
+                    feedback_target->resolver_state.phase_for_tick(pid, pose.simulation_tick);
+            }
+        }
+    }
+    std::optional<resolver_runtime::AttemptShot> precomputed_attempt_shot;
+    {
+        const auto& pose = record.state.record.header;
+        if (resolver_miss && pose.resolver_index >= 1u && pose.resolver_index <= 3u &&
+            (pose.flags & 0x80u) && diagnostic_ray_known && !diagnostic_hitboxes.empty()) {
+            precomputed_attempt_shot.emplace(resolver_runtime::AttemptShot{
+                record.state.record, shot.flags(), shot.shot_flags(),
+                std::uint32_t(shot.target()), length(diagnostic_ray.delta)});
+            evaluate_saved_alternatives(*precomputed_attempt_shot, diagnostic_ray,
+                                        diagnostic_hitboxes, runtime);
+            if (!(shot.shot_flags() & 0x28u) && precomputed_attempt_shot->saved_rays.has_value()) {
+                const auto& saved_rays = *precomputed_attempt_shot->saved_rays;
+                const unsigned other_mask = 0x7u & ~(1u << (pose.resolver_mode % 3u));
+                miss_diag.other_variants_valid = saved_rays.valid & other_mask;
+                miss_diag.other_variants_missed = saved_rays.missed & other_mask;
+                miss_diag.all_variants_intersected =
+                    (miss_diag.other_variants_valid == other_mask) &&
+                    (miss_diag.other_variants_missed == 0u);
+            }
+        }
+    }
+    std::string logged_cause;
+    if (state.shot_log.enabled()) {
+        rage::ShotLogSnapshot preview = log_snapshot ? *log_snapshot : rage::ShotLogSnapshot{};
+        preview.origin_log = origin_log;
+        preview.miss_diag = miss_diag;
+        const unsigned preview_flags = unique_fire ? shot.flags() : (shot.flags() & ~0x1Eu);
+        logged_cause = rage::shot_log_miss_cause(
+            preview, reason, preview_flags, diagnostic_ray_known, resolver_miss);
+    }
     if (!(shot.flags() & 0x20U)) {
         notify_miss(state, shot, reason, runtime, diagnostic_ray_known,
                     resolver_miss,
-                    origin_log);
+                    origin_log, miss_diag);
         shot.flags() |= 0x20U;
     }
     // Consume only once, after notification (scripts may change player state).
     const auto final_check = resolver_miss ? check_resolver_feedback(state, record, runtime, true) : check;
+    const char* cause_cstr = logged_cause.empty() ? nullptr : logged_cause.c_str();
     if (!resolver_miss || final_check.rejection) {
         log_resolver_decision(state, runtime, shot, "miss_skipped", final_check.rejection ?
-            final_check.rejection : "ok", final_check.attempt, final_check.health, &evidence);
+            final_check.rejection : "ok", final_check.attempt, final_check.health, &evidence,
+            cause_cstr);
         return;
     }
     auto& target = target_state(runtime, shot.target());
     account_pose_result(target, record.state.record.header, false, values.interval());
+    const auto shot_key = rage::ResolverFeedbackGuard::key(record.words[1], record.words[5]);
+    const auto shot_identity = feedback_identity(target, record);
+    const ResolverPlayerId shot_player_id{
+        shot_identity.target, shot_identity.handle, shot_identity.generation};
+    const auto shot_phase = state.resolver_feedback.shot_phase(shot_key).value_or(
+        target.resolver_state.phase_for_tick(shot_player_id,
+                                             record.state.record.header.simulation_tick));
     if (final_check.history_only) {
+        if (std::strcmp(final_check.history_only, "active_attempt_changed") == 0) {
+            const auto mode = record.state.record.header.resolver_index;
+            const auto attempt = record.state.record.header.resolver_mode;
+            if (mode >= 1u && mode <= 3u) {
+                unsigned intersected_mask = 1u << (attempt % 3u);
+                if (record.state.record.header.flags & 0x80u) {
+                    const resolver_runtime::AttemptShot* stale_ptr = nullptr;
+                    std::optional<resolver_runtime::AttemptShot> local_stale;
+                    if (precomputed_attempt_shot.has_value()) {
+                        stale_ptr = &*precomputed_attempt_shot;
+                    } else {
+                        local_stale.emplace(resolver_runtime::AttemptShot{
+                            record.state.record, shot.flags(), shot.shot_flags(),
+                            std::uint32_t(shot.target()), length(diagnostic_ray.delta)});
+                        evaluate_saved_alternatives(
+                            *local_stale, diagnostic_ray,
+                            runtime.engine.hitboxes(shot.model(), shot.hitbox_set()), runtime);
+                        stale_ptr = &*local_stale;
+                    }
+                    if (stale_ptr && stale_ptr->saved_rays.has_value()) {
+                        const auto& saved_rays = *stale_ptr->saved_rays;
+                        for (unsigned candidate = 0; candidate < 3u; ++candidate) {
+                            if (candidate == attempt % 3u)
+                                continue;
+                            if ((saved_rays.valid & (1u << candidate)) &&
+                                !(saved_rays.missed & (1u << candidate)))
+                                intersected_mask |= 1u << candidate;
+                        }
+                    }
+                }
+                target.resolver_state.record_miss_blacklist(
+                    shot_player_id, mode, shot_phase, attempt, intersected_mask);
+            }
+        }
         log_resolver_decision(state, runtime, shot, "miss_recorded", final_check.history_only,
-                              final_check.attempt, final_check.health, &evidence);
+                              final_check.attempt, final_check.health, &evidence, cause_cstr);
         return;
     }
     const auto now = values.now();
@@ -806,17 +1016,50 @@ void classify_shot_ray_body(ShotFeedbackState& state, ShotFeedbackRecord& record
     target_field(target, slot, values.now());
     target_field(target, slot + 4, target_field<std::uint32_t>(target, slot + 4) + 1U);
     if (!(shot.flags() & 0x40U)) {
-        resolver_runtime::AttemptShot attempt_shot{
-            record.state.record, shot.flags(), shot.shot_flags(), std::uint32_t(shot.target()),
-            length(diagnostic_ray.delta)};
-        if (mode && (record.state.record.header.flags & 0x80u))
+        resolver_runtime::AttemptShot attempt_shot =
+            precomputed_attempt_shot.has_value()
+                ? *precomputed_attempt_shot
+                : resolver_runtime::AttemptShot{record.state.record, shot.flags(),
+                                                shot.shot_flags(), std::uint32_t(shot.target()),
+                                                length(diagnostic_ray.delta)};
+        attempt_shot.prefix_flags = shot.flags();
+        if (!precomputed_attempt_shot.has_value() && mode &&
+            (record.state.record.header.flags & 0x80u))
             evaluate_saved_alternatives(attempt_shot, diagnostic_ray,
                 runtime.engine.hitboxes(shot.model(), shot.hitbox_set()), runtime);
+        const auto shot_motion = resolver_runtime::AttemptConfidence::motion_class(
+            record.state.record.header.velocity[0], record.state.record.header.velocity[1],
+            record.state.record.header.player_flags);
         for (unsigned i = 0; i < attempt_shot.scores.size(); ++i)
             attempt_shot.scores[i] = target.attempt_confidence.score(
-                mode, resolver_runtime::feedback_slot(record.state.record.header, i));
-        const auto next = resolver_runtime::choose_next_resolver_attempt(
-            previous_times, attempt_shot, now, values.enabled(state), origin, direction, runtime.attempt_engine);
+                mode, resolver_runtime::feedback_slot(record.state.record.header, i), shot_motion);
+        std::uint8_t next = attempt;
+        if (mode >= 1u && mode <= 3u && attempt_shot.saved_rays.has_value() &&
+            attempt_shot.saved_rays->valid != 0u) {
+            const auto& saved_rays = *attempt_shot.saved_rays;
+            unsigned intersected_mask = 1u << (attempt % 3u);
+            std::array<float, 3> head_displacements{};
+            for (unsigned candidate = 0; candidate < 3u; ++candidate) {
+                if (candidate == attempt % 3u)
+                    continue;
+                if ((saved_rays.valid & (1u << candidate)) &&
+                    !(saved_rays.missed & (1u << candidate)))
+                    intersected_mask |= 1u << candidate;
+                head_displacements[candidate] =
+                    resolver_runtime::saved_head_displacement(attempt_shot, std::uint8_t(candidate))
+                        .value_or(0.0f);
+            }
+            next = target.resolver_state.on_miss(
+                shot_player_id, mode, shot_phase, attempt,
+                saved_rays.valid, intersected_mask, head_displacements, attempt_shot.scores,
+                target.resolver_state.is_jittering(shot_player_id) ||
+                    target.yaw_sequence.any_jitter());
+        } else {
+            next = resolver_runtime::choose_next_resolver_attempt(
+                previous_times, attempt_shot, now, values.enabled(state), origin, direction,
+                runtime.attempt_engine);
+        }
+        target.movement_confidence = {};
         target.native.resolver_slots[mode].attempt = next;
         std::uint32_t updated = 0;
         if (next != attempt && mode) {
@@ -836,7 +1079,7 @@ void classify_shot_ray_body(ShotFeedbackState& state, ShotFeedbackRecord& record
         }
     }
     log_resolver_decision(state, runtime, shot, "miss_applied", "ok",
-        target.native.resolver_slots[mode].attempt, final_check.health, &evidence);
+        target.native.resolver_slots[mode].attempt, final_check.health, &evidence, cause_cstr);
     if (shot.shot_flags() & 0x10U)
         target_field(target, 0xd0, values.now());
     if (record.state.record.header.resolver_state == 1) {
@@ -875,6 +1118,12 @@ void reconcile_shot_feedback_body(ShotFeedbackState& state, ShotFeedbackRuntime&
     };
     const bool single_fire = count_events(events::ShotEventKind::fire) == 1;
     const int local_index = runtime.engine.local_player_index();
+    const auto target_death = [&](const ShotRecordView& shot) {
+        return std::any_of(events.begin(), events.end(), [&](const auto& event) {
+            return event.kind == events::ShotEventKind::death &&
+                integer(event.payload[0]) == shot.target();
+        });
+    };
     const auto relevant_death = [&](const ShotRecordView& shot) {
         return std::any_of(events.begin(), events.end(), [&](const auto& event) {
             return event.kind == events::ShotEventKind::death &&
@@ -908,19 +1157,21 @@ void reconcile_shot_feedback_body(ShotFeedbackState& state, ShotFeedbackRuntime&
         });
     if (front && single_fire && (matched_hurt || death_before_fire ||
         (events.front().kind == events::ShotEventKind::fire && events.front().payload[0] == front->words[14] &&
-         (state.pending.size() == 1 || (same_key && keyed_packet)))) &&
+         (state.pending.size() == 1 || keyed_packet))) &&
         relevant_death(ShotRecordView{state.pending.front()})) {
         std::stable_partition(state.events.feedback.begin(), state.events.feedback.end(),
             [](const auto& e) { return e.kind != events::ShotEventKind::death; });
     }
     const bool isolated = front && single_fire && events.front().kind == events::ShotEventKind::fire &&
         events.front().payload[0] == front->words[14] &&
-        (state.pending.size() == 1 || (same_key && keyed_packet));
+        (state.pending.size() == 1 || keyed_packet);
     const auto batch_key = isolated ? std::optional{key_of(*front)} : std::nullopt;
     const bool same_batch = same_key && isolated;
     if (front && !events.empty() && !isolated)
         state.resolver_feedback.invalidate(key_of(*front));
-    if (isolated && keyed_packet && (!state.awaiting_impact_key || same_batch) &&
+    const bool should_defer = state.pending.size() == 1 ||
+        !count_events(events::ShotEventKind::impact);
+    if (isolated && keyed_packet && should_defer && (!state.awaiting_impact_key || same_batch) &&
         !count_events(events::ShotEventKind::hurt) &&
         events.size() <= 32) {
         auto shot = ShotRecordView{state.pending.front()};
@@ -933,7 +1184,7 @@ void reconcile_shot_feedback_body(ShotFeedbackState& state, ShotFeedbackRuntime&
     while (!state.pending.empty()) {
         ShotRecordView shot{state.pending.front()};
         const float age = values.now() - shot.time();
-        if (same_batch && age >= 0 && age <= 0.5f + values.interval() &&
+        if (same_batch && age >= 0 && age <= 0.5f + std::max(values.interval(), 0.25f) &&
             state.awaiting_impact_key == key_of(state.pending.front()))
             break;
         if (relevant_death(shot) || std::fabs(shot.time() - values.now()) < 0.5f)
@@ -947,7 +1198,16 @@ void reconcile_shot_feedback_body(ShotFeedbackState& state, ShotFeedbackRuntime&
                         shot.record.words[3], {shot.record.words[1], shot.record.words[5]})),
                 int(state.awaiting_impact_key == key_of(state.pending.front())));
         }
-        classify_shot_ray_body(state, state.pending.front(), nullptr, nullptr, runtime, values);
+        rage::MissDiagnostics timeout_diag{};
+        timeout_diag.stage = rage::MissDiagStage::timeout_no_fire;
+        timeout_diag.batch_isolated = (batch_key == key_of(state.pending.front()));
+        timeout_diag.has_fire_packet = !state.fire_snapshots.empty();
+        timeout_diag.matched_packet = !state.fire_snapshots.empty() &&
+            state.fire_snapshots.front().matches_log_shot(
+                shot.record.words[3], {shot.record.words[1], shot.record.words[5]});
+        timeout_diag.raw_shot_flags = shot.flags();
+        classify_shot_ray_body(state, state.pending.front(), nullptr, nullptr, runtime, values,
+                               false, {}, false, 0.0f, timeout_diag);
         erase_shot(state, 0);
     }
     if (state.pending.empty()) {
@@ -1134,8 +1394,18 @@ void reconcile_shot_feedback_body(ShotFeedbackState& state, ShotFeedbackRuntime&
             if (integer(hurt->payload[0]) == shot.target() && belongs_to_batch &&
                 count_events(events::ShotEventKind::hurt) == 1)
                 notify_hit(state, shot, *hurt);
-            else
-                notify_miss(state, shot, 0, runtime);
+            else {
+                rage::MissDiagnostics hurt_diag{};
+                if (integer(hurt->payload[0]) != shot.target()) {
+                    hurt_diag.stage = rage::MissDiagStage::hit_different_player;
+                    hurt_diag.actual_hurt_victim = integer(hurt->payload[0]);
+                } else if (count_events(events::ShotEventKind::hurt) != 1) {
+                    hurt_diag.stage = rage::MissDiagStage::multi_hurt_batch;
+                } else {
+                    hurt_diag.stage = rage::MissDiagStage::unisolated_hurt_batch;
+                }
+                notify_miss(state, shot, 0, runtime, false, false, {}, hurt_diag);
+            }
             ResolverCheck check;
             if (!matched_packet)
                 check.rejection = "packet_mismatch";
@@ -1153,14 +1423,88 @@ void reconcile_shot_feedback_body(ShotFeedbackState& state, ShotFeedbackRuntime&
             if (!check.rejection) {
                 auto& target = target_state(runtime, shot.target());
                 account_pose_result(target, record.state.record.header, true, values.interval());
-                if (!check.history_only) confirm_target_hit(target, record);
+                if (!check.history_only) {
+                    confirm_target_hit(target, record);
+                    const auto& pose = record.state.record.header;
+                    unsigned hit_valid_mask = 0u;
+                    unsigned hit_matched_mask = 1u << (pose.resolver_mode % 3u);
+                    if (pose.resolver_index >= 1u && pose.resolver_index <= 3u &&
+                        (pose.flags & 0x80u) && last_impact) {
+                        const auto hit_boxes = runtime.engine.hitboxes(shot.model(), shot.hitbox_set());
+                        const float hit_range =
+                            length(difference(vector_words(last_impact->payload.data()), origin));
+                        if (!hit_boxes.empty() && hit_boxes.size() <= record.state.record.matrices.size() &&
+                            std::isfinite(hit_range) && hit_range > 0.0f) {
+                            const RageRay hit_ray{origin,
+                                                  {direction[0] * hit_range,
+                                                   direction[1] * hit_range,
+                                                   direction[2] * hit_range}};
+                            const int actual_group = integer(hurt->payload[1]);
+                            for (unsigned candidate = 0; candidate < 3u; ++candidate) {
+                                if (candidate == pose.resolver_mode % 3u)
+                                    continue;
+                                const int vidx = resolver_runtime::variant_index(pose, std::uint8_t(candidate));
+                                if (vidx < 0)
+                                    continue;
+                                const auto& matrices = record.state.record.alternatives[vidx].matrices;
+                                bool valid = true;
+                                bool matched = false;
+                                float nearest = std::numeric_limits<float>::infinity();
+                                int nearest_group = -1;
+                                for (std::size_t bi = 0; bi < hit_boxes.size(); ++bi) {
+                                    const auto& box = hit_boxes[bi];
+                                    auto matrix = matrices[bi];
+                                    if (!(box.radius > 0.0f))
+                                        matrix = compose(matrix, hitbox_rotation(box.rotation, runtime.trigonometry));
+                                    if (!resolver_runtime::valid_hitbox_matrix(matrix)) {
+                                        valid = false;
+                                        break;
+                                    }
+                                    RageTrace trace{};
+                                    if (runtime.engine.clip_hitbox(hit_ray, box, matrix, trace) < 0)
+                                        continue;
+                                    const float frac = trace.start_solid ? 0.0f : trace.fraction;
+                                    if (std::isfinite(frac) && frac >= 0.0f && frac <= 1.0f && frac < nearest) {
+                                        nearest = frac;
+                                        nearest_group = box.hitgroup;
+                                    }
+                                }
+                                if (valid) {
+                                    hit_valid_mask |= 1u << candidate;
+                                    matched = (nearest_group == actual_group);
+                                    if (matched)
+                                        hit_matched_mask |= 1u << candidate;
+                                }
+                            }
+                        }
+                    }
+                    const auto shot_key =
+                        rage::ResolverFeedbackGuard::key(record.words[1], record.words[5]);
+                    const auto shot_identity = feedback_identity(target, record);
+                    const ResolverPlayerId shot_player_id{
+                        shot_identity.target, shot_identity.handle, shot_identity.generation};
+                    const auto shot_phase = state.resolver_feedback.shot_phase(shot_key).value_or(
+                        target.resolver_state.phase_for_tick(shot_player_id, pose.simulation_tick));
+                    target.resolver_state.on_hit(
+                        shot_player_id, pose.resolver_index, shot_phase, pose.resolver_mode,
+                        hit_valid_mask, hit_matched_mask,
+                        target.resolver_state.is_jittering(shot_player_id) ||
+                            target.yaw_sequence.any_jitter());
+                }
             }
             const auto decision = check.rejection ? "hurt_skipped" : check.history_only ? "hurt_recorded" : "hurt_applied";
             const auto reason = check.rejection ? check.rejection : check.history_only ? check.history_only : "ok";
             log_resolver_decision(state, runtime, shot, decision, reason, check.attempt, check.health);
         } else if (!(shot.flags() & 0x20U) && relevant_death(shot) && !last_impact) {
-            log_resolver_decision(state, runtime, shot, "skipped", "death_without_impact");
-            notify_miss(state, shot, 0, runtime);
+            rage::MissDiagnostics death_diag{};
+            death_diag.stage = rage::MissDiagStage::death_before_impact;
+            death_diag.target_died_same_tick = target_death(shot);
+            log_resolver_decision(state, runtime, shot, "skipped", "death_without_impact",
+                                  -1, -1, nullptr,
+                                  death_diag.target_died_same_tick
+                                      ? "target died before bullet_impact"
+                                      : "local death before bullet_impact");
+            notify_miss(state, shot, 0, runtime, false, false, {}, death_diag);
         } else if (!(shot.flags() & 0x20U)) {
             rage::ShotOriginLog origin_log;
             if (state.shot_log.enabled()) {
@@ -1168,14 +1512,41 @@ void reconcile_shot_feedback_body(ShotFeedbackState& state, ShotFeedbackRuntime&
                     matched_packet ? &snapshot.origin : nullptr, impact_origin_used ? &origin : nullptr,
                     packet_origin_used, has_snapshot && !matched_packet);
             }
+            const bool valid_impacts = first_impact && last_impact &&
+                (first_impact == last_impact ||
+                 length(difference(origin, saved_origin)) <= rage::shot_origin_mismatch_threshold);
+            float dir_delta_sq = std::numeric_limits<float>::infinity();
+            float dir_delta_deg = -1.0f;
+            if (direction_argument && has_snapshot) {
+                dir_delta_sq = distance_squared_zyx(difference(direction, snapshot.direction));
+                if (std::isfinite(dir_delta_sq) && dir_delta_sq >= 0.0f) {
+                    const float chord = std::sqrt(dir_delta_sq);
+                    dir_delta_deg = float(2.0 * std::asin(std::clamp(double(chord) * 0.5, 0.0, 1.0)) *
+                                          57.29577951308232);
+                }
+            }
+            const bool dir_matches = direction_argument && has_snapshot && dir_delta_sq < 0.0001f;
+            rage::MissDiagnostics ray_diag{};
+            ray_diag.stage = rage::MissDiagStage::classified_ray;
+            ray_diag.confirmed_impact = first_impact && last_impact;
+            ray_diag.batch_isolated = belongs_to_batch;
+            ray_diag.has_fire_packet = has_snapshot;
+            ray_diag.matched_packet = matched_packet;
+            ray_diag.target_died_same_tick = target_death(shot);
+            ray_diag.any_hurt_in_batch = count_events(events::ShotEventKind::hurt) > 0;
+            ray_diag.valid_impacts = valid_impacts;
+            ray_diag.packet_origin_used = packet_origin_used;
+            ray_diag.direction_matches_packet = dir_matches;
+            ray_diag.direction_delta_deg = dir_delta_deg;
+            ray_diag.origin_shift_units = length(difference(origin, saved_origin));
             classify_shot_ray_body(state, record, origin_argument, direction_argument, runtime,
                                    values, first_impact && last_impact, origin_log,
-                                   matched_packet && !relevant_death(shot) && !count_events(events::ShotEventKind::hurt) &&
-                                       first_impact == last_impact && !packet_origin_used &&
-                                       direction_argument && distance_squared_zyx(difference(
-                                           direction, snapshot.direction)) < 0.0001f,
+                                   matched_packet && !ray_diag.target_died_same_tick &&
+                                       !ray_diag.any_hurt_in_batch && valid_impacts &&
+                                       !packet_origin_used && dir_matches,
                                    last_impact ? length(difference(
-                                       vector_words(last_impact->payload.data()), origin)) : 0.0f);
+                                       vector_words(last_impact->payload.data()), origin)) : 0.0f,
+                                   ray_diag);
         }
         erase_shot(state, 0);
     }

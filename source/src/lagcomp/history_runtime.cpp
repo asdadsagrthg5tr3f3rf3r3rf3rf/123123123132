@@ -1,4 +1,6 @@
 #include "skeet/lagcomp/history_runtime.hpp"
+#include "skeet/misc/render_diag.hpp"
+#include "skeet/lagcomp/defensive_timing.hpp"
 #include "skeet/lagcomp/extrapolated_record.hpp"
 #include "skeet/lagcomp/packet_capture.hpp"
 #include "skeet/lagcomp/packet_direction.hpp"
@@ -242,7 +244,7 @@ void PlayerHistoryRecordingRuntime::publish_record(client::PlayerState& owner, v
     // These builders mutate live poses, flags and shared engine timing. Staging
     // only isolates their OUTPUT, not those inputs. Keep capture/build on the
     // recording thread until the engine-facing builders are fully detached.
-    (void)corrected_pose_installed;
+    pending.corrected_pose = corrected_pose_installed;
     (void)queue;
     {
         try {
@@ -266,6 +268,9 @@ void PlayerHistoryRecordingRuntime::commit_pending() {
             bindings_.records, pending.refresh_fallback);
         if (!slot.record)
             continue;
+        if (slot.kind == HistoryCaptureKind::inserted)
+            owner.recorded_poses[owner.history.first] = {pending.result.generation,
+                record.header.simulation_tick, record.header.receive_tick, pending.corrected_pose, true};
         owner.attempt_confidence.observe(owner.history_continuity.generation,
             record.header.simulation_tick,
             resolver_runtime::AttemptConfidence::motion_class(
@@ -288,28 +293,43 @@ void PlayerHistoryRecordingRuntime::record_players(void* local, HistoryRecording
         return;
     struct RecordingGuard {
         std::atomic_flag& flag;
-        ~RecordingGuard() { flag.clear(std::memory_order_release); }
-    } guard{recording_};
+        std::uint64_t start_qpc;
+        ~RecordingGuard() {
+            auto& diag = misc::render_diag();
+            diag.history_calls.fetch_add(1, std::memory_order_relaxed);
+            diag.history_qpc.fetch_add(misc::RenderDiag::now_qpc() - start_qpc,
+                                       std::memory_order_relaxed);
+            flag.clear(std::memory_order_release);
+        }
+    } guard{recording_, misc::RenderDiag::now_qpc()};
     pending_count_ = 0;
     const auto& b = bindings_;
-    const auto reset_all = [&] {
-        for (unsigned slot = 0; slot < 64; ++slot)
-            if (auto* owner = b.players.find(slot))
-                owner->reset_history(b.records);
-    };
     // Freeze history clocks for this invocation, before per-player engine calls.
     const auto frame_clock = b.globals.history_clock;
     const auto frame_time = b.globals.current_time;
     const auto interval = b.entity.interval, receive_interval = b.entity.receive_interval;
-    if (!local || !std::isfinite(frame_time) || !std::isfinite(interval) || interval <= 0 ||
-        !std::isfinite(receive_interval) || receive_interval <= 0 ||
-        frame_clock == std::numeric_limits<std::int32_t>::min()) {
-        reset_all();
+    HistoryResetContext context{};
+    if (have_frame_clock_)
+        context.previous = HistoryClocks{last_frame_clock_, last_frame_time_};
+    context.current = HistoryClocks{frame_clock, frame_time};
+    const auto reset_all = [&](const char* reason) {
+        for (unsigned slot = 0; slot < 64; ++slot)
+            if (auto* owner = b.players.find(slot))
+                owner->reset_history(b.records, reason, context);
+    };
+    const char* invalid = nullptr;
+    if (!local) invalid = "no_local_player";
+    else if (!std::isfinite(frame_time)) invalid = "invalid_real_time";
+    else if (!std::isfinite(interval) || interval <= 0) invalid = "invalid_interval";
+    else if (!std::isfinite(receive_interval) || receive_interval <= 0) invalid = "invalid_receive_interval";
+    else if (frame_clock == std::numeric_limits<std::int32_t>::min()) invalid = "invalid_server_tick";
+    if (invalid) {
+        reset_all(invalid);
         have_frame_clock_ = false;
         return;
     }
-    if (have_frame_clock_ && (frame_clock < last_frame_clock_ || frame_time < last_frame_time_))
-        reset_all();
+    const auto rollback = context.previous ?
+        history_clock_rollback(*context.previous, *context.current) : nullptr;
     have_frame_clock_ = true;
     last_frame_clock_ = frame_clock;
     last_frame_time_ = frame_time;
@@ -321,8 +341,12 @@ void PlayerHistoryRecordingRuntime::record_players(void* local, HistoryRecording
         b.entity.set_absolute_angles, b.entity.set_absolute_origin, b.entity.set_collision_bounds,
         b.entity.transform_override};
     const auto receive_tick = sample_receive_tick(entity.engine, receive_interval);
-    if (receive_tick == std::numeric_limits<std::int32_t>::min()) {
-        reset_all();
+    if (receive_tick != std::numeric_limits<std::int32_t>::min())
+        context.receive_tick = receive_tick;
+    if (rollback)
+        reset_all(rollback);
+    if (!context.receive_tick) {
+        reset_all("invalid_receive_tick");
         return;
     }
     auto* const player_table = b.globals.adjustments.settings_base();
@@ -349,46 +373,52 @@ void PlayerHistoryRecordingRuntime::record_players(void* local, HistoryRecording
         prune_packet_samples(timeline, frame_clock, interval);
         owner.native.field_238 = timeline.packet_count;
         std::array<std::byte, 0x158> information;
-        if (!player || !engine::invoke<bool>(player, 158) ||
-            !engine::invoke<bool>(b.configuration.engine, 8, index, information.data()) ||
-            std::to_integer<unsigned>(information[0x13D]) ||
-            engine::invoke<bool>(static_cast<std::byte*>(player) + 8, 9)) {
-            owner.reset_history(b.records);
-            continue;
-        }
-        if (read<std::uint8_t>(player, b.prelude.life_state_9d920e35) ||
-            read<std::uint8_t>(player, b.prelude.suppressed_cde290d2)) {
-            owner.reset_history(b.records);
+        const char* rejection = nullptr;
+        if (!player) rejection = "missing_entity";
+        else if (!engine::invoke<bool>(player, 158)) rejection = "not_player";
+        else if (!engine::invoke<bool>(b.configuration.engine, 8, index, information.data()))
+            rejection = "player_info_failed";
+        else if (std::to_integer<unsigned>(information[0x13D])) rejection = "player_info_excluded";
+        else if (engine::invoke<bool>(static_cast<std::byte*>(player) + 8, 9)) rejection = "dormant";
+        else if (read<std::uint8_t>(player, b.prelude.life_state_9d920e35)) rejection = "life_state";
+        else if (read<std::uint8_t>(player, b.prelude.suppressed_cde290d2)) rejection = "suppressed";
+        if (rejection) {
+            owner.reset_history(b.records, rejection, context);
             continue;
         }
         const auto handle = *engine::invoke<const std::uint32_t*>(player, 2);
-        if (owner.history_continuity.active &&
-            (owner.history_continuity.entity != reinterpret_cast<std::uintptr_t>(player) ||
-             owner.history_continuity.handle != handle))
-            owner.reset_history(b.records);
+        if (owner.history_continuity.active) {
+            if (owner.history_continuity.entity != reinterpret_cast<std::uintptr_t>(player))
+                owner.reset_history(b.records, "entity_changed", context);
+            else if (owner.history_continuity.handle != handle)
+                owner.reset_history(b.records, "handle_changed", context);
+        }
         auto frame = prepare_cached_history_frame(owner, b.records, player, index == local_index,
-                                                  entity, b.prelude, &receive_tick);
+                                                  entity, b.prelude, &receive_tick, context);
         if (!frame.ready) {
-            owner.reset_history(b.records);
+            owner.reset_history(b.records, frame.rejection, context);
             continue;
         }
         // Preparation can restore simulation time. Observe the tick that will
         // actually be published, not the incoming value before restoration.
         auto continuity = owner.history_continuity;
+        const char* segment_reason = nullptr;
         const auto observation = continuity.observe_frame(
             reinterpret_cast<std::uintptr_t>(player), handle, receive_tick, frame.ticks, interval,
-            read<Vector>(player, entity.offsets.origin));
+            read<Vector>(player, entity.offsets.origin), &segment_reason);
         if (observation == HistoryObservation::rejected) {
             owner.yaw_sequence.clear();
             continue;
         }
-        if (observation == HistoryObservation::new_segment)
-            owner.reset_history(b.records);
+        if (observation == HistoryObservation::new_segment) {
+            auto segment = context;
+            segment.simulation_tick = frame.ticks.last;
+            owner.reset_history(b.records, segment_reason, segment);
+        }
         owner.history_continuity = continuity;
         const bool visual_rollback = observation == HistoryObservation::visual_rollback;
         const bool new_history_sample = observation == HistoryObservation::advanced ||
                                         observation == HistoryObservation::new_segment;
-        const auto max_yaw = maximum_yaw(frame.animation_state);
         const auto old_index = owner.native.resolver_index;
         const auto receive = receive_tick;
         std::uint32_t flags = read<std::int32_t>(&owner.native, 0x1A4) == receive ||
@@ -444,8 +474,14 @@ void PlayerHistoryRecordingRuntime::record_players(void* local, HistoryRecording
                                              b.globals.adjustments,
                                              b.targeting.offsets};
         const bool enemy = rage::target_is_enemy(targeting, player);
-        if (enemy && !visual_rollback)
+        if (enemy && !visual_rollback) {
+            const ResolverPlayerId player_id{
+                index > 0 ? std::uint32_t(index) : 0u, handle, owner.history_continuity.generation};
             owner.yaw_sequence.observe(frame.ticks.last, owner.native.reference_yaw);
+            owner.resolver_state.observe_yaw(player_id, frame.ticks.last,
+                                             owner.native.reference_yaw, (flags & 4u) != 0,
+                                             entity.interval);
+        }
         const auto current_layers = read<std::array<AnimationLayerState, 13>>(&owner.native, 0x2FC);
         const auto previous_layers =
             read<std::array<AnimationLayerState, 13>>(&owner.native, 0x468);
@@ -454,6 +490,39 @@ void PlayerHistoryRecordingRuntime::record_players(void* local, HistoryRecording
         // Comparing those two on every pass would replay the same layer change.
         const bool visual_layers_changed = !owner.has_published_animation_layers ||
             history_animation_layers_changed(previous_layers, owner.published_animation_layers);
+        const bool defensive_packet_event =
+            new_history_sample ||
+            (visual_rollback &&
+             (visual_layers_changed || !owner.defensive_lag.has_highest_sim_tick ||
+              owner.defensive_lag.last_receive_tick != receive_tick));
+        if (enemy && defensive_packet_event) {
+            const AliveLoopSample previous_alive{
+                read<float>(&owner.native, 0x448),
+                read<float>(&owner.native, 0x444),
+                read<std::int32_t>(&owner.native, 0x434)};
+            const AliveLoopSample current_alive{
+                read<float>(&owner.native, 0x5B4),
+                read<float>(&owner.native, 0x5B0),
+                read<std::int32_t>(&owner.native, 0x5A0)};
+            const auto live_origin = read<Vector>(player, entity.offsets.origin);
+            const auto live_velocity = read<Vector>(player, entity.offsets.velocity);
+            const auto live_flags =
+                read<std::uint32_t>(player, b.velocity.reconstruction.fields.player_flags);
+            const bool has_prev = owner.history.count != 0;
+            const auto prev_origin = has_prev ? owner.history.at(0).header.origin : live_origin;
+            const auto prev_velocity =
+                has_prev ? owner.history.at(0).header.velocity : live_velocity;
+            const auto prev_flags =
+                has_prev ? owner.history.at(0).header.player_flags : live_flags;
+            owner.defensive_lag.observe(
+                previous_alive, current_alive, frame.ticks.last, receive_tick,
+                live_origin, prev_origin, live_velocity, prev_velocity,
+                live_flags, prev_flags, has_prev, entity.interval);
+            if (visual_rollback && owner.defensive_lag.tickbase_shift_active && owner.history.count) {
+                owner.native.flags |= 0x200u;
+                write(&owner.native, 0x1D8, receive_tick);
+            }
+        }
         const auto animation_enabled =
             read<std::uint8_t>(player, b.fields.animation_enabled_8481ea04);
         const auto cached_enabled = read<std::uint8_t>(&owner.native, 0x17C);
@@ -514,6 +583,7 @@ void PlayerHistoryRecordingRuntime::record_players(void* local, HistoryRecording
         const bool force_body_yaw = player_table[table_offset + 5] != 0;
         const bool resolver_enabled = *b.configuration.resolver_enabled != 0;
         const bool correct_record = enemy && (resolver_enabled || force_body_yaw);
+        owner.correction_required = correct_record;
         bool record_published = false;
         const auto simulation_time = float(frame.ticks.last) * entity.interval;
         const auto last_animation_time = frame.animation_state
@@ -528,7 +598,8 @@ void PlayerHistoryRecordingRuntime::record_players(void* local, HistoryRecording
         const bool update_visual = finite_angles && animation::remote_animation_update_needed(
             animation_enabled != cached_enabled, visual_layers_changed, frame.ticks.count,
             simulation_time, last_animation_time, eye_angles_changed);
-        if (new_history_sample || visual_layers_changed || eye_angles_changed || visual_rollback) {
+        if (script::diagnostics::animation_enabled() &&
+            (new_history_sample || visual_layers_changed || eye_angles_changed || visual_rollback)) {
             char trace[384];
             std::snprintf(trace, sizeof trace,
                 "id=%u frame=%d sim=%.6f last=%.6f ticks=%d live=%u cached=%u layers=%d update=%d eye=%.3f net=%.3f pitch=%.3f rollback=%d",
@@ -565,6 +636,7 @@ void PlayerHistoryRecordingRuntime::record_players(void* local, HistoryRecording
                 publication_source.atan2, &receive_tick};
             if (!frame.animation_state) {
                 owner.has_published_eye_angles = false;
+                owner.has_resolver_animation_state = false;
                 const auto previous =
                     read<std::uint8_t>(player, b.fields.animation_enabled_8481ea04);
                 write(player, b.fields.animation_enabled_8481ea04,
@@ -603,8 +675,17 @@ void PlayerHistoryRecordingRuntime::record_players(void* local, HistoryRecording
                     capture_history_velocity(owner, player,
                                              {entity, physics, b.velocity.maximum_velocity_convar,
                                               b.velocity.landing_limit_convar, &receive_tick});
+                    void* const resolver_seed_state =
+                        (correct_record && owner.has_resolver_animation_state &&
+                         owner.resolver_animation_source == frame.animation_state &&
+                         owner.resolver_animation_generation == owner.history_continuity.generation)
+                            ? static_cast<void*>(owner.resolver_animation_state.data())
+                            : frame.animation_state;
+                    const auto resolved_max_yaw = maximum_yaw(resolver_seed_state);
+                    const float resolved_fraction =
+                        resolver_seed_state ? read<float>(resolver_seed_state, 0x11C) : fraction;
                     const auto seed = prepare_history_animation(
-                        owner, player, frame.animation_state, frame.ticks.count, flags, entity,
+                        owner, player, resolver_seed_state, frame.ticks.count, flags, entity,
                         p.fields.player_flags);
                     const auto& resolver_source = b.resolver;
                     const HistoryResolverUpdateBindings resolver{
@@ -625,13 +706,15 @@ void PlayerHistoryRecordingRuntime::record_players(void* local, HistoryRecording
                         physics,
                         resolver_source.animation,
                         resolver_source.environment};
-                    const HistoryResolverInput input{old_index, max_yaw, fraction, table_offset};
+                    const HistoryResolverInput input{old_index, resolved_max_yaw, resolved_fraction,
+                                                     table_offset};
                     if (correct_record) {
                         const std::uint8_t saved_reset = b.globals.animation_reset
                                                             ? *b.globals.animation_reset : 0;
                         {
-                            HistoryRecordAnimationScope corrected(player, frame.animation_state,
-                                                                 entity, b.animation_allocator);
+                            HistoryRecordAnimationScope corrected(
+                                player, frame.animation_state, entity, b.animation_allocator,
+                                resolver_seed_state);
                             const auto result = update_history_resolver(
                                 owner, player, corrected.state(), seed, frame.ticks, shot, flags,
                                 input, scratch.resolver, resolver);
@@ -639,6 +722,7 @@ void PlayerHistoryRecordingRuntime::record_players(void* local, HistoryRecording
                                 owner, player, corrected.state(), frame.ticks.last, frame.ticks.count,
                                 result.speed_fraction, result.animation_publish_layer_weight,
                                 flags, saved, publication);
+                            corrected.commit(owner);
                             set_absolute_origin(player, saved.absolute_origin, entity);
                             // Finish the record and all its matrices while the corrected pose is live.
                             publish_record(owner, player, frame, active, enemy, changed, flags,
@@ -651,6 +735,7 @@ void PlayerHistoryRecordingRuntime::record_players(void* local, HistoryRecording
                         b.globals.frame_time = entity.interval;
                         set_absolute_origin(player, read<Vector>(player, entity.offsets.origin), entity);
                     } else {
+                        owner.has_resolver_animation_state = false;
                         const auto result = update_history_resolver(
                             owner, player, frame.animation_state, seed, frame.ticks, shot, flags,
                             input, scratch.resolver, resolver);

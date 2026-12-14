@@ -1,3 +1,4 @@
+#include "skeet/rage/reliable_records.hpp"
 #include "skeet/rage/pending_shot_publication.hpp"
 #include "skeet/rage/feedback_owner.hpp"
 #include "skeet/rage/command_owner.hpp"
@@ -115,12 +116,17 @@ void process_rage_command(CommandOwner& owner, client::CommandFrame& original, v
     TargetBatch batch;
     // A missing single selection jumps directly to54908, bypassing the
     // completion traversal, job drain and per-player cleanup.
-    if (acquired)
+    const bool hit_first = use_hit_priority(frame);
+    if (acquired && hit_first)
+        batch = collect_target_candidates(storage.candidates, state.completed, state.flags,
+                                          state.target_mask, true);
+    else if (acquired)
         batch = rank_completed_target_candidates(storage.candidates, state.completed, state.flags,
                                                  state.target_mask, scanner.targeting);
     const FinalTargetContextBindings final_target{scanner, owner.final_target.current_bone_counter,
                                                   owner.settings_menu, owner.final_target.jobs};
-    auto choice = select_acquired_target_for_shot(batch, storage, frame, state, final_target);
+    auto choice = select_acquired_target_for_shot(batch, storage, frame, state, final_target,
+        single ? current.single.records : current.multiple.records, owner.post_firing.tick_correction);
     const auto evaluated_origin = frame.origin_dc;
     const auto previous_marker = owner.preamble.selected_marker;
     const auto previous_scheduler = owner.preamble.scheduler_flags;
@@ -279,7 +285,7 @@ void process_rage_command(CommandOwner& owner, client::CommandFrame& original, v
         }
         accuracy_valid = accuracy_valid && std::isfinite(frame.spread_d0) && frame.spread_d0 >= 0 &&
             std::isfinite(frame.inaccuracy_c4) && frame.inaccuracy_c4 >= 0;
-        if (accuracy_valid && (state.flags & 0x10U)) {
+        if (accuracy_valid && (hit_first || (state.flags & 0x10U))) {
             const SpreadParameters parameters{std::uint32_t(frame.weapon_id_d8), std::int32_t(frame.field_b0),
                 frame.spread_d0, frame.inaccuracy_c4, frame.weapon_field_100, frame.pellet_count_19c,
                 owner.preamble.shotgun_patterns, frame.weapon_kind_124};
@@ -302,18 +308,20 @@ void process_rage_command(CommandOwner& owner, client::CommandFrame& original, v
             validate_acquired_shot(candidate, evaluation, frame, records,
                                    owner.post_firing.tick_correction, final_tick) &&
             selected_command.tick == final_tick;
-        if (accepted && (frame.origin_dc != evaluated_origin || (state.flags & 0x10U))) {
+        if (accepted && (hit_first || frame.origin_dc != evaluated_origin || (state.flags & 0x10U))) {
             auto scan = scanner;
             scan.origin = frame.origin_dc;
             const FinalTargetContextBindings final{scan, owner.final_target.current_bone_counter,
                                                     owner.settings_menu, owner.final_target.jobs};
             float chance = 1.0f;
             accepted = scan_detail::wall_path_allows_shot(scan, candidate, evaluation.record,
-                std::bit_cast<std::int32_t>(evaluation.settings.words[5]));
-            if (accepted && (state.flags & 0x10U) &&
-                !(frame.weapon_id_d8 == 64 && (frame.flags & 0x40U)))
+                std::bit_cast<std::int32_t>(evaluation.settings.words[5]), hit_first);
+            if (accepted && (hit_first || ((state.flags & 0x10U) &&
+                !(frame.weapon_id_d8 == 64 && (frame.flags & 0x40U)))))
                 accepted = evaluate_final_target(frame, state, candidate, evaluation,
                                                   state.flags, final, chance);
+            if (hit_first && (!std::isfinite(chance) || chance <= 0.f || chance > 1.f))
+                accepted = false;
             if (accepted)
                 candidate.primary.chance = chance;
         }

@@ -9,8 +9,7 @@ struct BufferedShotRepairBindings {
     BufferedShotRepairBindings(CommandOwner* fixture) noexcept : source(fixture) {}
     BufferedShotRepairBindings(RuntimeOwner& live) noexcept : source(&live) {}
 };
-// Native43402BA2 supplies sixteen in-object pointer slots. Candidate grouping
-// appends only while the begin pointer still aliases that inline storage.
+// Source scratch keeps all completed records until the final chance comparison.
 struct BufferedShotRepairScratch {
     TargetBatch candidates;
     bool inline_storage = true;

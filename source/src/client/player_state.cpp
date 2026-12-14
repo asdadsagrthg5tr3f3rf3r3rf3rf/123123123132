@@ -63,12 +63,25 @@ void PlayerState::publish_history() noexcept {
             native.native_history_links[index] = static_cast<std::uint32_t>(
                 reinterpret_cast<std::uintptr_t>(history.records[index]));
 }
-void PlayerState::reset_history(lagcomp::LagRecordPool& pool) {
+void PlayerState::reset_history(lagcomp::LagRecordPool& pool, const char* reason,
+                                const lagcomp::HistoryResetContext& context) {
     lagcomp::clear_history_records(history, pool);
+    const auto previous = history_continuity.generation;
     history_continuity.invalidate();
+    recorded_poses = {};
+    correction_required = false;
+    history_resets.record({reason, previous, history_continuity.generation,
+                           history_continuity.receive_tick, history_continuity.simulation_tick, context});
+    defensive_lag.reset();
     yaw_sequence.clear();
+    attempt_confidence = {};
+    resolver_state.reset();
+    movement_confidence = {};
     has_published_animation_layers = false;
     has_published_eye_angles = false;
+    has_resolver_animation_state = false;
+    resolver_animation_source = nullptr;
+    resolver_animation_generation = 0;
     fallback = {};
     fallback.header.receive_tick = -1;
     native.flags &= ~0x100u;

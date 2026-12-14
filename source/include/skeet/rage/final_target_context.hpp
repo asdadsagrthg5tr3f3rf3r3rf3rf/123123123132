@@ -16,6 +16,7 @@ struct FinalTargetContextBindings {
     const ui::SettingsMenuValues& settings_menu; // live Multithreading434683FC
     engine::JobDispatcher* jobs;
     const std::array<RageSpreadSample, 128>* samples = nullptr;
+    bool comparing_records = false;
 };
 // Complete engine-input owner4341B4C2. Call lazily for each attempted point,
 // including promotions: bypass precedes entity lookup, then the bullet/basis,

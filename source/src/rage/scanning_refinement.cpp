@@ -9,7 +9,8 @@
 
 namespace skeet::rage::scan_detail {
 bool wall_path_allows_shot(const ScanContext& context, const TargetCandidate& candidate,
-                           const lagcomp::LagRecord& record, std::int32_t minimum_damage) {
+                           const lagcomp::LagRecord& record, std::int32_t minimum_damage,
+                           bool verify_pose) {
     const auto delta = rage_point_detail::subtract(candidate.primary.position, context.origin);
     if (delta == RageVector{} ||
         !std::all_of(delta.begin(), delta.end(), [](float axis) { return std::isfinite(axis); }))
@@ -22,8 +23,9 @@ bool wall_path_allows_shot(const ScanContext& context, const TargetCandidate& ca
     BallisticTrace trace;
     context.ballistics.trace_ray({{context.origin, delta, true}, mask, filter.kind, &filter,
                                   context.source, 0}, trace);
-    if (trace.fraction == 1.0f && !trace.start_solid && !trace.all_solid)
-        return true;
+    const bool clear = trace.fraction == 1.0f && !trace.start_solid && !trace.all_solid;
+    if (clear && !verify_pose) return true;
+    if (verify_pose && teammate_blocks(context, candidate.primary.position)) return false;
     if (trace.start_solid || trace.all_solid || !context.weapon)
         return false;
 
@@ -42,6 +44,20 @@ bool wall_path_allows_shot(const ScanContext& context, const TargetCandidate& ca
     if (!hit.found || hit.hitgroup != candidate.primary.hitgroup)
         return false;
 
+    if (verify_pose) {
+        if (local.hitboxes.size() < 19 || hit.hitbox != candidate.primary.hitbox) return false;
+        if (record.header.flags & 0x80U) {
+            if (!(candidate.primary.flags & 1U)) return false;
+            for (std::size_t i = 0; i < geometry.alternatives.size(); ++i)
+                geometry.alternatives[i] = prepare_rage_scan_hitboxes(
+                    local.hitboxes, record.alternatives[i].matrices, context.trigonometry);
+            auto direction = hit.direction;
+            for (float& axis : direction) axis *= bullet.range;
+            if (!geometry.is_point_safe({context.origin, direction}, hit.hitgroup, 0.f, context.box_clipper))
+                return false;
+        }
+        if (clear) return true;
+    }
     filter.require_confirmed_path = true;
     if (trace_ballistic_bullet(context.ballistics, context.source, context.origin, hit.position,
                               filter, bullet) <= 0)
@@ -60,6 +76,19 @@ void refine(const ScanContext& context, const ScanPolicy& policy, std::int32_t h
     const auto reference = point.reference_position;
     const auto damage = point.damage;
     const auto shots = rage_detail::shots_to_kill(health, damage);
+    const bool enforce_safe = (point.flags & 1U) != 0;
+    const float safe_multiplier =
+        enforce_safe ? minimum_multiplier(policy, health, damage, point.hitgroup, context.weapon_id)
+                     : 0.0f;
+    const auto point_remains_safe = [&](const ProjectedPoint& candidate_hit, float range) {
+        if (!enforce_safe)
+            return true;
+        const RageVector scaled{candidate_hit.direction[0] * range,
+                                candidate_hit.direction[1] * range,
+                                candidate_hit.direction[2] * range};
+        return geometry.is_point_safe({context.origin, scaled}, candidate_hit.hitgroup,
+                                      safe_multiplier, context.box_clipper);
+    };
     float fraction = 0.5f;
     auto reference_damage = point.reference_damage;
     bool interpolate = rage_detail::shots_to_kill(health, reference_damage) == shots;
@@ -78,7 +107,8 @@ void refine(const ScanContext& context, const ScanPolicy& policy, std::int32_t h
             bool keep = false;
             if (hit.found &&
                 rage_detail::hitgroup_multipliers[std::uint32_t(hit.hitgroup) & 15U] >=
-                    rage_detail::hitgroup_multipliers[std::uint32_t(point.hitgroup) & 15U]) {
+                    rage_detail::hitgroup_multipliers[std::uint32_t(point.hitgroup) & 15U] &&
+                point_remains_safe(hit, bullet.range)) {
                 anti_aim::TargetTraceFilter native_filter(context.trace_filter_vtable,
                                                           context.trace_entities, 0x600400bU,
                                                           0x600400bU, 1.0f);
@@ -115,7 +145,8 @@ void refine(const ScanContext& context, const ScanPolicy& policy, std::int32_t h
         for (std::size_t axis = 0; axis != 3; ++axis)
             trial_point[axis] = (original[axis] - reference[axis]) * fraction + reference[axis];
         const auto trial = project(context, geometry, trial_point, bullet.range);
-        if (trial.found && trial.hitgroup == point.hitgroup) {
+        if (trial.found && trial.hitgroup == point.hitgroup &&
+            point_remains_safe(trial, bullet.range)) {
             point.position = trial_point;
             point.hitbox = trial.hitbox;
             point.descriptor_weight *= fraction;

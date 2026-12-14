@@ -1,3 +1,4 @@
+#include "skeet/rage/reliable_records.hpp"
 #include "skeet/rage/targeting_commit.hpp"
 #include "skeet/menu/misc_menu.hpp"
 #include "skeet/engine/interface_call.hpp"
@@ -413,9 +414,13 @@ bool evaluate_target_hitchance_impl(FinalHitchanceContext& context,
         producer ? final_target_detail::select_studio_hitbox(context, *producer, candidate, record)
                  : (candidate.primary.flags & 1U) && (record.header.flags & 0x80U) &&
                        context.local_hitboxes[std::size_t(candidate.primary.hitbox)].radius > 0.0f;
+    if (producer && !producer->selected_descriptor) return false;
+    const bool hit_first = producer && use_hit_priority(producer->frame);
+    if (hit_first && (record.header.flags & 0x80U) && !safe) return false;
     const auto plan = plan_final_hitchance(
         safe, minimum_chance, context.context_flags, candidate.entity_index,
         producer ? producer->state.previous_targets : context.previous_targets);
+    std::vector<RageScanHitbox> primary;
     std::array<std::vector<RageScanHitbox>, 3> geometry;
     RageResolverHitboxes hypotheses;
     float minimum_multiplier = 0, base_damage = 0;
@@ -428,32 +433,36 @@ bool evaluate_target_hitchance_impl(FinalHitchanceContext& context,
             const auto info = context.ballistics.entity_info(context.target);
             base_damage = hitgroup_damage_scale(info.armor, info.helmet, candidate.primary.hitgroup,
                                                 bullet.weapon_id, bullet.armor_ratio);
-            minimum_multiplier =
-                rage_detail::hitgroup_multipliers[std::uint32_t(candidate.primary.hitgroup) & 15U];
-            const auto shots =
-                rage_detail::shots_to_kill(candidate.health, candidate.primary.damage);
-            const auto raw = float(candidate.primary.damage) / minimum_multiplier;
-            constexpr float multipliers[]{.75f, 1, 1.25f, 4};
-            for (const auto multiplier : multipliers) {
-                const auto damage = _mm_cvttss_si32(_mm_set_ss(multiplier * raw));
-                if (rage_detail::shots_to_kill(candidate.health, damage) <= shots) {
-                    minimum_multiplier = multiplier;
-                    break;
+            if (!hit_first) {
+                minimum_multiplier =
+                    rage_detail::hitgroup_multipliers[std::uint32_t(candidate.primary.hitgroup) & 15U];
+                const auto shots =
+                    rage_detail::shots_to_kill(candidate.health, candidate.primary.damage);
+                const auto raw = float(candidate.primary.damage) / minimum_multiplier;
+                constexpr float multipliers[]{.75f, 1, 1.25f, 4};
+                for (const auto multiplier : multipliers) {
+                    const auto damage = _mm_cvttss_si32(_mm_set_ss(multiplier * raw));
+                    if (rage_detail::shots_to_kill(candidate.health, damage) <= shots) {
+                        minimum_multiplier = multiplier;
+                        break;
+                    }
                 }
             }
         }
         // The native consumer prepares the primary set before the three
         // resolver sets, retaining its engine descriptor and matrix ordering.
-        const auto primary =
+        primary =
             producer ? final_target_detail::hitbox_geometry(context, *producer, record.matrices)
                      : prepare_rage_scan_hitboxes(context.local_hitboxes, record.matrices,
                                                   context.trigonometry);
+        if (hit_first && primary.size() != record.matrices.size()) return false;
         for (std::size_t i = 0; i != 3; ++i) {
             geometry[i] = producer ? final_target_detail::hitbox_geometry(
                                          context, *producer, record.alternatives[i].matrices)
                                    : prepare_rage_scan_hitboxes(context.local_hitboxes,
                                                                 record.alternatives[i].matrices,
                                                                 context.trigonometry);
+            if (hit_first && geometry[i].size() != primary.size()) return false;
             hypotheses[i] = geometry[i];
         }
     } else {
@@ -483,6 +492,7 @@ bool evaluate_target_hitchance_impl(FinalHitchanceContext& context,
                                context.direction_filter,
                                context.projected_filter,
                                producer ? &producer->bindings : nullptr};
+    if (safe && hit_first) input.primary = primary;
     const auto result =
         context.settings_menu.multithreading
             ? evaluate_final_hitchance_parallel(context.ballistics, input, context.samples, plan,

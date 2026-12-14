@@ -1,3 +1,4 @@
+#include "skeet/rage/reliable_records.hpp"
 #include "skeet/lagcomp/command_history_window.hpp"
 #include "skeet/rage/acquisition.hpp"
 #include "skeet/rage/preamble.hpp"
@@ -45,6 +46,13 @@ bool validate_acquired_shot(const TargetCandidate& candidate, const AcquisitionE
         !lagcomp::history_source_is_current(cached->history, live,
             evaluation.backtrack_audit.source_tick, evaluation.source_receive_tick))
         return false;
+    if (use_hit_priority(frame) &&
+        (evaluation.backtrack_audit.used_fallback_record || evaluation.extrapolated ||
+         evaluation.extrapolation_ticks != 0 ||
+         evaluation.backtrack_audit.source_tick != evaluation.requested_tick ||
+         !matches_recorded_pose(*cached, evaluation.source_record, evaluation.record,
+                                evaluation.requested_tick)))
+        return false;
     const float lerp = field<float>(&frame, 0x198);
     if (!std::isfinite(lerp) || !std::isfinite(tick_correction))
         return false;
@@ -84,11 +92,16 @@ void prepare_and_submit_target_records(PreambleState& state, PreambleResult& pre
 
     bool usable = false;
     if (lag_compensation_enabled) {
-        const auto* current = bindings.players.get(entity_index);
-        usable = target_history_is_usable(current->native, current->history, frame,
-                                           entity_index, bindings.interval);
+        const auto* current = bindings.players.find(entity_index);
+        usable = current && target_history_is_usable(current->native, current->history, frame,
+                                                       entity_index, bindings.interval);
     }
 
+    const bool hit_first = use_hit_priority(frame);
+    if (hit_first && (!usable || ticks.empty() || !cached.history_continuity.active ||
+                      cached.history_continuity.handle != target_handle ||
+                      cached.history_continuity.entity != reinterpret_cast<std::uintptr_t>(player)))
+        return;
     std::uint32_t options = (state.flags & 1U) ? 1U : 5U;
     if (state.flags & 8U)
         options |= 8U;
@@ -97,6 +110,8 @@ void prepare_and_submit_target_records(PreambleState& state, PreambleResult& pre
                                        : std::uint32_t(bindings.remembered_target_handle) & 0xFFFFU;
     if (!(frame.flags & 0x4000U) && entity_index != remembered_handle)
         options &= ~1U;
+
+    if (hit_first) options &= ~1U; // Never replace a recorded tick with a modeled pose.
 
     // Build the command window and its audit facts once per target, not once
     // per candidate. The previous implementation repeated the same history
@@ -113,6 +128,7 @@ void prepare_and_submit_target_records(PreambleState& state, PreambleResult& pre
 
     lagcomp::BacktrackRangeAudit common_audit{};
     common_audit.captured = true;
+    common_audit.hit_first = hit_first;
     common_audit.command_number = frame.command_number_ac;
     common_audit.lag_compensation_enabled = lag_compensation_enabled;
     common_audit.command_tick = preamble.command ? preamble.command->tick : -1;
@@ -143,9 +159,9 @@ void prepare_and_submit_target_records(PreambleState& state, PreambleResult& pre
                 if (record.simulation_tick < audit_window.ticks.first)
                     break;
                 ++common_audit.records_in_window;
-                if (common_audit.oldest_record_in_window < 0)
-                    common_audit.oldest_record_in_window = record.simulation_tick;
-                common_audit.newest_record_in_window = record.simulation_tick;
+                if (common_audit.newest_record_in_window < 0)
+                    common_audit.newest_record_in_window = record.simulation_tick;
+                common_audit.oldest_record_in_window = record.simulation_tick;
             }
             previous = origin;
         }
@@ -184,6 +200,7 @@ void prepare_and_submit_target_records(PreambleState& state, PreambleResult& pre
         const auto ordinal = state.evaluation_count;
         auto& candidate = storage.candidates[ordinal];
         auto& slot = storage.evaluations[ordinal];
+        if (hit_first) candidate = {};
         candidate.flags = 0;
         candidate.entity_index = entity_index;
         candidate.health = candidate_health;
@@ -202,6 +219,8 @@ void prepare_and_submit_target_records(PreambleState& state, PreambleResult& pre
         slot.selected_history = cached.history_continuity;
         slot.source_receive_tick = 0;
         slot.settings = settings;
+        slot.settings.hit_first = hit_first;
+        if (hit_first) slot.settings.words[5] = 1U;
 
         std::uint32_t output_flags = 0;
         if (!usable) {
@@ -255,7 +274,12 @@ void prepare_and_submit_target_records(PreambleState& state, PreambleResult& pre
                 continue;
             }
         }
-        if (audit_window.adaptive &&
+        if (hit_first && ((output_flags & 0x70U) || slot.extrapolation_ticks != 0 ||
+            !slot.selected_history.matches(cached.history_continuity) ||
+            !matches_recorded_pose(cached, slot.source_record, slot.record, slot.requested_tick,
+                                   &audit.corrected_pose)))
+            continue;
+        if ((hit_first || audit_window.adaptive) &&
             !audit_window.accepts_pose(slot.requested_tick, slot.record.header.simulation_tick)) {
             audit.selection.rejection =
                 slot.requested_tick != slot.record.header.simulation_tick
@@ -273,6 +297,7 @@ void prepare_and_submit_target_records(PreambleState& state, PreambleResult& pre
         audit.selection_succeeded = audit.used_fallback_record || audit.selection.accepted;
         slot.extrapolated = bindings.extrapolation.movement.rework && slot.extrapolation_ticks > 0;
         auto scan = slot.settings.scan_policy();
+        const bool original_additional = scan.additional_hypotheses;
         TargetRecordPolicy policy{{scan.hitboxes, slot.record.header.flags, 0, scan.prefer_body},
                                   initial_flags,
                                   scan.additional_hypotheses};
@@ -282,10 +307,20 @@ void prepare_and_submit_target_records(PreambleState& state, PreambleResult& pre
             break;
         }
         scan.hitboxes = policy.body.hitboxes;
+        if (hit_first && (slot.record.header.flags & 0x80U))
+            scan.hitboxes.safe |= scan.hitboxes.regular;
         if (bindings.clear_safe_neck)
             scan.hitboxes.safe &= ~0x200U;
         scan.prefer_body = policy.body.context_ready;
-        scan.additional_hypotheses = policy.delay_shot;
+        const bool target_jittering =
+            cached.yaw_sequence.any_jitter() ||
+            (cached.history_continuity.active &&
+             cached.resolver_state.matches_continuity(cached.history_continuity.handle,
+                                                      cached.history_continuity.generation) &&
+             cached.resolver_state.jittering);
+        scan.additional_hypotheses =
+            policy.delay_shot ||
+            (original_additional && target_jittering && !(output_flags & 0x70U));
         slot.body_disabler_reasons = policy.body.disabler_reasons;
         slot.settings.words[1] = scan.hitboxes.regular;
         slot.settings.words[2] = scan.hitboxes.safe;

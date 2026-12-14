@@ -67,12 +67,13 @@ struct FinalHitchanceSample {
     // The full command owner supplies concrete engine bindings. A worker then
     // constructs its own native filter; the prebound API supplies filter views.
     const FinalTargetContextBindings* live_bindings = nullptr;
+    std::span<const RageScanHitbox> primary{};
 };
 template<class CheckDamage>
 bool final_safe_sample_hits(const RageRay& ray, const FinalHitchanceSample& input,
                             CheckDamage check_damage) {
     return rage_point_safe(ray, input.hitgroup, input.minimum_hitgroup_multiplier,
-                           input.hypotheses, input.box_clipper) && check_damage();
+                           input.hypotheses, input.box_clipper, input.primary) && check_damage();
 }
 // Complete433DF8A0 sample worker. Every evaluated sample constructs its weapon
 // query through the genuine virtual getters, then runs concrete ballistics.

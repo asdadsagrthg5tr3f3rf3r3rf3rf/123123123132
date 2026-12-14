@@ -35,6 +35,7 @@ class ResolverFeedbackGuard {
         std::uint64_t sequence;
         bool consumed = false;
         std::optional<unsigned> time_flags;
+        std::optional<std::uint8_t> shot_phase;
     };
     std::unordered_map<std::uint64_t, Entry> pending_;
     std::array<std::uint64_t, 65> applied_{};
@@ -44,30 +45,43 @@ public:
         return (std::uint64_t(command) << 32) | id;
     }
     void capture(std::uint64_t key, ResolverShotIdentity identity,
-                 std::optional<unsigned> time_flags = std::nullopt) {
+                 std::optional<unsigned> time_flags = std::nullopt,
+                 std::optional<std::uint8_t> shot_phase = std::nullopt) {
         // An ambiguous/reused pending key must never authorize feedback.
         if (auto found = pending_.find(key); found != pending_.end()) {
             found->second.consumed = true;
             return;
         }
-        pending_.emplace(key, Entry{identity, ++sequence_, false, time_flags});
+        pending_.emplace(key, Entry{identity, ++sequence_, false, time_flags, shot_phase});
     }
     bool replace(std::uint64_t key, ResolverShotIdentity identity,
-                 std::optional<unsigned> time_flags = std::nullopt) {
+                 std::optional<unsigned> time_flags = std::nullopt,
+                 std::optional<std::uint8_t> shot_phase = std::nullopt) {
         auto found = pending_.find(key);
         if (found == pending_.end()) {
-            capture(key, identity, time_flags);
+            capture(key, identity, time_flags, shot_phase);
             return true;
         }
         if (found->second.consumed)
             return false;
         found->second.identity = identity;
         found->second.time_flags = time_flags;
+        if (shot_phase.has_value())
+            found->second.shot_phase = shot_phase;
         return true;
+    }
+    std::optional<std::uint64_t> captured_generation(std::uint64_t key) const {
+        const auto found = pending_.find(key);
+        if (found == pending_.end()) return std::nullopt;
+        return found->second.identity.generation;
     }
     std::optional<unsigned> time_flags(std::uint64_t key) const {
         const auto found = pending_.find(key);
         return found == pending_.end() ? std::nullopt : found->second.time_flags;
+    }
+    std::optional<std::uint8_t> shot_phase(std::uint64_t key) const {
+        const auto found = pending_.find(key);
+        return found == pending_.end() ? std::nullopt : found->second.shot_phase;
     }
     const char* snapshot_mismatch(std::uint64_t key, const ResolverShotIdentity& current) const {
         if (!current.target || current.target >= applied_.size()) return "invalid_target";

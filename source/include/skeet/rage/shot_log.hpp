@@ -2,6 +2,7 @@
 // Source-owned diagnostics only: no native record/layout or gameplay writes.
 #include "skeet/config.hpp"
 #include "skeet/lagcomp/backtrack_range_audit.hpp"
+#include "skeet/lagcomp/history_reset_trace.hpp"
 #include "skeet/misc/logs.hpp"
 #include <array>
 #include <algorithm>
@@ -42,6 +43,65 @@ struct ShotOriginLog {
     std::optional<double> packet_to_impact;
     bool packet_origin_used = false;
     bool unmatched_packet = false;
+};
+enum class MissDiagStage : std::uint8_t {
+    none = 0,
+    timeout_no_fire,
+    hit_different_player,
+    multi_hurt_batch,
+    unisolated_hurt_batch,
+    death_before_impact,
+    classified_ray,
+};
+struct MissDiagnostics {
+    MissDiagStage stage = MissDiagStage::none;
+    bool has_origin_and_dir = false;
+    bool confirmed_impact = false;
+    bool ray_tests_disabled = false;
+    bool has_hitboxes = false;
+    bool ray_intersected_hitbox = false;
+    bool clear_path = false;
+    bool penetrated_path = false;
+    bool record_ready = false;
+    bool record_expired = false;
+    unsigned raw_shot_flags = 0;
+    bool has_log_snapshot = false;
+    bool log_fire_confirmed = false;
+    bool unique_fire = false;
+    bool batch_isolated = false;
+    bool has_fire_packet = false;
+    bool matched_packet = false;
+    bool target_died_same_tick = false;
+    bool any_hurt_in_batch = false;
+    bool valid_impacts = false;
+    bool packet_origin_used = false;
+    bool direction_matches_packet = false;
+    float direction_delta_deg = -1.0f;
+    float origin_shift_units = -1.0f;
+    const char* guard_rejection = nullptr;
+    const char* guard_history_only = nullptr;
+    std::int32_t actual_hurt_victim = -1;
+    // Correction sub-classification context captured from the evaluated shot
+    // record, shot-time snapshot, and read-only alternative pose ray tests.
+    bool has_correction_context = false;
+    std::uint32_t record_flags = 0;
+    std::uint32_t eval_flags = 0;
+    std::uint32_t target_player_flags = 0;
+    float target_duck_amount = 0.0f;
+    float target_eye_pitch = 0.0f;
+    std::uint8_t resolver_index = 0;
+    std::uint8_t resolver_state = 0;
+    std::uint8_t resolver_attempt = 0;
+    std::uint8_t shot_phase = 0;
+    bool force_body_yaw = false;
+    bool target_any_jitter = false;
+    bool target_two_way_jitter = false;
+    bool defensive_tickbase = false;
+    bool defensive_breaking_lc = false;
+    bool defensive_fake_update = false;
+    bool all_variants_intersected = false;
+    unsigned other_variants_valid = 0;
+    unsigned other_variants_missed = 0;
 };
 inline ShotOriginLog measure_shot_origins(const std::array<float, 3>& saved,
                                           const std::array<float, 3>* packet,
@@ -84,9 +144,17 @@ struct ShotLogSnapshot {
     bool anchor_known = false, position_error_known = false, extrapolation_error = false;
     float position_error = 0;
     ShotOriginLog origin_log{};
+    MissDiagnostics miss_diag{};
     std::shared_ptr<const AnimationLogEvidence> animation_evidence;
     bool animation_desync = false;
     lagcomp::BacktrackRangeAudit backtrack_audit{};
+    bool shot_context_captured = false;
+    bool target_any_jitter = false;
+    bool target_two_way_jitter = false;
+    bool defensive_tickbase = false;
+    bool defensive_breaking_lc = false;
+    bool defensive_fake_update = false;
+    std::uint8_t shot_phase = 0;
 
 };
 // Delay is continuous final-candidate availability -> local shot commit.
@@ -134,7 +202,16 @@ inline std::string shot_log_metadata(const ShotLogSnapshot* shot) {
             bt = shot_log_integer(std::int64_t(shot->client_tick) - shot->requested_tick) + " ticks";
         if (shot->delay_known) delay = shot_log_real(shot->delay_ms, "ms");
     }
-    return " (bt: " + bt + ", angel: " + angle + ", delay: " + delay + ")";
+    auto text = " (bt: " + bt + ", angel: " + angle + ", delay: " + delay;
+    if (shot && shot->valid && shot->backtrack_audit.hit_first) {
+        const auto& audit = shot->backtrack_audit;
+        const char* position = audit.candidate_count == 1 ? "only" :
+            audit.source_tick == audit.candidate_newest_tick ? "newest" :
+            audit.source_tick == audit.candidate_oldest_tick ? "oldest" : "middle";
+        text += std::string(", record: ") + position +
+                (audit.corrected_pose ? ", anim: corrected" : ", anim: captured");
+    }
+    return text + ")";
 }
 inline std::string format_registered_shot(std::string_view name, int group,
                                         int damage, int remaining, const ShotLogSnapshot* shot,
@@ -153,6 +230,265 @@ inline std::string format_registered_shot(std::string_view name, int group,
         " for " + dealt + " (remaining: " + shot_log_integer(remaining) + ")" +
         shot_log_metadata(shot);
 }
+inline std::string shot_log_backtrack_flags(unsigned flags) {
+    std::string out;
+    auto add = [&](const char* label) {
+        if (!out.empty()) out += '+';
+        out += label;
+    };
+    if (flags & 0x02u) add("expired");
+    if (flags & 0x04u) add("timing");
+    if (flags & 0x08u) add("teleport");
+    if (flags & 0x10u) add("missing tick");
+    return out;
+}
+inline std::string format_history_reset(std::uint64_t captured, std::uint64_t current,
+                                        const lagcomp::HistoryResetEvent* event) {
+    auto out = "shot_generation=" + std::to_string(captured) +
+               " current_generation=" + std::to_string(current);
+    if (!event || event->before != captured || !event->reason)
+        return out + " reset_reason=unavailable";
+    const auto& context = event->context;
+    const auto tick = [](std::optional<std::int32_t> value) {
+        return value ? std::to_string(*value) : std::string("n/a");
+    };
+    const auto server_tick = [](const std::optional<lagcomp::HistoryClocks>& value) {
+        return value ? std::to_string(value->server_tick) : std::string("n/a");
+    };
+    const auto real_time = [](const std::optional<lagcomp::HistoryClocks>& value) {
+        if (!value) return std::string("n/a");
+        char text[32]{};
+        std::snprintf(text, sizeof(text), "%.9g", double(value->real_time));
+        return std::string(text);
+    };
+    return out + " reset_reason=" + event->reason +
+           " reset_generation=" + std::to_string(event->after) +
+           " server_tick_before=" + server_tick(context.previous) +
+           " server_tick_after=" + server_tick(context.current) +
+           " real_time_before=" + real_time(context.previous) +
+           " real_time_after=" + real_time(context.current) +
+           " receive_tick_before=" + std::to_string(event->previous_receive) +
+           " receive_tick_after=" + tick(context.receive_tick) +
+           " sim_tick_before=" + std::to_string(event->previous_simulation) +
+           " sim_tick_after=" + tick(context.simulation_tick);
+}
+inline std::string shot_log_guard_label(const char* guard) {
+    if (!guard || !*guard) return "unknown guard";
+    const std::string_view g(guard);
+    if (g == "player_health_nonpositive") return "target already dead";
+    if (g == "player_handle_changed" || g == "handle_changed") return "target handle changed";
+    if (g == "history_changed") return "target history reset";
+    if (g == "no_active_history") return "no active target history";
+    if (g == "hidden") return "target dormant/hidden";
+    if (g == "missing_snapshot") return "missing resolver snapshot";
+    if (g == "consumed_or_invalidated") return "invalidated fire batch";
+    if (g == "player_lookup_failed") return "target entity gone";
+    return std::string("resolver guard: ") + guard;
+}
+inline std::string shot_log_correction_cause(const ShotLogSnapshot& shot,
+                                             const MissDiagnostics& d) {
+    if (shot.extrapolation_error && shot.extrapolation_ticks > 0) {
+        if (shot.position_error_known && std::isfinite(shot.position_error))
+            return "extrapolation (" + shot_log_real(shot.position_error, "u") + ")";
+        return "extrapolation";
+    }
+    if (d.has_correction_context &&
+        ((d.record_flags & 0x200u) || (d.eval_flags & 0x20u) || d.defensive_tickbase ||
+         d.defensive_breaking_lc || d.defensive_fake_update)) {
+        if (d.defensive_tickbase)
+            return "defensive (tickbase)";
+        if (d.defensive_breaking_lc || (d.eval_flags & 0x20u))
+            return "defensive (lc)";
+        if (d.defensive_fake_update)
+            return "defensive (fake update)";
+        return "defensive";
+    }
+    if (d.has_correction_context && !shot.position_error_known &&
+        (shot.extrapolation_ticks > 0 || (d.eval_flags & 0x10u))) {
+        if (shot.extrapolation_ticks > 0)
+            return "extrapolation (" + shot_log_integer(shot.extrapolation_ticks) + "t)";
+        return "extrapolation";
+    }
+    if (d.has_correction_context &&
+        ((d.eval_flags & 0x08u) ||
+         (shot.record_known && shot.extrapolation_ticks == 0 &&
+          shot.pose_tick != shot.requested_tick))) {
+        return "interpolation";
+    }
+    if (shot.animation_desync && shot.animation_evidence && shot.extrapolation_ticks == 0)
+        return "animation (desync)";
+    if (d.has_correction_context && d.all_variants_intersected) {
+        if (!(d.target_player_flags & 1u))
+            return "animation (air)";
+        if (d.target_duck_amount > 0.05f && d.target_duck_amount < 0.95f)
+            return "animation (duck)";
+        if (d.target_duck_amount >= 0.95f)
+            return "animation (crouch)";
+        return "animation (pose)";
+    }
+    if (!d.has_correction_context)
+        return "correction";
+    if (std::isfinite(d.target_eye_pitch) && std::fabs(d.target_eye_pitch) > 90.0f)
+        return "resolver (pitch)";
+    if (d.force_body_yaw)
+        return "resolver (override)";
+    if (d.resolver_index == 3u || (d.record_flags & 8u))
+        return "resolver (on-shot)";
+    if (d.target_any_jitter) {
+        if (!d.target_two_way_jitter)
+            return "jitter (random)";
+        return "jitter (phase " + shot_log_integer(d.shot_phase) + ")";
+    }
+    if (d.resolver_state == 1u)
+        return "resolver (freestand)";
+    if (d.resolver_state == 2u || (d.record_flags & 0x20u))
+        return "resolver (movement)";
+    if (d.resolver_state == 3u)
+        return "resolver (shared)";
+    if (d.resolver_index == 1u || d.resolver_index == 2u) {
+        constexpr const char* sides[]{"center", "right", "left"};
+        return std::string("resolver (") + sides[d.resolver_attempt % 3u] + ")";
+    }
+    return "resolver (none)";
+}
+inline std::string shot_log_miss_cause(const ShotLogSnapshot& shot, unsigned reason,
+                                       unsigned flags, bool ray_known,
+                                       bool correction_evidence = false) {
+    if (reason == 3) return "no matched fire before death";
+    if (reason == 4) return "unregistered shot";
+    const auto& d = shot.miss_diag;
+    const auto& origins = shot.origin_log;
+    const bool effective_ray_known = ray_known && !origins.unmatched_packet;
+
+    if (d.stage == MissDiagStage::none) {
+        const char* cause = shot_log_miss_reason(reason, flags, effective_ray_known, correction_evidence);
+        if (reason <= 2 && origins.unmatched_packet)
+            cause = "insufficient shot data";
+        else if (reason == 2) {
+            cause = "insufficient shot data";
+            if (effective_ray_known && origins.saved_to_packet) {
+                if (origins.packet_origin_used && *origins.saved_to_packet > shot_origin_mismatch_threshold)
+                    cause = "prediction error";
+                else if (origins.packet_to_impact)
+                    cause = "impact reconstruction mismatch";
+            }
+        }
+        if (shot.extrapolation_error && shot.extrapolation_ticks > 0 && reason == 0 &&
+            effective_ray_known && correction_evidence && !(flags & 0x1Eu))
+            cause = "extrapolation error";
+        if (shot.animation_desync && shot.animation_evidence && shot.extrapolation_ticks == 0 &&
+            reason == 0 && effective_ray_known && correction_evidence && !(flags & 0x1Eu))
+            cause = "animation desync";
+        return cause;
+    }
+
+    switch (d.stage) {
+    case MissDiagStage::timeout_no_fire:
+        if (d.raw_shot_flags & 0x1Eu)
+            return "timeout (no weapon_fire >500ms, backtrack: " +
+                   shot_log_backtrack_flags(d.raw_shot_flags) + ")";
+        if (d.has_fire_packet && !d.matched_packet)
+            return "timeout (no weapon_fire >500ms, packet desync)";
+        return "timeout (no weapon_fire >500ms)";
+    case MissDiagStage::hit_different_player:
+        return "hit different player (#" + shot_log_integer(d.actual_hurt_victim) + ")";
+    case MissDiagStage::multi_hurt_batch:
+        return "ambiguous multi-hurt in batch";
+    case MissDiagStage::unisolated_hurt_batch:
+        return "fire batch mismatch on hurt";
+    case MissDiagStage::death_before_impact:
+        return d.target_died_same_tick ? "target died before bullet_impact"
+                                       : "local death before bullet_impact";
+    case MissDiagStage::classified_ray:
+        break;
+    case MissDiagStage::none:
+        break;
+    }
+
+    if (reason == 2) {
+        if (effective_ray_known && origins.saved_to_packet) {
+            if (origins.packet_origin_used && *origins.saved_to_packet > shot_origin_mismatch_threshold)
+                return "prediction error (" + shot_log_real(*origins.saved_to_packet, "u") + ")";
+            if (origins.packet_to_impact)
+                return "impact reconstruction mismatch (" +
+                       shot_log_real(*origins.packet_to_impact, "u") + ")";
+            return "prediction / origin shift (" +
+                   shot_log_real(*origins.saved_to_packet, "u") + ")";
+        }
+        const std::string shift =
+            d.origin_shift_units >= 0.0f ? shot_log_real(d.origin_shift_units, "u") : "n/a";
+        if (origins.unmatched_packet)
+            return "prediction error (packet desync, shift " + shift + ")";
+        if (!d.has_fire_packet)
+            return "prediction error (no fire packet, shift " + shift + ")";
+        if (!d.unique_fire)
+            return "prediction error (rapid fire, shift " + shift + ")";
+        return "prediction error (origin shift " + shift + ")";
+    }
+
+    if (flags & 0x1Eu)
+        return "backtrack failure (" + shot_log_backtrack_flags(flags) + ")";
+
+    if (reason == 1) {
+        if (!d.confirmed_impact) return "no bullet_impact (unconfirmed ray)";
+        if (d.ray_tests_disabled) return "ray tests disabled";
+        if (!d.has_origin_and_dir) return "missing ray origin/direction";
+        if (!d.has_hitboxes) return "missing target hitboxes";
+        if (d.raw_shot_flags & 0x1Eu)
+            return "backtrack failure (" + shot_log_backtrack_flags(d.raw_shot_flags) +
+                   ", rapid fire)";
+        if (effective_ray_known) return "spread / obstruction";
+        if (origins.unmatched_packet) return "spread / obstruction (packet desync)";
+        if (!d.unique_fire) {
+            if (!d.has_log_snapshot) return "spread / obstruction (no shot log)";
+            if (!d.log_fire_confirmed) return "spread / obstruction (fire unconfirmed)";
+            return "spread / obstruction (rapid fire)";
+        }
+        return "spread / obstruction (incomplete ray)";
+    }
+
+    if (effective_ray_known && correction_evidence)
+        return shot_log_correction_cause(shot, d);
+
+    if (!d.ray_intersected_hitbox) {
+        if (d.ray_tests_disabled) return "ray tests disabled";
+        if (!d.has_origin_and_dir) return "missing ray origin/direction";
+        if (!d.confirmed_impact) return "no bullet_impact";
+        if (!d.has_hitboxes) return "missing target hitboxes";
+        return "no hitbox intersection";
+    }
+
+    // Ray intersected the target hitbox; expose the exact gate that blocked full correction.
+    if (!d.confirmed_impact) return "hitbox ray without bullet_impact";
+    if (d.raw_shot_flags & 0x1Eu)
+        return "backtrack failure (" + shot_log_backtrack_flags(d.raw_shot_flags) + ")";
+    if (d.record_expired) return "backtrack expired (past sv_maxunlag)";
+    if (!d.record_ready) return "extrapolated / unready record";
+    if (!d.clear_path)
+        return d.penetrated_path ? "occlusion / wallbang path mismatch"
+                                 : "occlusion / autowall mismatch";
+    // A feedback veto cannot establish why the server did not register damage.
+    if (d.guard_rejection) return "unknown";
+    if (d.target_died_same_tick) return "target died same tick";
+    if (d.any_hurt_in_batch) return "other player hurt in batch";
+    if (d.packet_origin_used)
+        return "prediction error (eye shift " + shot_log_real(d.origin_shift_units, "u") + ")";
+    if (!d.valid_impacts)
+        return "wallbang origin shift (" + shot_log_real(d.origin_shift_units, "u") + ")";
+    if (!d.batch_isolated) return "correction? (non-isolated multi-fire batch)";
+    if (!d.has_fire_packet) return "correction? (no TE_FireBullets packet)";
+    if (!d.matched_packet) return "correction? (TE_FireBullets key mismatch)";
+    if (!d.direction_matches_packet)
+        return "ray angle mismatch (" + shot_log_real(d.direction_delta_deg, "deg") +
+               " vs packet)";
+    if (correction_evidence && !d.unique_fire) {
+        if (!d.has_log_snapshot) return "correction (no shot log)";
+        if (!d.log_fire_confirmed) return "correction (fire unconfirmed)";
+        return "correction (rapid fire)";
+    }
+    if (!d.unique_fire) return "correction? (rapid fire overlap)";
+    return "unclassified hitbox miss";
+}
 inline std::string format_missed_shot(const ShotLogSnapshot& shot, unsigned reason,
                                      unsigned flags, bool ray_known,
                                      bool correction_evidence = false) {
@@ -163,30 +499,15 @@ inline std::string format_missed_shot(const ShotLogSnapshot& shot, unsigned reas
     const std::string hp = shot.last_known_health >= 0 ?
         shot_log_integer(shot.last_known_health) : "n/a";
     // Misses have no actual hurt values; do not fabricate actual(expected) pairs.
-    if (shot.origin_log.unmatched_packet)
-        ray_known = false;
-    const char* cause = shot_log_miss_reason(reason, flags, ray_known, correction_evidence);
-    if (reason <= 2 && shot.origin_log.unmatched_packet)
-        cause = "insufficient shot data";
-    else if (reason == 2) {
-        const auto& origins = shot.origin_log;
-        cause = "insufficient shot data";
-        if (ray_known && origins.saved_to_packet) {
-            if (origins.packet_origin_used && *origins.saved_to_packet > shot_origin_mismatch_threshold)
-                cause = "prediction error";
-            else if (origins.packet_to_impact)
-                cause = "impact reconstruction mismatch";
-        }
-    }
-    if (shot.extrapolation_error && shot.extrapolation_ticks > 0 && reason == 0 &&
-        ray_known && correction_evidence && !(flags & 0x1Eu))
-        cause = "extrapolation error";
-    if (shot.animation_desync && shot.animation_evidence && shot.extrapolation_ticks == 0 &&
-        reason == 0 && ray_known && correction_evidence && !(flags & 0x1Eu))
-        cause = "animation desync";
-    return std::string("Missed shot due to ") + cause +
+    const std::string cause = shot_log_miss_cause(shot, reason, flags, ray_known, correction_evidence);
+    const auto* guard = shot.miss_diag.guard_rejection;
+    const auto feedback = guard ? " (resolver feedback skipped: " + shot_log_guard_label(guard) + ")"
+                                : std::string{};
+    const auto outcome = cause == "unknown" ? std::string("Missed shot (cause unknown)")
+                                            : "Missed shot due to " + cause;
+    return outcome +
         " in " + shot_log_name(shot.name) + "\xE2\x80\x99s " + shot_log_hitgroup(shot.expected_hitgroup) +
-        " for " + damage + " (remaining: " + hp + ")" + shot_log_metadata(&shot);
+        " for " + damage + " (remaining: " + hp + ")" + shot_log_metadata(&shot) + feedback;
 }
 class ShotLogBook {
 public:

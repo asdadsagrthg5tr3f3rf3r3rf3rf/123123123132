@@ -4,8 +4,9 @@
 
 namespace skeet {
 bool rage_point_safe(const RageRay& ray, std::int32_t requested_hitgroup, float minimum_multiplier,
-                     const RageResolverHitboxes& hypotheses, const RageBoxClipper& clipper) {
-    for (const auto& hitboxes : hypotheses) {
+                     const RageResolverHitboxes& hypotheses, const RageBoxClipper& clipper,
+                     std::span<const RageScanHitbox> primary) {
+    const auto intersects = [&](std::span<const RageScanHitbox> hitboxes) {
         const auto contact = rage::intersect_scan_hitboxes(ray, hitboxes, clipper);
         if (!contact.found) return false;
         const auto group = hitboxes[contact.hitbox].hitgroup;
@@ -14,7 +15,11 @@ bool rage_point_safe(const RageRay& ray, std::int32_t requested_hitgroup, float 
         } else if (!(rage_detail::hitgroup_multipliers[std::uint32_t(group) & 15U] >= minimum_multiplier)) {
             return false;
         }
-    }
+        return true;
+    };
+    if (!primary.empty() && !intersects(primary)) return false;
+    for (const auto& hitboxes : hypotheses)
+        if (!intersects(hitboxes)) return false;
     return true;
 }
 } // namespace skeet

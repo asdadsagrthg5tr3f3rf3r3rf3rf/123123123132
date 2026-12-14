@@ -27,6 +27,7 @@ class FeedbackOwner;
 // Unnamed option bytes are preserved until their actual consumers read them.
 struct AcquisitionTargetSettings {
     std::array<std::uint32_t, 10> words{};
+    bool hit_first = false; // Source-only policy, never serialized into the native prefix.
     std::uint8_t option(std::size_t native_offset) const noexcept;
     void option(std::size_t native_offset, std::uint8_t value) noexcept;
     ScanPolicy scan_policy() const noexcept;

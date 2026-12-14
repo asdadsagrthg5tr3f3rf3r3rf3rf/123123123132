@@ -1,3 +1,4 @@
+#include "skeet/rage/reliable_records.hpp"
 #include "skeet/rage/final_target_context.hpp"
 #include "skeet/rage/acquisition.hpp"
 #include "skeet/rage/preamble.hpp"
@@ -142,8 +143,11 @@ bool select_studio_hitbox(FinalHitchanceContext& context, Producer& producer,
                 set = nullptr;
         }
     }
-    // Native4341BB8D computes this descriptor even on regular points. A valid
-    // selected studio set is its contract; a missing set is not substituted.
+    if (!set || candidate.primary.hitbox < 0 ||
+        candidate.primary.hitbox >= read<std::int32_t>(set, 4)) {
+        producer.selected_descriptor = nullptr;
+        return false;
+    }
     const auto descriptor = static_cast<const std::byte*>(set) + read<std::int32_t>(set, 8) +
                             std::ptrdiff_t(candidate.primary.hitbox) * 0x44;
     producer.selected_descriptor = descriptor;
@@ -165,7 +169,7 @@ void apply_record(const FinalHitchanceContext& context, const Producer& producer
 }
 void publish_failure(FinalHitchanceFailure& state, const Producer& producer,
                      std::uint32_t entity_index) {
-    if (state.context_flags & 8U)
+    if (producer.bindings.comparing_records || (state.context_flags & 8U))
         return;
     if (requests_body_aim(state, &producer.frame)) {
         auto& native = producer.bindings.scan.players.get(entity_index)->native;
@@ -202,7 +206,7 @@ bool evaluate_final_target(client::CommandFrame& frame, PreambleState& state,
                            const TargetCandidate& candidate,
                            const AcquisitionEvaluation& evaluation, std::uint32_t& context_flags,
                            const FinalTargetContextBindings& bindings, float& chance) {
-    if (frame.flags & 0x4000U) {
+    if (!use_hit_priority(frame) && (frame.flags & 0x4000U)) {
         chance = 1.0f;
         return true;
     }
@@ -220,7 +224,7 @@ bool evaluate_final_target(client::CommandFrame& frame, PreambleState& state,
         .weapon = reinterpret_cast<void*>(std::uintptr_t(frame.weapon_address)),
         .weapon_item_offset = scan.weapon_item_offset,
         .allow_penetration = scan.allow_penetration,
-        .weapon_flags = frame.flags,
+        .weapon_flags = use_hit_priority(frame) ? (frame.flags & ~0x4000U) : frame.flags,
         .context_flags = context_flags,
         .previous_targets = {},
         .origin = frame.origin_dc,

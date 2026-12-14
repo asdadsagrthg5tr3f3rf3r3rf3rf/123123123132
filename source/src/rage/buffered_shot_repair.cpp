@@ -1,3 +1,4 @@
+#include "skeet/rage/reliable_records.hpp"
 #include "skeet/rage/buffered_shot_repair.hpp"
 #include "skeet/rage/post_firing.hpp"
 #include "skeet/rage/acquisition_frame.hpp"
@@ -37,28 +38,6 @@ void initialize_historical_bullet(BallisticQuery& query, const client::CommandBu
 void clear_mask(std::array<std::uint32_t, 2>& mask, std::uint32_t entity) noexcept {
     const auto index = entity & 63U;
     mask[index >> 5] &= ~(1U << (index & 31U));
-}
-void group_completed(PreambleState& state, AcquisitionStorage& storage,
-                     BufferedShotRepairScratch& scratch) {
-    std::array<std::int8_t, 64> groups;
-    groups.fill(-1);
-    auto& batch = scratch.candidates;
-    for (std::uint32_t ordinal = 0; ordinal < 80; ++ordinal) {
-        if (!(state.completed[ordinal >> 5] & (1U << (ordinal & 31U))))
-            continue;
-        auto& candidate = storage.candidates[ordinal];
-        const auto entity = candidate.entity_index & 63U;
-        if (!(state.flags & 1U))
-            state.target_mask[entity >> 5] |= 1U << (entity & 31U);
-        const auto group = groups[entity];
-        if (group == -1) {
-            if (batch.count >= 16 || !scratch.inline_storage)
-                continue;
-            groups[entity] = std::int8_t(batch.count);
-            batch.candidates[batch.count++] = &candidate;
-        } else if (candidate.priority > batch.candidates[std::uint32_t(group)]->priority)
-            batch.candidates[std::uint32_t(group)] = &candidate;
-    }
 }
 void acquire_repair_target(PreambleState& state, PreambleResult& preamble,
                            AcquisitionStorage& storage, void* target, client::PlayerState& cached,
@@ -126,7 +105,7 @@ const lagcomp::EvaluationState* repair_buffered_shot(client::CommandFrame& frame
         !std::isfinite(parameters.inaccuracy) || parameters.inaccuracy < 0)
         return nullptr;
     prepare_spread_cache(state.spread, parameters, frame.adjusted_spread_160,
-                         std::uint32_t(frame.command_number_ac), (state.flags & 0x10U) != 0,
+                         std::uint32_t(frame.command_number_ac), use_hit_priority(frame) || (state.flags & 0x10U),
                          owner->preamble.spread_tables, owner->preamble.random,
                          owner->preamble.pattern, owner->preamble.trigonometry, true);
     initialize_historical_bullet(scratch.historical_bullet, diagnostic.bullet,
@@ -181,15 +160,20 @@ const lagcomp::EvaluationState* repair_buffered_shot(client::CommandFrame& frame
         finish_target_acquisition(state, storage, current.multiple.jobs, branch.records.players,
                                   current.multiple.maximum_clients, branch.records.settings_menu);
     }
-    if (selected)
-        group_completed(state, storage, scratch);
     auto& scanner = single ? current.single_frame.scanner : current.multiple_frame.scanner;
-    recalculate_target_priorities(scratch.candidates, scanner.targeting);
-    if (scratch.candidates.count > 1)
-        sort_target_candidates(scratch.candidates);
+    scratch.candidates = {};
+    if (selected && scratch.inline_storage) {
+        if (use_hit_priority(frame))
+            scratch.candidates = collect_target_candidates(storage.candidates, state.completed,
+                                                           state.flags, state.target_mask, true);
+        else
+            scratch.candidates = rank_completed_target_candidates(storage.candidates, state.completed,
+                state.flags, state.target_mask, scanner.targeting);
+    }
     const FinalTargetContextBindings final{scanner, owner->final_target.current_bone_counter,
                                            owner->settings_menu, owner->final_target.jobs};
-    auto choice = select_acquired_target_for_shot(scratch.candidates, storage, frame, state, final);
+    auto choice = select_acquired_target_for_shot(scratch.candidates, storage, frame, state, final,
+        single ? current.single_frame.records : current.multiple_frame.records, owner->post_firing.tick_correction);
     for (std::uint32_t ordinal = 0; ordinal < state.evaluation_count; ++ordinal)
         synchronize_evaluation_state(storage.candidates[ordinal], storage.evaluations[ordinal]);
     if (!choice.candidate)

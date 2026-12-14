@@ -1,3 +1,4 @@
+#include "skeet/rage/reliable_records.hpp"
 #include "skeet/rage/preamble.hpp"
 #include "skeet/rage/acquisition.hpp"
 #include "skeet/client/target_refresh_runtime_owner.hpp"
@@ -294,7 +295,7 @@ PreambleResult prepare_rage_command(PreambleState& state, client::CommandFrame& 
                                   b.shotgun_patterns,
                                   frame.weapon_kind_124};
     prepare_spread_cache(state.spread, spread, std::bit_cast<float>(frame.field_160),
-                         std::uint32_t(frame.command_number_ac), (state.flags & 0x10U) != 0,
+                         std::uint32_t(frame.command_number_ac), use_hit_priority(frame) || (state.flags & 0x10U),
                          b.spread_tables, b.random, b.pattern, b.trigonometry);
     storage.queued.clear();
     state.completed.fill(0);
