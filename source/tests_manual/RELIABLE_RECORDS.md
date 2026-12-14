@@ -14,6 +14,12 @@
 - При отказе резолвера из-за смены истории сопоставьте `[history_reset]` и `[resolver]` по `cmd`, `id` и `target`. Причина сброса сама по себе не доказывает причину промаха.
 - Для проверки результата сравнивайте долю выстрелов с подтверждённым уроном, число пропусков и время обработки команд на одинаковых условиях. Локальный тест не подтверждает серверное попадание.
 
+## FPS и время кадра
+
+Сравнивайте один и тот же эпизод с одинаковыми настройками. Сначала оставьте Rage включённым и переключите только RESOLVED и RESOLVING. Затем сравните с выключенным Rage. Учитывайте время кадра, пики var и число видимых игроков. Для текста ESP соседние буквы из одной текстуры теперь передаются одним списком треугольников. Смена текстуры, прозрачности или переполнение буфера могут разделить список.
+
+Штатный профилировщик выключен по умолчанию. В интерфейсе `SkeetReadHistoryProfile` сохранены этапы 0–3. Добавлены этапы 4 для выбора записей, 5 для сканирования одной записи, 6 для финальной проверки вероятности, 7 для подготовки встроенных флагов игрока и 8 для подготовки геометрии текста ESP. Данные показывают время на процессоре в микросекундах за вызов. Для сравнения важны число вызовов и p95/p99. Этап 8 не измеряет время исполнения на видеокарте.
+
 ## Изолированные проверки
 
 Команды выполняются в Bash из корня проекта с GCC 14.2.0 на Linux. Они не собирают DLL. Временный каталог выводится на экран.
@@ -39,4 +45,6 @@ run_test animfix_defensive src/lagcomp/{defensive_timing,velocity_fix,history,re
 run_test matrix_guard src/resolver_runtime/build.cpp src/lagcomp/extrapolated_record.cpp src/math.cpp
 run_test shot_record_guard src/rage/targeting_records.cpp src/lagcomp/{history,records}.cpp
 run_test reliable_records src/client/player_state.cpp src/lagcomp/history.cpp src/rage/{targeting,acquisition_basics}.cpp src/rage_damage.cpp src/math.cpp
+run_test record_cost -O2 src/client/player_state.cpp src/lagcomp/history.cpp
+python3 tests_manual/test_esp_text_batch.py
 ```

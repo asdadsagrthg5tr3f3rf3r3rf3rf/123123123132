@@ -1,4 +1,5 @@
 #include "skeet/rage/hit_priority.hpp"
+#include "skeet/lagcomp/history_profile.hpp"
 #include "scanning_detail.hpp"
 #include "skeet/rage/acquisition.hpp"
 #include "skeet/anti_aim/targets.hpp"
@@ -162,6 +163,7 @@ float minimum_multiplier(const ScanPolicy& policy, std::int32_t health, std::int
 }
 }
 void scan_candidate(ScanContext& context, ScanRequest& request) {
+    lagcomp::HistoryProfileScope profile(lagcomp::HistoryStage::scan);
     auto& evaluation = request.evaluation;
     auto& candidate = evaluation.candidate;
     const auto& policy = evaluation.policy;

@@ -364,6 +364,7 @@ bool evaluate_target_hitchance_impl(FinalHitchanceContext& context,
                                     const lagcomp::LagRecord& record, std::int32_t minimum_damage,
                                     float minimum_chance, float& chance,
                                     final_target_detail::Producer* producer) {
+    lagcomp::HistoryProfileScope profile(lagcomp::HistoryStage::final_chance);
     if (context.weapon_flags & 0x4000U) {
         chance = 1.0f;
         return true;

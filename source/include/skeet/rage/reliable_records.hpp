@@ -2,6 +2,7 @@
 #include "skeet/client/command_frame.hpp"
 #include "skeet/client/player_state.hpp"
 #include "skeet/resolver_runtime/build_validation.hpp"
+#include "skeet/lagcomp/history_profile.hpp"
 #include <array>
 #include <cmath>
 #include <cstdint>
@@ -57,28 +58,44 @@ inline bool published_pose(const client::PlayerState& player, std::uint32_t age,
 // Duplicates and discontinuities cannot extend the current segment.
 inline std::vector<std::int32_t> reliable_ticks(const client::PlayerState& player,
                                                 std::int32_t first, std::int32_t last) {
+    lagcomp::HistoryProfileScope profile(lagcomp::HistoryStage::record_selection);
     const auto& ring = player.history;
     const auto& live = player.history_continuity;
     if (first > last || !live.active || live.replaying || ring.count > ring.records.size()) return {};
     if (!std::isfinite(live.interval) || live.interval <= 0) return {};
     lagcomp::HistoryCursor cursor(live);
-    std::array<std::int32_t, 32> ticks{};
-    std::size_t count = 0;
-    for (std::uint32_t age = 0; age < ring.count; ++age) {
-        const auto* record = ring.find(age);
-        if (!record || record->header.simulation_tick < first) break;
-        const auto& h = record->header;
-        if (!cursor.advance(h)) break;
-        if (h.simulation_tick > last) continue;
-        if (published_pose(player, age, *record)) ticks[count++] = h.simulation_tick;
+    // Check continuity through the entire window, but only touch the matrices
+    // of records still in contention. Never cache results across publications.
+    std::uint32_t begin = 0, end = 0;
+    for (; end < ring.count; ++end) {
+        const auto* record = ring.find(end);
+        if (!record || record->header.simulation_tick < first || !cursor.advance(record->header))
+            break;
+        if (record->header.simulation_tick > last) begin = end + 1;
     }
-    if (count <= 3) return {ticks.begin(), ticks.begin() + count};
-    const auto sum = std::int64_t(ticks[0]) + ticks[count - 1];
-    const auto distance = [sum](int tick) { return std::abs(2LL * tick - sum); };
-    std::size_t middle = 1;
-    for (std::size_t i = 2; i + 1 < count; ++i)
-        if (distance(ticks[i]) < distance(ticks[middle])) middle = i;
-    return {ticks[0], ticks[middle], ticks[count - 1]};
+    const auto valid = [&](std::uint32_t age) {
+        return published_pose(player, age, *ring.find(age));
+    };
+    const auto tick = [&](std::uint32_t age) { return ring.find(age)->header.simulation_tick; };
+    while (begin < end && !valid(begin)) ++begin;
+    if (begin == end) return {};
+    const int newest = tick(begin);
+    while (begin + 1 < end && !valid(end - 1)) --end;
+    if (begin + 1 == end) return {newest};
+    const int oldest = tick(end - 1);
+    const auto sum = std::int64_t(newest) + oldest;
+    // Merge the two sides of the midpoint by distance. On a tie pick the
+    // fresher record, and continue outwards if its animation is invalid.
+    auto right = begin + 1;
+    while (right < end - 1 && 2LL * tick(right) > sum) ++right;
+    auto left = right - 1;
+    while (left > begin || right < end - 1) {
+        const bool newer = right == end - 1 ||
+            (left > begin && 2LL * tick(left) - sum <= sum - 2LL * tick(right));
+        const auto age = newer ? left-- : right++;
+        if (valid(age)) return {newest, tick(age), oldest};
+    }
+    return {newest, oldest};
 }
 
 // Attachment refresh can change prepared matrices. Compare animation inputs and
