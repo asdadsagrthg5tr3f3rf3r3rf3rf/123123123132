@@ -3,14 +3,15 @@
 #include <cstdint>
 
 namespace skeet::animation {
-// Layer equality does not imply pose equality: eye/body yaw can change alone.
+// Compare with the last published layers. A same-tick correction needs one
+// update even when only a layer changed. Identical repeats must stay idle.
 inline bool remote_animation_update_needed(bool manually_owned, bool layers_changed,
                                           std::int32_t ticks, float simulation_time,
                                           float last_update_time, bool eye_angles_changed = false) noexcept {
     return manually_owned && std::isfinite(simulation_time) &&
-           (eye_angles_changed ||
-            (simulation_time != last_update_time &&
-             (layers_changed || ticks > 0 || simulation_time < last_update_time)));
+           (eye_angles_changed || layers_changed || !std::isfinite(last_update_time) ||
+            simulation_time < last_update_time ||
+            (ticks > 0 && simulation_time > last_update_time));
 }
 // Re-entering an animation update at the same time must have a positive dt.
 // A future timestamp (including one left over after a time reset) also needs repair.
