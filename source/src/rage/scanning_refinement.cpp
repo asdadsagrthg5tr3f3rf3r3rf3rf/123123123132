@@ -36,25 +36,35 @@ bool wall_path_allows_shot(const ScanContext& context, const TargetCandidate& ca
                                         context.allow_penetration);
     if (!(bullet.range > 0.0f) || !std::isfinite(bullet.range))
         return false;
-    const auto local = model(target, context.model_offsets);
-    Geometry geometry;
-    geometry.primary = prepare_rage_scan_hitboxes(local.hitboxes, record.matrices,
-                                                  context.trigonometry);
+    const auto* cached = verify_pose ? context.comparison : nullptr;
+    Model local;
+    Geometry fresh;
+    if (cached) {
+        if (!cached->matches(record, target) ||
+            !same_scan_model(target, context.model_offsets, *cached)) return false;
+    } else {
+        local = model(target, context.model_offsets);
+        fresh.primary = prepare_rage_scan_hitboxes(local.hitboxes, record.matrices,
+                                                    context.trigonometry);
+    }
+    const auto& geometry = cached ? cached->geometry : fresh;
     const auto hit = project(context, geometry, candidate.primary.position, bullet.range);
     if (!hit.found || hit.hitgroup != candidate.primary.hitgroup)
         return false;
 
     if (verify_pose) {
-        if (local.hitboxes.size() < 19 || hit.hitbox != candidate.primary.hitbox) return false;
+        if (geometry.primary.size() < 19 || hit.hitbox != candidate.primary.hitbox) return false;
         if (record.header.flags & 0x80U) {
             if (!(candidate.primary.flags & 1U)) return false;
-            for (std::size_t i = 0; i < geometry.alternatives.size(); ++i)
-                geometry.alternatives[i] = prepare_rage_scan_hitboxes(
-                    local.hitboxes, record.alternatives[i].matrices, context.trigonometry);
+            if (!cached)
+                for (std::size_t i = 0; i < fresh.alternatives.size(); ++i)
+                    fresh.alternatives[i] = prepare_rage_scan_hitboxes(
+                        local.hitboxes, record.alternatives[i].matrices, context.trigonometry);
             auto direction = hit.direction;
             for (float& axis : direction) axis *= bullet.range;
-            if (!geometry.is_point_safe({context.origin, direction}, hit.hitgroup,
-                    rage_detail::hitgroup_multipliers[std::uint32_t(hit.hitgroup) & 15U], context.box_clipper))
+            if (!rage_point_safe({context.origin, direction}, hit.hitgroup,
+                    rage_detail::hitgroup_multipliers[std::uint32_t(hit.hitgroup) & 15U],
+                    geometry.views(), context.box_clipper))
                 return false;
         }
         // Even a clear ray needs a fresh damage estimate after movement.

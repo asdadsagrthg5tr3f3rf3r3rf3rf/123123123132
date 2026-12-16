@@ -40,6 +40,7 @@ struct ScanModelOffsets {
     std::ptrdiff_t bone_cache; //17978090
     std::ptrdiff_t network_origin; //A9EE6062
 };
+namespace scan_detail { struct ScanResult; }
 struct ScanContext {
     BallisticEngine& ballistics;
     const TargetBindings& targeting;
@@ -68,6 +69,8 @@ struct ScanContext {
     // The43470404 rejection predicate is recovered source, per-call storage.
     void* const* trace_filter_vtable;
     const anti_aim::TargetTraceEntities& trace_entities;
+    // Used only by the local comparison pass. Movement and commit use fresh geometry.
+    const scan_detail::ScanResult* comparison = nullptr;
 };
 namespace scan_detail { struct Buffers; }
 struct ScanRequest {

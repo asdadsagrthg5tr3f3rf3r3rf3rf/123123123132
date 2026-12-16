@@ -6,6 +6,9 @@
 #include "skeet/rage_safety.hpp"
 
 namespace skeet::rage::scan_detail {
+bool same_scan_model(void* player, const ScanModelOffsets&, const ScanResult&);
+void scan_deferred_points(ScanContext&, ScanResult&, TargetCandidate&,
+                          const lagcomp::LagRecord&, std::uint32_t& ballistic_evaluations);
 bool load_model(void* player, const ScanModelOffsets&, Model&);
 Model model(void* player, const ScanModelOffsets&);
 bool teammate_blocks(const ScanContext&, const RageVector& point);

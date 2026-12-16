@@ -4,6 +4,17 @@
 #include <cstdint>
 
 namespace skeet::rage {
+// Count point rejections separately from rejected records and commands.
+struct PointFailures {
+    unsigned record = 0, path = 0, final_check = 0;
+    void add(const PointFailures& other) noexcept {
+        record += other.record;
+        path += other.path;
+        final_check += other.final_check;
+    }
+    bool any() const noexcept { return record || path || final_check; }
+};
+
 // Each bit is an age relative to this command's ring head. Never persist across commands.
 struct RecordPlan {
     std::uint32_t remaining = 0, transitions = 0;

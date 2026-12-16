@@ -128,17 +128,15 @@ void process_rage_command(CommandOwner& owner, client::CommandFrame& original, v
                                                   owner.settings_menu, owner.final_target.jobs};
     auto choice = select_acquired_target_for_shot(batch, storage, frame, state, final_target,
         single ? current.single.records : current.multiple.records, owner.post_firing.tick_correction);
+    const double search_end = logs ? ShotLogBook::now() : 0.;
     if (logs && hit_first) {
         for (unsigned i = 0; i < storage.search_count; ++i) {
             const auto& search = storage.searches[i];
             auto& timing = logs->searches[search.entity & 63U];
             timing.observe(frame.command_number_ac, int(search.entity),
                 reinterpret_cast<void*>(search.history.entity), frame.weapon_address, search.health,
-                search.history.generation, search.history.handle, search_start);
-            if (!choice.candidate) {
-                if (search.audit.rejected) ++timing.rejected;
-                else ++timing.no_point;
-            }
+                search.history.generation, search.history.handle, search_start,
+                storage.scan_buffers.results[search.entity & 63U].failures, !choice.candidate);
         }
     }
     const auto evaluated_origin = frame.origin_dc;
@@ -155,19 +153,16 @@ void process_rage_command(CommandOwner& owner, client::CommandFrame& original, v
             auto* entity = engine::invoke<void*>(scanner.targeting.entity_list, 3, choice.candidate->entity_index);
             const double elapsed = logs->delay.observe(frame.command_number_ac,
                 int(choice.candidate->entity_index), entity, frame.weapon_address,
-                choice.candidate->health, ShotLogBook::now());
+                choice.candidate->health, search_end);
             logs->draft = {};
             logs->draft.command = frame.command_number_ac;
             logs->draft.client_tick = selected_command.tick; // before this shot rewrites tick_count
             logs->draft.timing_known = true;
             logs->draft.delay_ms = elapsed;
             if (hit_first) {
-                const auto& timing = logs->searches[choice.candidate->entity_index & 63U];
-                if (timing.timer.active && timing.timer.identity == entity) {
-                    logs->draft.search_ms = (logs->delay.last - timing.timer.began) * 1000.0;
-                    logs->draft.no_point_commands = timing.no_point;
-                    logs->draft.rejected_commands = timing.rejected;
-                }
+                const auto index = choice.candidate->entity_index & 63U;
+                logs->searches[index].capture(logs->draft, entity, search_end);
+                logs->draft.reserve_point = storage.scan_buffers.results[index].reserve_used;
             }
             logs->draft.delay_known = entity != nullptr;
             log_delay_scope.observed = entity != nullptr;

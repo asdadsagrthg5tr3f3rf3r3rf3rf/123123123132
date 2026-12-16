@@ -1,6 +1,7 @@
 #pragma once
 // Source-owned diagnostics only: no native record/layout or gameplay writes.
 #include "skeet/config.hpp"
+#include "record_plan.hpp"
 #include "skeet/lagcomp/backtrack_range_audit.hpp"
 #include "skeet/lagcomp/history_reset_trace.hpp"
 #include "skeet/misc/logs.hpp"
@@ -138,7 +139,10 @@ struct ShotLogSnapshot {
     std::array<float, 3> shot_origin{}, aim_point{};
     float desync = 0;
     double delay_ms = 0, published_at = 0;
-    double search_ms = 0;
+    bool search_known = false;
+    double search_ms = 0, search_span_ms = 0;
+    PointFailures point_failures{};
+    bool reserve_point = false;
     int no_point_commands = 0, rejected_commands = 0;
     std::uint64_t publication_order = 0;
     std::string name;
@@ -169,33 +173,62 @@ struct ShotLogDelay {
     double began = 0, last = 0;
     bool active = false;
     void reset() noexcept { *this = {}; }
+    bool continues(int cmd, int index, const void* entity, std::uint32_t item,
+                   int hp, double now) const noexcept {
+        const auto gap = std::int64_t(cmd) - command;
+        return active && target == index && identity == entity && weapon == item &&
+               hp <= health && gap >= 0 && gap <= 1 && std::isfinite(now) && now >= last;
+    }
     double observe(int cmd, int index, const void* entity, std::uint32_t item,
                    int hp, double now) noexcept {
-        const auto gap = std::int64_t(cmd) - command;
         if (!index || !entity || !std::isfinite(now)) { reset(); return 0; }
-        if (!active || target != index || identity != entity || weapon != item ||
-            hp > health || gap < 0 || gap > 1 || now < last) {
-            began = now;
-        }
+        if (!continues(cmd, index, entity, item, hp, now)) began = now;
         command = cmd; target = index; identity = entity; weapon = item;
         health = hp; last = now; active = true;
         return std::max(0.0, (now - began) * 1000.0);
     }
 };
-// Separate from shot delay: consecutive commands with a searchable history.
-// A searchable target can still be occluded. This is not a visibility timer.
+// One command's search duration and the time spanning consecutive commands
+// are distinct. Neither starts at the first visible frame.
 struct SearchDelay {
     ShotLogDelay timer;
     std::uint64_t generation = 0;
     std::uint32_t handle = 0;
     int no_point = 0, rejected = 0;
+    PointFailures past{}, current{};
+    bool pending_empty = false, pending_rejected = false;
     void observe(int cmd, int index, const void* entity, std::uint32_t weapon, int health,
-                 std::uint64_t segment, std::uint32_t serial, double start) noexcept {
+                 std::uint64_t segment, std::uint32_t serial, double start,
+                 PointFailures failures = {}, bool no_choice = false) noexcept {
         if (segment != generation || serial != handle) timer.reset();
         generation = segment;
         handle = serial;
-        if (timer.observe(cmd, index, entity, weapon, health, start) == 0)
+        const int previous = timer.command;
+        const bool continuous = timer.continues(cmd, index, entity, weapon, health, start);
+        timer.observe(cmd, index, entity, weapon, health, start);
+        if (!continuous) {
             no_point = rejected = 0;
+            past = {};
+        } else if (previous != cmd) {
+            // Commit the previous result only once, even on a prediction rerun.
+            no_point += pending_empty;
+            rejected += pending_rejected;
+            past.add(current);
+        }
+        current = failures;
+        pending_rejected = no_choice && failures.any();
+        pending_empty = no_choice && !failures.any();
+    }
+    void capture(ShotLogSnapshot& out, const void* entity, double end) const noexcept {
+        if (!timer.active || timer.command != out.command || timer.identity != entity ||
+            !std::isfinite(end) || end < timer.last) return;
+        out.search_known = true;
+        out.search_ms = (end - timer.last) * 1000.;
+        out.search_span_ms = (end - timer.began) * 1000.;
+        out.no_point_commands = no_point;
+        out.rejected_commands = rejected;
+        out.point_failures = past;
+        out.point_failures.add(current);
     }
 };
 // Labels are local diagnostic categories, not authoritative server verdicts.
@@ -240,10 +273,18 @@ inline std::string shot_log_metadata(const ShotLogSnapshot* shot) {
                     ", eligible: " + shot_log_integer(audit.candidate_count) +
                     ", skipped: " + shot_log_integer(audit.skipped) +
                     ", rejected: " + shot_log_integer(audit.rejected);
-            if (shot->delay_known)
-                text += ", search: " + shot_log_real(shot->search_ms, "ms") +
+            if (shot->search_known) {
+                text += ", search cmd: " + shot_log_real(shot->search_ms, "ms") +
+                        ", search span: " + shot_log_real(shot->search_span_ms, "ms") +
                         ", empty cmds: " + shot_log_integer(shot->no_point_commands) +
                         ", rejected cmds: " + shot_log_integer(shot->rejected_commands);
+                const auto& failures = shot->point_failures;
+                if (failures.any())
+                    text += ", failed points: record=" + shot_log_integer(failures.record) +
+                            " path=" + shot_log_integer(failures.path) +
+                            " final=" + shot_log_integer(failures.final_check);
+                if (shot->reserve_point) text += ", reserve point";
+            }
         }
         if (audit.minimum_damage > 0)
             text += ", min: " + shot_log_integer(audit.minimum_damage) +

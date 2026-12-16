@@ -213,11 +213,92 @@ void waves() {
     for (auto& s : searches) assert(s.seen == ~0U && s.simulated == 1);
     SearchDelay elapsed;
     elapsed.observe(11, 1, &all, 1, 80, 5, 17, 1.);
-    ++elapsed.no_point;
+    elapsed.observe(11, 1, &all, 1, 80, 5, 17, 1., {}, true);
     elapsed.observe(12, 1, &all, 1, 80, 5, 17, 1.01);
     assert(elapsed.no_point == 1 && elapsed.timer.began == 1.);
     elapsed.observe(13, 1, &all, 1, 80, 6, 17, 1.02);
     assert(elapsed.no_point == 0 && elapsed.timer.began == 1.02);
+    elapsed.observe(13, 1, &all, 1, 80, 6, 17, 1.02, {0,1,0}, true);
+    elapsed.observe(14, 1, &all, 1, 80, 6, 17, 1.02);
+    assert(elapsed.rejected == 1 && elapsed.past.path == 1);
+    elapsed.observe(15, 1, &all, 1, 80, 6, 18, 1.03);
+    assert(!elapsed.rejected && !elapsed.past.any());
+}
+void search_time() {
+    struct Case { int empty, rejected; double elapsed_ms; };
+    for (Case c : {Case{0,3,47.2}, Case{2,4,93.3}, Case{3,5,127.}}) {
+        SearchDelay history;
+        int target = 0;
+        const int count = c.empty + c.rejected;
+        for (int i = 0; i < count; ++i) {
+            const auto time = 3. + i * (c.elapsed_ms - .4) / (count * 1000.);
+            // A replay of this command replaces its provisional outcome.
+            history.observe(100+i, 4, &target, 1, 100, 51, 1, time, {9,9,9}, true);
+            history.observe(100+i, 4, &target, 1, 100, 51, 1, time,
+                            i < c.empty ? PointFailures{} : PointFailures{0,1,2}, true);
+        }
+        const double end = 3. + c.elapsed_ms / 1000.;
+        history.observe(100+count, 4, &target, 1, 100, 51, 1, end-.0004, {1,0,0});
+        ShotLogSnapshot log{};
+        log.valid = log.backtrack_audit.hit_first = true;
+        log.backtrack_audit.scanned = 1;
+        log.command = 100+count;
+        history.capture(log, &target, end);
+        assert(log.search_known && std::abs(log.search_ms - .4)<1.e-8);
+        assert(std::abs(log.search_span_ms - c.elapsed_ms)<1.e-8);
+        assert(log.no_point_commands == c.empty && log.rejected_commands == c.rejected);
+        assert(log.point_failures.record == 1 && log.point_failures.path == unsigned(c.rejected));
+        assert(log.point_failures.final_check == unsigned(c.rejected)*2);
+        const auto text = shot_log_metadata(&log);
+        assert(text.find("search cmd: 0.4ms") != std::string::npos);
+        assert(text.find("search span: "+shot_log_real(c.elapsed_ms,"ms")) != std::string::npos);
+        assert(text.find("failed points: record=1") != std::string::npos);
+        std::puts(text.c_str());
+        history.observe(log.command+2, 4, &target, 1, 100, 51, 1, end+.05);
+        assert(!history.no_point && !history.rejected && !history.past.any());
+        log.search_known = false;
+        history.capture(log, &target, end+.06);
+        assert(!log.search_known);
+    }
+}
+void reserve() {
+    TargetCandidate candidate{};
+    std::array all{point(130,1,0),point(130,1,1),point(130,1,2),point(118,.9f,3),
+                   point(118,.8f,3),point(95,.75f,4),point(95,.25f,5)};
+    select_hit_points(candidate,all,.5f);
+    TargetBatch batch;
+    batch.count = 1;
+    batch.candidates[0] = &candidate;
+    std::array<unsigned,6> trials{};
+    auto evaluate = [&](auto& trial, const auto& original) {
+        assert(original.primary.hitbox == 0);
+        ++trials[trial.primary.hitbox];
+        return trial.primary.hitbox == 4;
+    };
+    assert(!best_record_hit(batch, [](const auto&) { return 10; }, evaluate));
+    assert(try_reserve_points(candidate,all,.5f,evaluate));
+    assert((trials == std::array<unsigned,6>{1,1,1,1,1,0}));
+    assert(candidate.primary.hitbox==4 && !(candidate.flags & 0x18U));
+    const auto kept = candidate.primary.position;
+    assert(!try_reserve_points(candidate,all,.5f,[](auto&,const auto&){ return false; }));
+    assert(candidate.primary.position==kept);
+
+    scan_detail::ScanResult result;
+    result.target = &batch;
+    lagcomp::LagRecord original{}, copy{};
+    original.header.simulation_tick = 123;
+    original.header.receive_tick = 128;
+    result.geometry.primary.resize(19);
+    result.bind(original);
+    assert(result.matches(original, &batch));
+    assert(!result.matches(original, &candidate));
+    copy = original;
+    assert(!result.matches(copy, &batch));
+    result.bind(copy);
+    ++copy.header.receive_tick;
+    assert(!result.matches(copy, &batch));
+    result.reset();
+    assert(!result.matches(original, &batch));
 }
 void ranking() {
     TargetCandidate candidate{};
@@ -282,6 +363,8 @@ int main() {
     records();
     damage_override();
     waves();
+    search_time();
+    reserve();
     ranking();
     std::puts("history, corrected animation, minimum damage, override and fallback: PASS");
 }

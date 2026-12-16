@@ -4,6 +4,7 @@
 #include "skeet/rage/final_target_context.hpp"
 #include "skeet/rage/preamble.hpp"
 #include "scanning_detail.hpp"
+#include "skeet/engine/interface_call.hpp"
 #include <bit>
 
 namespace skeet::rage {
@@ -20,26 +21,68 @@ TargetShotChoice select_acquired_target_for_shot(TargetBatch& batch, Acquisition
     auto& context_flags = state.flags;
     if (use_hit_priority(frame)) {
         lagcomp::HistoryProfileScope profile(lagcomp::HistoryStage::record_search);
-        auto comparison = bindings;
-        comparison.comparing_records = true;
+        auto scan = bindings.scan;
+        const FinalTargetContextBindings comparison{scan, bindings.current_bone_counter,
+            bindings.settings_menu, bindings.jobs, bindings.samples, true};
         const auto tick = [&](const TargetCandidate& source) {
             return acquisition_evaluation_for(storage, source).requested_tick;
         };
         const auto evaluate = [&](TargetCandidate& trial, const TargetCandidate& source) {
             const auto& evaluation = acquisition_evaluation_for(storage, source);
-            const auto minimum = std::bit_cast<std::int32_t>(evaluation.settings.words[5]);
+            auto& result = storage.scan_buffers.results[source.entity_index & 63U];
+            if (result.stale) return false;
             std::int32_t command_tick;
-            if (!validate_acquired_shot(trial, evaluation, frame, records, tick_correction, command_tick) ||
-                !scan_detail::wall_path_allows_shot(bindings.scan, trial, evaluation.record, minimum, true))
+            if (!validate_acquired_shot(trial, evaluation, frame, records, tick_correction, command_tick)) {
+                result.stale = true;
+                ++result.failures.record;
                 return false;
+            }
+            scan.comparison = result.owner ? &result : nullptr;
+            const auto minimum = std::bit_cast<std::int32_t>(evaluation.settings.words[5]);
+            if (!scan_detail::wall_path_allows_shot(scan, trial, evaluation.record, minimum, true)) {
+                ++result.failures.path;
+                return false;
+            }
             auto flags = state.flags;
-            return evaluate_final_target(frame, state, trial, evaluation, flags, comparison,
-                                         trial.primary.chance);
+            if (!evaluate_final_target(frame, state, trial, evaluation, flags, comparison,
+                                       trial.primary.chance) || !viable_hit(trial.primary, 0.f)) {
+                ++result.failures.final_check;
+                return false;
+            }
+            return true;
+        };
+        const auto try_batch = [&]() -> TargetCandidate* {
+            if (auto* winner = best_record_hit(batch, tick, evaluate)) return winner;
+            for (std::size_t i = 0; i < batch.count; ++i) {
+                auto& candidate = *batch.candidates[i];
+                auto& result = storage.scan_buffers.results[candidate.entity_index & 63U];
+                auto& evaluation = storage.evaluations[std::size_t(&candidate - storage.candidates.data())];
+                if (!result.matches(evaluation.record, result.target) ||
+                    (result.deferred.empty() && result.accepted.size() <= 3)) continue;
+                if (!result.deferred.empty()) {
+                    auto* current = engine::invoke<void*>(scan.targeting.entity_list, 3, candidate.entity_index);
+                    std::int32_t command_tick;
+                    if (!result.matches(evaluation.record, current) ||
+                        !validate_acquired_shot(candidate, evaluation, frame, records, tick_correction, command_tick) ||
+                        !scan_detail::same_scan_model(current, scan.model_offsets, result)) {
+                        ++result.failures.record;
+                        continue;
+                    }
+                    scan_detail::scan_deferred_points(scan, result, candidate, evaluation.record,
+                                                      evaluation.ballistic_evaluations);
+                }
+                if (!try_reserve_points(candidate, result.accepted, result.policy.minimum_chance,
+                                        evaluate)) continue;
+                result.reserve_used = true;
+                std::swap(batch.candidates[0], batch.candidates[i]);
+                return &candidate;
+            }
+            return nullptr;
         };
         if (batch.count)
-            if (auto* winner = best_record_hit(batch, tick, evaluate)) return {winner, 0};
+            if (auto* winner = try_batch()) return {winner, 0};
         while (next_record_batch(batch, storage, frame, state, records, tick_correction))
-            if (auto* winner = best_record_hit(batch, tick, evaluate)) return {winner, 0};
+            if (auto* winner = try_batch()) return {winner, 0};
         return {};
     }
     const bool check_hitchance = (context_flags & 0x10U) &&

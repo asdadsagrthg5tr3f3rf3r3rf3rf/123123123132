@@ -234,6 +234,9 @@ void prepare_and_submit_target_records(PreambleState& state, PreambleResult& pre
         common_audit.newest_record_in_window = plan.newest;
         common_audit.oldest_record_in_window = plan.oldest;
         storage.scan_buffers.models[entity_index & 63U].header = nullptr;
+        auto& result = storage.scan_buffers.results[entity_index & 63U];
+        result.reset();
+        result.failures = {};
         auto& search = storage.searches[storage.search_count++];
         search = {plan, cached.history_continuity, common_audit, settings, entity_index,
                   cached.history.first, options, candidate_health, -1, predict, bindings.clear_safe_neck};
@@ -494,6 +497,9 @@ bool scan_next(RecordSearch& search, AcquisitionStorage& storage, client::Comman
         }
         if (hit) state.completed[index >> 5] |= 1U << (index & 31U);
     }
+    // A scratch evaluation may have been promoted into the retained slot.
+    if (hit) storage.scan_buffers.results[search.entity & 63U].bind(
+        storage.evaluations[unsigned(search.retained)].record);
     return hit;
 }
 }

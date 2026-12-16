@@ -1,4 +1,5 @@
 #include "skeet/rage/reliable_records.hpp"
+#include "skeet/rage/scan_buffers.hpp"
 #include "skeet/rage/targeting_commit.hpp"
 #include "skeet/menu/misc_menu.hpp"
 #include "skeet/engine/interface_call.hpp"
@@ -421,7 +422,8 @@ bool evaluate_target_hitchance_impl(FinalHitchanceContext& context,
     const auto plan = plan_final_hitchance(
         safe, minimum_chance, context.context_flags, candidate.entity_index,
         producer ? producer->state.previous_targets : context.previous_targets);
-    std::vector<RageScanHitbox> primary;
+    std::vector<RageScanHitbox> fresh_primary;
+    std::span<const RageScanHitbox> primary;
     std::array<std::vector<RageScanHitbox>, 3> geometry;
     RageResolverHitboxes hypotheses;
     float minimum_multiplier = 0, base_damage = 0;
@@ -448,21 +450,35 @@ bool evaluate_target_hitchance_impl(FinalHitchanceContext& context,
                 }
             }
         }
-        // The native consumer prepares the primary set before the three
-        // resolver sets, retaining its engine descriptor and matrix ordering.
-        primary =
-            producer ? final_target_detail::hitbox_geometry(context, *producer, record.matrices)
-                     : prepare_rage_scan_hitboxes(context.local_hitboxes, record.matrices,
-                                                  context.trigonometry);
-        if (hit_first && primary.size() != record.matrices.size()) return false;
-        for (std::size_t i = 0; i != 3; ++i) {
-            geometry[i] = producer ? final_target_detail::hitbox_geometry(
-                                         context, *producer, record.alternatives[i].matrices)
-                                   : prepare_rage_scan_hitboxes(context.local_hitboxes,
-                                                                record.alternatives[i].matrices,
-                                                                context.trigonometry);
-            if (hit_first && geometry[i].size() != primary.size()) return false;
-            hypotheses[i] = geometry[i];
+        const auto* cached = hit_first && producer->bindings.comparing_records
+            ? producer->bindings.scan.comparison : nullptr;
+        if (cached) {
+            if (!cached->matches(record, context.target_player)) return false;
+            primary = cached->geometry.primary;
+            if (unsigned(candidate.primary.hitbox) >= primary.size() ||
+                primary[candidate.primary.hitbox].engine_hitbox != producer->selected_descriptor)
+                return false;
+            hypotheses = cached->geometry.views();
+            for (const auto& pose : hypotheses)
+                if (pose.size() != primary.size()) return false;
+        } else {
+            // The native consumer prepares the primary set before the three
+            // resolver sets, retaining its engine descriptor and matrix ordering.
+            fresh_primary =
+                producer ? final_target_detail::hitbox_geometry(context, *producer, record.matrices)
+                         : prepare_rage_scan_hitboxes(context.local_hitboxes, record.matrices,
+                                                      context.trigonometry);
+            primary = fresh_primary;
+            if (hit_first && primary.size() != record.matrices.size()) return false;
+            for (std::size_t i = 0; i != 3; ++i) {
+                geometry[i] = producer ? final_target_detail::hitbox_geometry(
+                                             context, *producer, record.alternatives[i].matrices)
+                                       : prepare_rage_scan_hitboxes(context.local_hitboxes,
+                                                                    record.alternatives[i].matrices,
+                                                                    context.trigonometry);
+                if (hit_first && geometry[i].size() != primary.size()) return false;
+                hypotheses[i] = geometry[i];
+            }
         }
     } else {
         if (producer)

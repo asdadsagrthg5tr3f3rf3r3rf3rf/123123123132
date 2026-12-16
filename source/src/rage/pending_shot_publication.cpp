@@ -348,6 +348,9 @@ bool refresh_pending_shot_selection(const client::CommandFrame& frame, const cli
         return false;
     *found = replacement;
     if (auto* snapshot = feedback->shot_log.find(command.number, integer(replacement.words[5]))) {
+        // Buffered repair has its own search. Never assign the original
+        // command's timings or rejection counts to the replacement selection.
+        snapshot->search_known = false;
         if (snapshot->target != int(selection.native.words[1])) {
             snapshot->delay_known = false;
             snapshot->delay_ms = 0;

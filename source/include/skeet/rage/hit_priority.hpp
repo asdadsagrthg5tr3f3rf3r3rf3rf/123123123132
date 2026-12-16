@@ -65,6 +65,37 @@ inline void select_hit_points(TargetCandidate& candidate, std::span<const Target
     if (chosen[2]) { candidate.alternate_second = *chosen[2]; candidate.flags |= 0x10U; }
 }
 
+// Called only after primary and both alternates have failed. Every remaining
+// distinct position still goes through the full final checks. The scratch
+// range belongs to this target and will be cleared on its next record.
+template<class Evaluate>
+bool try_reserve_points(TargetCandidate& candidate, std::span<TargetPoint> points,
+                        float threshold, Evaluate evaluate) {
+    const auto submitted = [&](const TargetPoint& point) {
+        return !viable_hit(point, threshold) || point.position == candidate.primary.position ||
+            ((candidate.flags & 8U) && point.position == candidate.alternate_first.position) ||
+            ((candidate.flags & 0x10U) && point.position == candidate.alternate_second.position);
+    };
+    auto end = std::remove_if(points.begin(), points.end(), submitted);
+    while (points.begin() != end) {
+        auto best = std::min_element(points.begin(), end, [](const auto& a, const auto& b) {
+            return prefer_hit(a, 0, b, 0);
+        });
+        auto trial = candidate;
+        trial.primary = *best;
+        if (evaluate(trial, candidate) && viable_hit(trial.primary, 0.f)) {
+            candidate.primary = trial.primary;
+            candidate.flags &= ~0x18U;
+            return true;
+        }
+        const auto position = best->position;
+        end = std::remove_if(points.begin(), end, [&](const TargetPoint& other) {
+            return other.position == position;
+        });
+    }
+    return false;
+}
+
 // Order cheap scan results first. Run the full validation only until one
 // passes, keeping alternate points available if the first one fails.
 template<class Tick, class Evaluate>

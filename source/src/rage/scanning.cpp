@@ -145,11 +145,126 @@ float minimum_multiplier(const ScanPolicy& policy, std::int32_t health, std::int
     return base == 0.0f ? multiplier : required / base;
 }
 }
+namespace {
+void scan_point(ScanContext& context, const ScanPolicy& policy, TargetCandidate& candidate,
+                const lagcomp::LagRecord& record, void* player, unsigned descriptor_flags,
+                const scan_detail::Geometry& geometry, const RagePointRequirements& requirements,
+                const BallisticEntityInfo& info, BallisticQuery& bullet,
+                RagePointAdmissionState& admission, std::uint32_t& ballistic_evaluations,
+                const RageAimPoint& descriptor, std::vector<TargetPoint>& accepted,
+                PerfectPoints* perfect) {
+    TargetPoint point{};
+    point.hitbox = point.hitgroup = -1;
+    // trace_ballistic_bullet resets the mutable query fields for every ray.
+    const auto projected =
+        scan_detail::project(context, geometry, descriptor.position, bullet.range);
+    auto flags = descriptor.flags | descriptor_flags;
+    // A regular descriptor may also lie in the overlap of all three poses.
+    if (policy.hit_first && (record.header.flags & 0x80U)) flags |= 1U;
+    if (projected.found && projected.hitgroup == descriptor.hitgroup) {
+        bool safe = true;
+        if (flags & 1U) {
+            const auto minimum =
+                safe_multiplier(context, policy, candidate.health, info, bullet, projected);
+            RageVector direction;
+            for (std::size_t axis = 0; axis != 3; ++axis)
+                direction[axis] = bullet.range * projected.direction[axis];
+            safe = geometry.is_point_safe({context.origin, direction}, projected.hitgroup,
+                                          minimum, context.box_clipper);
+        }
+        if (safe) {
+            anti_aim::TargetTraceFilter native_filter(
+                context.trace_filter_vtable, context.trace_entities, 0x600400bU, 0x600400bU,
+                float(policy.minimum_damage) /
+                    rage_detail::hitgroup_multipliers[std::uint32_t(projected.hitgroup) & 15U]);
+            const auto filter = native_filter.binding();
+            trace_ballistic_bullet(context.ballistics, context.source, context.origin,
+                                   projected.position, filter, bullet);
+            if (_mm_cvttss_si32(_mm_set_ss(bullet.damage)) > 0) {
+                point.position = descriptor.position;
+                point.damage = final_bullet_damage(bullet.damage, bullet.armor_ratio,
+                                                   std::bit_cast<std::int32_t>(bullet.reserved),
+                                                   bullet.weapon_id, projected.hitgroup,
+                                                   info.armor, info.helmet);
+                point.hitbox = projected.hitbox;
+                point.hitgroup = projected.hitgroup;
+                point.flags = flags;
+                point.chance = 1.0f;
+                if (bullet.flags & 2U) {
+                    const auto index = candidate.entity_index & 63U;
+                    context.target_mask[index >> 5] |= 1U << (index & 31U);
+                }
+                ++ballistic_evaluations;
+                if ((policy.hit_first || (context.configuration_flags & 0x10U)) &&
+                    point.damage >= policy.minimum_damage) {
+                    const auto minimum =
+                        scan_detail::minimum_multiplier(policy, candidate.health, point.damage,
+                                                        point.hitgroup, context.weapon_id);
+                    const auto basis = scan_detail::spread_basis(projected.direction);
+                    const auto chance =
+                        (flags & 1U)
+                            ? evaluate_scan_safe_hitchance({context.origin, basis, bullet.range,
+                                                            point.hitgroup, minimum,
+                                                            geometry.views(), policy.hit_first ?
+                                                                std::span<const RageScanHitbox>(geometry.primary) :
+                                                                std::span<const RageScanHitbox>{},
+                                                            policy.hit_first ? policy.minimum_chance : 0.f},
+                                                           context.samples, context.box_clipper)
+                            : scan_detail::normal_chance(context, player,
+                                                         geometry, basis, bullet.range,
+                                                         point.hitgroup, minimum);
+                    if (policy.hit_first)
+                        point.chance = chance.fraction;
+                    else
+                        candidate.primary.chance = chance.fraction;
+                }
+                if (!policy.hit_first)
+                    point.priority = rage_point_priority(
+                        {point.damage, point.hitgroup, point.flags, point.chance, 0}, requirements);
+            }
+        }
+    }
+    RagePointScore score{point.damage, point.hitgroup, point.flags, point.chance,
+                         point.priority};
+    admission.evaluation_flags = context.configuration_flags;
+    if (admit_rage_point(score, requirements, admission, descriptor.position,
+                         descriptor.flags)) {
+        point.reference_position = admission.reference.position;
+        point.reference_damage = admission.reference.damage;
+        point.descriptor_weight = descriptor.scale;
+        accepted.push_back(point);
+        if (perfect) perfect->observe(point);
+    }
+    context.configuration_flags = admission.evaluation_flags;
+}
+}
+void scan_detail::scan_deferred_points(ScanContext& context, ScanResult& result,
+                                       TargetCandidate& candidate, const lagcomp::LagRecord& record,
+                                       std::uint32_t& ballistic_evaluations) {
+    if (result.deferred.empty() || !result.matches(record, result.target)) return;
+    lagcomp::HistoryProfileScope profile(lagcomp::HistoryStage::scan);
+    const auto& policy = result.policy;
+    const RagePointRequirements requirements{candidate.health, policy.minimum_damage,
+                                             policy.minimum_chance, policy.prefer_body};
+    const auto info = context.ballistics.entity_info(
+        BallisticEntity(reinterpret_cast<std::uintptr_t>(result.target)));
+    auto bullet = prepare_target_bullet(context.weapon, context.weapon_item_offset,
+                                        context.allow_penetration);
+    for (const auto& saved : result.deferred) {
+        if (saved.restore_reference) result.admission.reference = saved.reference;
+        scan_point(context, policy, candidate, record, result.target, result.descriptor_flags,
+                   result.geometry, requirements, info, bullet, result.admission, ballistic_evaluations,
+                   saved.point, result.accepted, nullptr);
+    }
+    result.deferred.clear();
+}
 void scan_candidate(ScanContext& context, ScanRequest& request) {
     lagcomp::HistoryProfileScope profile(lagcomp::HistoryStage::scan);
     auto& evaluation = request.evaluation;
     auto& candidate = evaluation.candidate;
     const auto& policy = evaluation.policy;
+    auto* result = request.buffers ? &request.buffers->results[candidate.entity_index & 63U] : nullptr;
+    if (result) result->reset();
     scan_detail::Model temporary;
     auto& local = request.buffers ? request.buffers->models[candidate.entity_index & 63U] : temporary;
     if (!scan_detail::load_model(request.target_player, context.model_offsets, local) ||
@@ -157,7 +272,12 @@ void scan_candidate(ScanContext& context, ScanRequest& request) {
     if (local.rotations.empty())
         prepare_hitbox_rotations(local.hitboxes, context.trigonometry, local.rotations);
     scan_detail::Geometry temporary_geometry;
-    auto& geometry = request.buffers ? request.buffers->geometry : temporary_geometry;
+    auto& geometry = result ? result->geometry : temporary_geometry;
+    if (result) {
+        result->target = request.target_player;
+        result->header = local.header;
+        result->descriptors = local.descriptors;
+    }
     geometry.has_extra_alternatives = false;
     const auto transform = [&](const HitboxMatrices& matrices, auto& output) {
         transform_scan_hitboxes(local.hitboxes, matrices, local.rotations, output);
@@ -208,95 +328,25 @@ void scan_candidate(ScanContext& context, ScanRequest& request) {
                                       context.configuration_flags,
                                       policy.body_disabler_reasons};
     std::vector<TargetPoint> temporary_accepted;
-    auto& accepted = request.buffers ? request.buffers->accepted : temporary_accepted;
-    accepted.clear();
+    auto& accepted = result ? result->accepted : temporary_accepted;
     PerfectPoints perfect;
     for (const auto& descriptor : points) {
-        if (policy.hit_first && perfect.full_for(descriptor.flags | request.descriptor_flags))
+        if (policy.hit_first && perfect.full_for(descriptor.flags | request.descriptor_flags)) {
+            // The first three points can still fail the full path or spread check.
+            // Defer this work until that actually happens, retaining the native reference.
+            if (result) result->deferred.push_back(
+                {descriptor, admission.reference, !perfect.full_for(0)});
             continue;
-        TargetPoint point{};
-        point.hitbox = point.hitgroup = -1;
-        // trace_ballistic_bullet resets the mutable query fields for every ray.
-        const auto projected =
-            scan_detail::project(context, geometry, descriptor.position, bullet.range);
-        auto flags = descriptor.flags | request.descriptor_flags;
-        // A regular descriptor may also lie in the overlap of all three poses.
-        if (policy.hit_first && (evaluation.record.header.flags & 0x80U)) flags |= 1U;
-        if (projected.found && projected.hitgroup == descriptor.hitgroup) {
-            bool safe = true;
-            if (flags & 1U) {
-                const auto minimum =
-                    safe_multiplier(context, policy, candidate.health, info, bullet, projected);
-                RageVector direction;
-                for (std::size_t axis = 0; axis != 3; ++axis)
-                    direction[axis] = bullet.range * projected.direction[axis];
-                safe = geometry.is_point_safe({context.origin, direction}, projected.hitgroup,
-                                              minimum, context.box_clipper);
-            }
-            if (safe) {
-                anti_aim::TargetTraceFilter native_filter(
-                    context.trace_filter_vtable, context.trace_entities, 0x600400bU, 0x600400bU,
-                    float(policy.minimum_damage) /
-                        rage_detail::hitgroup_multipliers[std::uint32_t(projected.hitgroup) & 15U]);
-                const auto filter = native_filter.binding();
-                trace_ballistic_bullet(context.ballistics, context.source, context.origin,
-                                       projected.position, filter, bullet);
-                if (_mm_cvttss_si32(_mm_set_ss(bullet.damage)) > 0) {
-                    point.position = descriptor.position;
-                    point.damage = final_bullet_damage(bullet.damage, bullet.armor_ratio,
-                                                       std::bit_cast<std::int32_t>(bullet.reserved),
-                                                       bullet.weapon_id, projected.hitgroup,
-                                                       info.armor, info.helmet);
-                    point.hitbox = projected.hitbox;
-                    point.hitgroup = projected.hitgroup;
-                    point.flags = flags;
-                    point.chance = 1.0f;
-                    if (bullet.flags & 2U) {
-                        const auto index = candidate.entity_index & 63U;
-                        context.target_mask[index >> 5] |= 1U << (index & 31U);
-                    }
-                    ++evaluation.ballistic_evaluations;
-                    if ((policy.hit_first || (context.configuration_flags & 0x10U)) &&
-                        point.damage >= policy.minimum_damage) {
-                        const auto minimum =
-                            scan_detail::minimum_multiplier(policy, candidate.health, point.damage,
-                                                            point.hitgroup, context.weapon_id);
-                        const auto basis = scan_detail::spread_basis(projected.direction);
-                        const auto chance =
-                            (flags & 1U)
-                                ? evaluate_scan_safe_hitchance({context.origin, basis, bullet.range,
-                                                                point.hitgroup, minimum,
-                                                                geometry.views(), policy.hit_first ?
-                                                                    std::span<const RageScanHitbox>(geometry.primary) :
-                                                                    std::span<const RageScanHitbox>{},
-                                                                policy.hit_first ? policy.minimum_chance : 0.f},
-                                                               context.samples, context.box_clipper)
-                                : scan_detail::normal_chance(context, request.target_player,
-                                                             geometry, basis, bullet.range,
-                                                             point.hitgroup, minimum);
-                        if (policy.hit_first)
-                            point.chance = chance.fraction;
-                        else
-                            candidate.primary.chance = chance.fraction;
-                    }
-                    if (!policy.hit_first)
-                        point.priority = rage_point_priority(
-                            {point.damage, point.hitgroup, point.flags, point.chance, 0}, requirements);
-                }
-            }
         }
-        RagePointScore score{point.damage, point.hitgroup, point.flags, point.chance,
-                             point.priority};
-        admission.evaluation_flags = context.configuration_flags;
-        if (admit_rage_point(score, requirements, admission, descriptor.position,
-                             descriptor.flags)) {
-            point.reference_position = admission.reference.position;
-            point.reference_damage = admission.reference.damage;
-            point.descriptor_weight = descriptor.scale;
-            accepted.push_back(point);
-            if (policy.hit_first) perfect.observe(point);
-        }
-        context.configuration_flags = admission.evaluation_flags;
+        scan_point(context, policy, candidate, evaluation.record, request.target_player,
+                   request.descriptor_flags, geometry, requirements, info, bullet, admission,
+                   evaluation.ballistic_evaluations, descriptor, accepted,
+                   policy.hit_first ? &perfect : nullptr);
+    }
+    if (result) {
+        result->admission = admission;
+        result->policy = policy;
+        result->descriptor_flags = request.descriptor_flags;
     }
     candidate.prefer_body = policy.prefer_body;
     candidate.prefer_safe = policy.prefer_safe;

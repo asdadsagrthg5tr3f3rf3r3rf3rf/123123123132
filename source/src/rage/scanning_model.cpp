@@ -42,6 +42,15 @@ Model model(void* player, const ScanModelOffsets& offsets) {
     if (!load_model(player, offsets, result)) return {};
     return result;
 }
+bool same_scan_model(void* player, const ScanModelOffsets& offsets, const ScanResult& result) {
+    if (!player || !result.header || !result.descriptors) return false;
+    const auto wrapper = read<const void*>(player, offsets.studio_header);
+    if (!wrapper || read<const void*>(wrapper, 0) != result.header) return false;
+    const auto index = read<std::int32_t>(player, offsets.hitbox_set);
+    const auto set = static_cast<const std::byte*>(result.header) +
+                     read<std::int32_t>(result.header, 0xb0) + std::ptrdiff_t(index) * 12;
+    return read<std::uint32_t>(set, 4) >= 19 && set + read<std::int32_t>(set, 8) == result.descriptors;
+}
 bool load_model(void* player, const ScanModelOffsets& offsets, Model& result) {
     const auto wrapper = read<const void*>(player, offsets.studio_header);
     if (!wrapper) return false;
