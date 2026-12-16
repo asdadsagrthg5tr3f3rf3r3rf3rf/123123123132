@@ -38,6 +38,7 @@ void submit_acquisition_scan(AcquisitionStorage& storage, PreambleState& state,
                                 flags,
                                 state.completed,
                                 ordinal});
+    if (slot.settings.hit_first) request->buffers = &storage.scan_buffers;
     request->evaluation.policy.body_disabler_reasons = slot.body_disabler_reasons;
     // Scans for several ticks of one player share the live attachment state
     // and target masks. Final spread samples can still use the worker pool.

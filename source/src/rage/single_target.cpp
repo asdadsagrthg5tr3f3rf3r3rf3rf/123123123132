@@ -173,6 +173,19 @@ bool target_history_yaw_changed(void* target, const client::PlayerState& player,
     }
     return false;
 }
+void apply_target_minimum_damage(const client::CommandFrame& frame, void* target,
+                                 AcquisitionTargetSettings& settings, std::uint32_t flags) {
+    // The preamble already selected the normal or override slider.
+    const auto raw = std::bit_cast<std::int32_t>(settings.words[5]);
+    const auto health = engine::invoke<std::int32_t>(target, 122);
+    float factor = 0;
+    std::int32_t source_limit = 0;
+    if (raw == 0) {
+        factor = engine::invoke<float>(weapon(frame), 433, std::int32_t(0));
+        source_limit = engine::invoke<std::int32_t>(weapon(frame), 431);
+    }
+    settings.words[5] = std::uint32_t(rage_minimum_damage(raw, health, flags, factor, source_limit));
+}
 void prepare_acquisition_target_settings(const client::CommandFrame& frame, void* target,
                                          client::PlayerState& player, std::uint32_t entity_index,
                                          const players::Adjustments& adjustments,
@@ -190,21 +203,7 @@ void prepare_acquisition_target_settings(const client::CommandFrame& frame, void
             settings.words[0] = 1;
     } else
         settings.words[0] = 0;
-    const auto raw = std::bit_cast<std::int32_t>(settings.words[5]);
-    const int fixed = use_hit_priority(frame) ? fixed_record_damage(settings.option(0xE0), raw) : 0;
-    if (fixed) {
-        settings.words[5] = std::uint32_t(fixed);
-    } else {
-        const auto health = engine::invoke<std::int32_t>(target, 122);
-        float factor = 0;
-        std::int32_t source_limit = 0;
-        if (raw == 0) {
-            factor = engine::invoke<float>(weapon(frame), 433, std::int32_t(0));
-            source_limit = engine::invoke<std::int32_t>(weapon(frame), 431);
-        }
-        settings.words[5] =
-            std::uint32_t(rage_minimum_damage(raw, health, b.state.flags, factor, source_limit));
-    }
+    apply_target_minimum_damage(frame, target, settings, b.state.flags);
     if (settings.words[4])
         settings.words[3] = std::bit_cast<std::uint32_t>(point_scale(frame, target, settings, b));
     const auto origin = field<RageVector>(target, b.targeting.offsets.origin);
@@ -271,7 +270,8 @@ AcquisitionTargetTicks acquisition_target_ticks(const client::CommandFrame& fram
     const auto maximum = maximum_records[mode];
     AcquisitionTargetTicks result;
     if (use_hit_priority(frame)) {
-        append_target_record_ticks(frame, target, player, 3, timing, result.values);
+        append_target_record_ticks(frame, target, player, unsigned(player.history.records.size()),
+                                   timing, result.values);
         if (settings.words[0] && !result.values.empty()) result.descriptor_flags = 4;
         return result;
     }
@@ -280,26 +280,8 @@ AcquisitionTargetTicks acquisition_target_ticks(const client::CommandFrame& fram
         std::sort(result.values.begin(), result.values.end(), std::greater<std::int32_t>{});
         result.values.erase(std::unique(result.values.begin(), result.values.end()), result.values.end());
 
-        // Adaptive history can now expose more records than the old narrow window.
-        // Scanning every record synchronously delays command processing. Keep the
-        // newest, middle and oldest eligible samples: this preserves coverage of
-        // the complete adaptive BT range while bounding the expensive pose/ballistic
-        // scans to at most three records per target. The non-adaptive HS path below
-        // retains its original candidate policy.
-        if (result.values.size() > 3) {
-            const auto newest = result.values.front();
-            const auto middle = result.values[result.values.size() / 2];
-            const auto oldest = result.values.back();
-            result.values.clear();
-            result.values.push_back(newest);
-            if (middle != newest && middle != oldest)
-                result.values.push_back(middle);
-            if (oldest != newest && oldest != middle)
-                result.values.push_back(oldest);
-        }
-        const auto candidate_limit = std::min<std::size_t>(maximum, 3);
-        if (result.values.size() > candidate_limit)
-            result.values.resize(candidate_limit);
+        if (result.values.size() > maximum)
+            result.values.resize(maximum);
         if (settings.words[0] && !result.values.empty()) result.descriptor_flags = 4;
         return result;
     }
@@ -372,7 +354,6 @@ bool prediction_damage_gate(const client::CommandFrame& frame, const client::Pla
                             const AcquisitionTargetSettings& settings,
                             const TargetPredictionBindings& b) {
     const auto& trace = b.trace;
-    if (use_hit_priority(frame)) return false; // The command already owns its resolved threshold.
     if (!settings.option(0xDE) || !(frame.flags & 0x400U) || (trace.context_flags & 3U) ||
         (b.scheduler_flags & 8U) || !player.history.count || (frame.flags & 0x8000000U))
         return false;
@@ -528,7 +509,9 @@ bool acquire_single_target(PreambleState& state, PreambleResult& preamble,
     if (!target)
         return false;
     const auto entity = engine::invoke<std::uint32_t>(static_cast<std::byte*>(target) + 8, 10);
-    auto& player = *bindings.records.players.get(entity);
+    auto* cached = bindings.records.players.get(entity);
+    if (!cached) return false;
+    auto& player = *cached;
     AcquisitionTargetSettings settings{preamble.scan_template};
     prepare_acquisition_target_settings(frame, target, player, entity,
                                         bindings.adjustments.records[entity].adjustments, settings,
@@ -545,10 +528,8 @@ bool acquire_single_target(PreambleState& state, PreambleResult& preamble,
                                               bindings.prediction.command};
     refine_acquisition_minimum_damage(frame, target, player, settings, prediction,
                                       bindings.records.bone_runtime);
-    auto ticks = acquisition_target_ticks(frame, target, player, settings, preparation,
-                                          bindings.record_candidates);
-    prepare_and_submit_target_records(state, preamble, storage, target, player, ticks.values,
-                                      settings, ticks.descriptor_flags, bindings.records);
+    prepare_and_submit_target_records(state, preamble, storage, target, player, settings,
+                                      preparation, bindings.record_candidates, bindings.records);
     finish_target_acquisition(state, storage, bindings.jobs, bindings.records.players,
                               bindings.maximum_clients, bindings.records.settings_menu);
     return true;

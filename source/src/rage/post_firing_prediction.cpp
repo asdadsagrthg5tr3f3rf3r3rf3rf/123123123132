@@ -84,7 +84,7 @@ void predict_stop(PreambleState& state, PreambleResult& preamble, AcquisitionSto
         frame.player_flags_7c = simulation.player_flags;
         b.preamble.prediction_time = float(frame.tick_base_c8) * b.preamble.interval;
     }
-    if (!evaluation.settings.hit_first && evaluation.settings.option(0xDE) &&
+    if (evaluation.settings.option(0xDE) &&
         (frame.flags & 0x400U) && !(state.flags & 3U) &&
         !(b.preamble.scheduler_flags & 8U)) {
         const auto network_index =

@@ -3,45 +3,12 @@
 #include <cstring>
 #include <immintrin.h>
 #include "action_detail.hpp"
-#include "skeet/rage/reliable_records.hpp"
+#include "skeet/rage/single_target.hpp"
 #include "skeet/engine/interface_call.hpp"
 #include "../rage_math.hpp"
 #include "../rage_point_math.hpp"
 
 namespace skeet::rage::action_detail {
-namespace {
-std::int32_t add(std::int32_t a, std::int32_t b) noexcept {
-    return std::bit_cast<std::int32_t>(std::uint32_t(a) + std::uint32_t(b));
-}
-std::int32_t minimum_damage(const client::CommandFrame& frame, void* target, std::int32_t raw,
-                            std::uint32_t flags) {
-    if (raw >= 100)
-        return add(engine::invoke<std::int32_t>(target, 122), add(raw, -100));
-    if (raw != 0) {
-        const auto limit = add(engine::invoke<std::int32_t>(target, 122), 5);
-        return limit < raw ? limit : raw;
-    }
-    auto* weapon = reinterpret_cast<void*>(std::uintptr_t(frame.weapon_address));
-    const auto factor = engine::invoke<float>(weapon, 433, std::int32_t(0));
-    const auto health = add(engine::invoke<std::int32_t>(target, 122), 1);
-    float value = float(health > 10 ? health : 10) * factor;
-    if (!(flags & 4U))
-        value *= 1.25f;
-    value = minimum_number(value, float(engine::invoke<std::int32_t>(weapon, 431)) - 1.0f);
-    value = maximum_number(value, 1.0f);
-    auto result = _mm_cvttss_si32(_mm_set_ss(value + 0.5f));
-    const auto shots =
-        rage_detail::shots_to_kill(engine::invoke<std::int32_t>(target, 122), result);
-    if (shots > 1) {
-        const auto quotient = engine::invoke<std::int32_t>(target, 122) / shots;
-        const auto quartered = std::bit_cast<std::int32_t>(std::uint32_t(quotient) << 2);
-        const auto reduced = add(quartered / 3, 1);
-        if (reduced < result)
-            result = reduced;
-    }
-    return result;
-}
-}
 void prepare_settings(const client::CommandFrame& frame, void* target, std::uint32_t entity,
                       AcquisitionTargetSettings& settings, const ActionStateBindings& bindings) {
     const auto& b = bindings.target_preparation;
@@ -59,9 +26,7 @@ void prepare_settings(const client::CommandFrame& frame, void* target, std::uint
                 settings.words[0] = 1;
         }
     }
-    const int raw = std::bit_cast<std::int32_t>(settings.words[5]);
-    const int fixed = use_hit_priority(frame) ? fixed_record_damage(settings.option(0xE0), raw) : 0;
-    settings.words[5] = std::uint32_t(fixed ? fixed : minimum_damage(frame, target, raw, bindings.state.flags));
+    apply_target_minimum_damage(frame, target, settings, bindings.state.flags);
     if (settings.words[4])
         settings.words[3] =
             std::bit_cast<std::uint32_t>(acquisition_point_scale(frame, target, settings, b));

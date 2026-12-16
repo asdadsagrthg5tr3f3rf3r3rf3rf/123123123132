@@ -7,8 +7,8 @@
 #include <span>
 
 namespace skeet::rage {
-inline bool viable_hit(const TargetPoint& point, float threshold, int minimum_damage) noexcept {
-    if (minimum_damage < 1 || point.damage < minimum_damage || point.hitbox < 0 || point.hitbox >= 19 ||
+inline bool viable_hit(const TargetPoint& point, float threshold) noexcept {
+    if (point.damage <= 0 || point.hitbox < 0 || point.hitbox >= 19 ||
         !std::isfinite(point.chance) || point.chance <= 0 || point.chance > 1 ||
         !(point.chance >= threshold)) return false;
     for (float axis : point.position)
@@ -26,8 +26,8 @@ inline bool prefer_hit(const TargetPoint& a, int a_tick, const TargetPoint& b, i
 struct PerfectPoints {
     std::array<RageVector, 3> positions{};
     unsigned count = 0, centers = 0;
-    void observe(const TargetPoint& point, int minimum_damage) noexcept {
-        if (!(point.flags & 1u) || !viable_hit(point, 1.f, minimum_damage)) return;
+    void observe(const TargetPoint& point) noexcept {
+        if (!(point.flags & 1u) || !viable_hit(point, 1.f)) return;
         for (unsigned i = 0; i < count; ++i)
             if (positions[i] == point.position) return;
         if (count < positions.size()) {
@@ -42,10 +42,10 @@ struct PerfectPoints {
 // Keep up to three distinct, already evaluated points without re-aiming at an
 // interpolated position. Equal scores retain descriptor order.
 inline void select_hit_points(TargetCandidate& candidate, std::span<const TargetPoint> points,
-                              float threshold, int minimum_damage) {
+                              float threshold) {
     std::array<const TargetPoint*, 3> chosen{};
     for (const auto& point : points) {
-        if (!viable_hit(point, threshold, minimum_damage)) continue;
+        if (!viable_hit(point, threshold)) continue;
         auto at = chosen.begin();
         for (; at != chosen.end() && *at; ++at)
             if (prefer_hit(point, 0, **at, 0)) break;
@@ -67,32 +67,28 @@ inline void select_hit_points(TargetCandidate& candidate, std::span<const Target
 
 // Order cheap scan results first. Run the full validation only until one
 // passes, keeping alternate points available if the first one fails.
-struct RecordLimits {
-    int tick;
-    int minimum_damage;
-};
-template<class Limits, class Evaluate>
-TargetCandidate* best_record_hit(TargetBatch& batch, Limits limits, Evaluate evaluate) {
+template<class Tick, class Evaluate>
+TargetCandidate* best_record_hit(TargetBatch& batch, Tick tick, Evaluate evaluate) {
     struct Trial {
         const TargetPoint* point;
         std::size_t slot;
-        RecordLimits record;
+        int tick;
     };
     std::array<Trial, 3 * std::tuple_size_v<decltype(batch.candidates)>> trials;
     std::size_t count = 0;
     for (std::size_t i = 0; i < batch.count; ++i) {
         const auto& candidate = *batch.candidates[i];
-        const auto record = limits(candidate);
+        const int requested = tick(candidate);
         const TargetPoint* points[]{&candidate.primary,
             (candidate.flags & 8U) ? &candidate.alternate_first : nullptr,
             (candidate.flags & 0x10U) ? &candidate.alternate_second : nullptr};
         for (const auto* point : points)
-            if (point && viable_hit(*point, 0.f, record.minimum_damage))
-                trials[count++] = {point, i, record};
+            if (point && viable_hit(*point, 0.f))
+                trials[count++] = {point, i, requested};
     }
     std::sort(trials.begin(), trials.begin() + count, [](const Trial& a, const Trial& b) {
-        if (prefer_hit(*a.point, a.record.tick, *b.point, b.record.tick)) return true;
-        if (prefer_hit(*b.point, b.record.tick, *a.point, a.record.tick)) return false;
+        if (prefer_hit(*a.point, a.tick, *b.point, b.tick)) return true;
+        if (prefer_hit(*b.point, b.tick, *a.point, a.tick)) return false;
         if (a.slot != b.slot) return a.slot < b.slot;
         return a.point < b.point; // primary before alternates in the same candidate
     });
@@ -101,8 +97,8 @@ TargetCandidate* best_record_hit(TargetBatch& batch, Limits limits, Evaluate eva
         auto* candidate = batch.candidates[entry.slot];
         auto trial = *candidate;
         trial.primary = *entry.point;
-        if (!evaluate(trial, *candidate, entry.record.minimum_damage) ||
-            !viable_hit(trial.primary, 0.f, entry.record.minimum_damage)) continue;
+        if (!evaluate(trial, *candidate) ||
+            !viable_hit(trial.primary, 0.f)) continue;
         candidate->primary = trial.primary;
         candidate->flags &= ~0x18U;
         std::swap(batch.candidates[0], batch.candidates[entry.slot]);

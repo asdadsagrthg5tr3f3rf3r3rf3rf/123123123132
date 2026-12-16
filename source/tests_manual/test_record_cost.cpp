@@ -3,6 +3,7 @@
 #include <chrono>
 #include <cstdio>
 #include <random>
+#include <algorithm>
 using namespace skeet;
 using namespace skeet::rage;
 using Ticks = std::vector<std::int32_t>;
@@ -16,12 +17,7 @@ static Ticks exhaustive(const client::PlayerState& player, int first, int last) 
         if (r->header.simulation_tick <= last && published_pose(player, age, *r))
             ticks[count++] = r->header.simulation_tick;
     }
-    if (count < 4) return {ticks.begin(), ticks.begin() + count};
-    const auto distance = [&](int t) { return std::abs(2LL*t - ticks[0] - ticks[count-1]); };
-    int middle = ticks[1];
-    for (unsigned i = 2; i < count-1; ++i)
-        if (distance(ticks[i]) < distance(middle)) middle = ticks[i];
-    return {ticks[0],middle,ticks[count-1]};
+    return {ticks.begin(), ticks.begin() + count};
 }
 int main() {
     client::NativePlayerStateLayout native{};
@@ -45,18 +41,36 @@ int main() {
         for (auto& alt : r.alternatives) init(alt.matrices);
         player.recorded_poses[history.first] = {live.generation,tick,tick+1,true,true};
     }
-    const auto bench = [&](auto fn) {
-        const auto start = std::chrono::steady_clock::now();
-        int sum = 0;
-        for (int i = 0; i < 10000; ++i) {
-            auto result = fn(player,108 + (i & 1),139);
-            sum += result.at(1);
+    const auto bench = [&](const char* label, auto measure) {
+        using Clock = std::chrono::steady_clock;
+        std::array<double, 2000> times{};
+        unsigned sum = 0;
+        for (unsigned i = 0; i < times.size(); ++i) {
+            const auto start = Clock::now();
+            sum += measure(108 + (i & 1));
+            times[i] = std::chrono::duration<double,std::micro>(Clock::now()-start).count();
         }
-        assert(sum == 1240000);
-        return std::chrono::duration<double,std::micro>(std::chrono::steady_clock::now()-start).count()/10000;
+        assert(sum > 0);
+        std::sort(times.begin(), times.end());
+        std::printf("%s (us) p50 %.3f p95 %.3f p99 %.3f checksum %u\n",
+            label, times[999], times[1899], times[1979], sum);
     };
-    const double old_us = bench(exhaustive), new_us = bench(reliable_ticks);
-    std::printf("31/32 records, mean us per selection: exhaustive %.3f, lazy %.3f\n",old_us,new_us);
+    bench("all published matrices", [&](int first){ return exhaustive(player, first, 139).size(); });
+    bench("plan + first usable pose", [&](int first){
+        auto plan = plan_records(player,first,139);
+        auto count = std::popcount(plan.remaining);
+        const auto age = plan.take();
+        return published_pose(player, age, history.at(age)) ? count : 0;
+    });
+    bench("plan + all usable poses", [&](int first){
+        auto plan = plan_records(player,first,139);
+        unsigned count = 0;
+        while (plan.remaining) {
+            const auto age = plan.take();
+            count += published_pose(player, age, history.at(age));
+        }
+        return count;
+    });
     std::mt19937 rng(19);
     for (int n=0; n<5000; ++n) {
         int tick = live.simulation_tick;
@@ -72,7 +86,17 @@ int main() {
             tick -= 1 + int(rng()%5);
         }
         const int first = 30 + int(rng()%120), last = first + int(rng()%90);
-        assert(exhaustive(player,first,last) == reliable_ticks(player,first,last));
+        const auto reference = exhaustive(player,first,last);
+        assert(reference == reliable_ticks(player,first,last));
+        auto plan = plan_records(player,first,last);
+        Ticks reached;
+        while (plan.remaining) {
+            const auto age = plan.take();
+            const auto& r = history.at(age);
+            if (published_pose(player, age, r)) reached.push_back(r.header.simulation_tick);
+        }
+        std::sort(reached.begin(), reached.end(), std::greater<int>());
+        assert(reference == reached);
     }
     player.reset_history(pool);
     pool.finalize_free_records();

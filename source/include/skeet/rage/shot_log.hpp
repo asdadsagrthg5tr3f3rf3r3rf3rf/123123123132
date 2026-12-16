@@ -138,6 +138,8 @@ struct ShotLogSnapshot {
     std::array<float, 3> shot_origin{}, aim_point{};
     float desync = 0;
     double delay_ms = 0, published_at = 0;
+    double search_ms = 0;
+    int no_point_commands = 0, rejected_commands = 0;
     std::uint64_t publication_order = 0;
     std::string name;
     int extrapolation_ticks = 0, anchor_tick = 0, anchor_receive_tick = 0;
@@ -180,6 +182,22 @@ struct ShotLogDelay {
         return std::max(0.0, (now - began) * 1000.0);
     }
 };
+// Separate from shot delay: consecutive commands with a searchable history.
+// A searchable target can still be occluded. This is not a visibility timer.
+struct SearchDelay {
+    ShotLogDelay timer;
+    std::uint64_t generation = 0;
+    std::uint32_t handle = 0;
+    int no_point = 0, rejected = 0;
+    void observe(int cmd, int index, const void* entity, std::uint32_t weapon, int health,
+                 std::uint64_t segment, std::uint32_t serial, double start) noexcept {
+        if (segment != generation || serial != handle) timer.reset();
+        generation = segment;
+        handle = serial;
+        if (timer.observe(cmd, index, entity, weapon, health, start) == 0)
+            no_point = rejected = 0;
+    }
+};
 // Labels are local diagnostic categories, not authoritative server verdicts.
 inline const char* shot_log_miss_reason(unsigned reason, unsigned flags, bool ray_known,
                                        bool correction_evidence = false) noexcept {
@@ -209,11 +227,24 @@ inline std::string shot_log_metadata(const ShotLogSnapshot* shot) {
     auto text = " (bt: " + bt + ", desync: " + angle + ", delay: " + delay;
     if (shot && shot->valid && shot->backtrack_audit.hit_first) {
         const auto& audit = shot->backtrack_audit;
-        const char* position = audit.candidate_count == 1 ? "only" :
+        const char* position = audit.predicted_ticks ? "extrapolated" : audit.candidate_count == 1 ? "only" :
             audit.source_tick == audit.candidate_newest_tick ? "newest" :
-            audit.source_tick == audit.candidate_oldest_tick ? "oldest" : "middle";
+            audit.source_tick == audit.candidate_oldest_tick ? "oldest" : "interior";
         text += std::string(", record: ") + position +
                 (audit.corrected_pose ? ", anim: corrected" : ", anim: captured");
+        if (audit.predicted_ticks)
+            text += ", predicted: +" + shot_log_integer(audit.predicted_ticks);
+        if (audit.scanned) {
+            text += ", tick: " + shot_log_integer(audit.requested_tick) +
+                    ", scans: " + shot_log_integer(audit.scanned) +
+                    ", eligible: " + shot_log_integer(audit.candidate_count) +
+                    ", skipped: " + shot_log_integer(audit.skipped) +
+                    ", rejected: " + shot_log_integer(audit.rejected);
+            if (shot->delay_known)
+                text += ", search: " + shot_log_real(shot->search_ms, "ms") +
+                        ", empty cmds: " + shot_log_integer(shot->no_point_commands) +
+                        ", rejected cmds: " + shot_log_integer(shot->rejected_commands);
+        }
         if (audit.minimum_damage > 0)
             text += ", min: " + shot_log_integer(audit.minimum_damage) +
                     (audit.damage_override ? " (override)" : "");
@@ -520,6 +551,7 @@ class ShotLogBook {
 public:
     ConfigRegistries* configuration = nullptr; // borrowed, outlives the source runtime
     ShotLogDelay delay;
+    std::array<SearchDelay, 64> searches{};
     ShotLogSnapshot draft;
     static double now() noexcept {
         return std::chrono::duration<double>(std::chrono::steady_clock::now().time_since_epoch()).count();
@@ -534,7 +566,7 @@ public:
     }
     void clear() noexcept {
         for (auto& shot : shots_) shot = {};
-        cursor_ = 0; next_order_ = 0; delay.reset(); draft = {};
+        cursor_ = 0; next_order_ = 0; delay.reset(); searches = {}; draft = {};
     }
     void add(ShotLogSnapshot shot) {
         shot.valid = true;

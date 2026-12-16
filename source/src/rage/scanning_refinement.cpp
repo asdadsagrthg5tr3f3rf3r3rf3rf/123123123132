@@ -11,8 +11,6 @@ namespace skeet::rage::scan_detail {
 bool wall_path_allows_shot(const ScanContext& context, const TargetCandidate& candidate,
                            const lagcomp::LagRecord& record, std::int32_t minimum_damage,
                            bool verify_pose) {
-    if (verify_pose && (minimum_damage < 1 || candidate.primary.damage < minimum_damage))
-        return false;
     const auto delta = rage_point_detail::subtract(candidate.primary.position, context.origin);
     if (delta == RageVector{} ||
         !std::all_of(delta.begin(), delta.end(), [](float axis) { return std::isfinite(axis); }))

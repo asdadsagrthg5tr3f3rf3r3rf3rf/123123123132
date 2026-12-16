@@ -107,6 +107,7 @@ void process_rage_command(CommandOwner& owner, client::CommandFrame& original, v
                                      owner.preamble.scheduler_flags, owner.single_target,
                                      owner.multiple_targets, owner.settings_menu);
     const bool single = preamble.continuation == PreambleContinuation::single_target;
+    const auto search_start = logs ? ShotLogBook::now() : 0.0;
     bool acquired = true;
     if (single)
         acquired = acquire_single_target(state, preamble, storage, current.single);
@@ -127,6 +128,19 @@ void process_rage_command(CommandOwner& owner, client::CommandFrame& original, v
                                                   owner.settings_menu, owner.final_target.jobs};
     auto choice = select_acquired_target_for_shot(batch, storage, frame, state, final_target,
         single ? current.single.records : current.multiple.records, owner.post_firing.tick_correction);
+    if (logs && hit_first) {
+        for (unsigned i = 0; i < storage.search_count; ++i) {
+            const auto& search = storage.searches[i];
+            auto& timing = logs->searches[search.entity & 63U];
+            timing.observe(frame.command_number_ac, int(search.entity),
+                reinterpret_cast<void*>(search.history.entity), frame.weapon_address, search.health,
+                search.history.generation, search.history.handle, search_start);
+            if (!choice.candidate) {
+                if (search.audit.rejected) ++timing.rejected;
+                else ++timing.no_point;
+            }
+        }
+    }
     const auto evaluated_origin = frame.origin_dc;
     const auto previous_marker = owner.preamble.selected_marker;
     const auto previous_scheduler = owner.preamble.scheduler_flags;
@@ -147,6 +161,14 @@ void process_rage_command(CommandOwner& owner, client::CommandFrame& original, v
             logs->draft.client_tick = selected_command.tick; // before this shot rewrites tick_count
             logs->draft.timing_known = true;
             logs->draft.delay_ms = elapsed;
+            if (hit_first) {
+                const auto& timing = logs->searches[choice.candidate->entity_index & 63U];
+                if (timing.timer.active && timing.timer.identity == entity) {
+                    logs->draft.search_ms = (logs->delay.last - timing.timer.began) * 1000.0;
+                    logs->draft.no_point_commands = timing.no_point;
+                    logs->draft.rejected_commands = timing.rejected;
+                }
+            }
             logs->draft.delay_known = entity != nullptr;
             log_delay_scope.observed = entity != nullptr;
         }

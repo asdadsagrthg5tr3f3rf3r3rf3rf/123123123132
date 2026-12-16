@@ -288,6 +288,7 @@ bool publish_pending_shot(const client::CommandFrame& frame, const lagcomp::Eval
         snapshot.published_at = ShotLogBook::now();
         if (snapshot.delay_known && log_book.delay.active)
             snapshot.delay_ms += std::max(0.0, (snapshot.published_at - log_book.delay.last) * 1000.0);
+        log_book.searches[unsigned(snapshot.target) & 63U] = {};
         log_book.add(std::move(snapshot));
     }
     log_book.draft = {};

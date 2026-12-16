@@ -29,7 +29,7 @@ void acquire_multiple_targets(PreambleState& state, PreambleResult& preamble,
         auto* target = engine::invoke<void*>(preparation.targeting.entity_list, 3, entity);
         if (!(state.flags & 9U))
             clear_target_bit(state.target_mask, std::uint32_t(entity));
-        if (!target_is_eligible(preparation.targeting, target))
+        if (!cached || !target_is_eligible(preparation.targeting, target))
             continue;
         if (!target_passes_scan_filter(preparation.targeting, target, view))
             continue;
@@ -53,10 +53,8 @@ void acquire_multiple_targets(PreambleState& state, PreambleResult& preamble,
                                                   bindings.prediction.command};
         refine_acquisition_minimum_damage(frame, target, *cached, settings, prediction,
                                           bindings.records.bone_runtime);
-        auto ticks = acquisition_target_ticks(frame, target, *cached, settings, preparation,
-                                              bindings.record_candidates);
-        prepare_and_submit_target_records(state, preamble, storage, target, *cached, ticks.values,
-                                          settings, ticks.descriptor_flags, bindings.records);
+        prepare_and_submit_target_records(state, preamble, storage, target, *cached, settings,
+                                          preparation, bindings.record_candidates, bindings.records);
     }
     finish_target_acquisition(state, storage, bindings.jobs, players, bindings.maximum_clients,
                               bindings.records.settings_menu);

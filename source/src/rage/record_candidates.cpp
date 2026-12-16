@@ -21,9 +21,6 @@ std::int32_t add(std::int32_t a, std::int32_t b) noexcept {
 std::int32_t sub(std::int32_t a, std::int32_t b) noexcept {
     return integer(std::uint32_t(a) - std::uint32_t(b));
 }
-std::int32_t absolute(std::int32_t value) noexcept {
-    return value < 0 ? sub(0, value) : value;
-}
 template <class T> T field(const void* object, std::size_t offset) noexcept {
     T out;
     std::memcpy(&out, static_cast<const std::byte*>(object) + offset, sizeof out);
@@ -79,13 +76,14 @@ struct Window {
     bool adaptive;
 };
 Window candidate_window(const client::CommandFrame& frame,
-                        const RecordCandidateBindings& bindings) noexcept {
+                        const RecordCandidateBindings& bindings,
+                        const lagcomp::CommandHistoryWindow* prepared = nullptr) noexcept {
     const lagcomp::HistoryTickTiming timing{
         bindings.current_time,   field<float>(&frame, 0x198), bindings.interpolation,
         bindings.interval,       bindings.maximum_unlag_ms,   field<std::int32_t>(&frame, 0xd4),
         integer(frame.field_18c), nullptr, nullptr, nullptr,
         bindings.command_tick, bindings.ping_spike_rewind_ticks};
-    const auto command = lagcomp::command_history_window(frame, timing);
+    const auto command = prepared ? *prepared : lagcomp::command_history_window(frame, timing);
     const auto upper = add(field<std::int32_t>(&frame, 0x144), integer(frame.field_18c));
     if (command.adaptive)
         return {converted(command.ticks.first), converted(command.ticks.last),
@@ -102,19 +100,28 @@ Window candidate_window(const client::CommandFrame& frame,
 }
 std::int32_t extrapolated_tick(const client::CommandFrame& frame, void* target,
                                const client::PlayerState& player,
-                               const RecordCandidateBindings& bindings, const Window& window) {
+                               const RecordCandidateBindings& bindings, const Window& window,
+                               bool forecast = false) {
     const auto& ring = player.history;
     const auto& newest = ring.at(0).header;
     const auto now = add(field<std::int32_t>(&frame, 0xd4), integer(frame.field_18c));
-    const auto arrival = lagcomp::receive_time_to_tick(
-        engine::invoke<float>(bindings.engine_client, 14), bindings.receive_interval);
+    if (!bindings.engine_client || !(bindings.receive_interval > 0) ||
+        !std::isfinite(bindings.receive_interval)) return -1;
+    const auto clock = engine::invoke<float>(bindings.engine_client, 14);
+    if (!std::isfinite(clock)) return -1;
+    const auto arrival = lagcomp::receive_time_to_tick(clock, bindings.receive_interval);
     auto receive_position = field<std::int32_t>(&player.native, 0x168);
     const auto arrival_gap = sub(arrival, receive_position);
-    if (absolute(sub(now, newest.simulation_tick)) > 127)
+    if (std::abs(std::int64_t(now) - newest.simulation_tick) > 127)
         return -1;
+    const int limit = bindings.live_budget ? client::query_command_budget(*bindings.live_budget)
+                                           : bindings.prediction_limit.value_or(0);
+    if (forecast && (limit < 1 || arrival_gap > 2 || arrival_gap < 0)) return -1;
     const auto timeline = timeline_view(player);
+    if (timeline.packet_count > timeline.packets.size()) return -1;
     const auto upper = window.adaptive ? window.last : std::min(window.upper, floor_tick(window.high));
     const auto lower = window.adaptive ? window.first : ceiling_tick(window.low);
+    if (!std::isfinite(timeline.simulation_time)) return -1;
     const auto simulation = lagcomp::time_to_tick(timeline.simulation_time, bindings.interval);
     bool simple = ring.count < 2 || timeline.packet_count < 2;
     if (!simple && simulation < sub(timeline.last_update_tick, 1) &&
@@ -141,8 +148,7 @@ std::int32_t extrapolated_tick(const client::CommandFrame& frame, void* target,
             if (previous && !(previous->flags & 8U)) {
                 pattern[count++] = cap_gap(
                     sub(previous->simulation_tick, record.simulation_tick),
-                    (bindings.live_budget ? client::query_command_budget(*bindings.live_budget)
-                                          : bindings.prediction_limit.value()));
+                    limit);
                 if (count == 10)
                     break;
             }
@@ -152,14 +158,11 @@ std::int32_t extrapolated_tick(const client::CommandFrame& frame, void* target,
         }
         const auto newest_gap =
             cap_gap(sub(newest.simulation_tick, ring.at(1).header.simulation_tick),
-                    (bindings.live_budget ? client::query_command_budget(*bindings.live_budget)
-                                          : bindings.prediction_limit.value()));
-        const auto received = lagcomp::receive_time_to_tick(
-            engine::invoke<float>(bindings.engine_client, 14), bindings.receive_interval);
+                    limit);
+        const auto received = arrival;
         const auto receive_gap =
             cap_gap(add(sub(received, newest.receive_tick), 1),
-                    (bindings.live_budget ? client::query_command_budget(*bindings.live_budget)
-                                          : bindings.prediction_limit.value()));
+                    limit);
         if (count < 10)
             pattern[count++] = std::max(newest_gap, receive_gap);
     }
@@ -171,16 +174,18 @@ std::int32_t extrapolated_tick(const client::CommandFrame& frame, void* target,
         const auto step = pattern[ordinal % count];
         if (step <= 0) return -1;
         receive_position = add(receive_position, step);
+        if (std::int64_t(result) + step > upper) break;
         const auto proposed = add(result, step);
         if (receive_position > now)
             break;
         if (receive_position == now) {
+            if (!target) return -1;
             const auto index =
                 engine::invoke<std::int32_t>(static_cast<std::byte*>(target) + 8, 10);
             if (engine::invoke<std::int32_t>(bindings.engine_client, 12) < index)
                 break;
         }
-        if (upper <= proposed)
+        if (proposed > upper || (!forecast && proposed == upper))
             break;
         ++ordinal;
         result = proposed;
@@ -188,6 +193,8 @@ std::int32_t extrapolated_tick(const client::CommandFrame& frame, void* target,
     result = std::min(result, upper);
     if (newest.simulation_tick < result && arrival_gap > 2)
         return -1;
+    if (forecast && (result <= newest.simulation_tick || result < lower ||
+                     std::int64_t(result) - newest.simulation_tick > limit)) return -1;
     return result;
 }
 void append_masked_ticks(const lagcomp::LagRecordRing& ring, std::uint32_t mask, std::uint32_t maximum,
@@ -272,6 +279,45 @@ void append_masked_ticks(const lagcomp::LagRecordRing& ring, std::uint32_t mask,
         }
 }
 }
+void constrain_record_window(lagcomp::CommandHistoryWindow& command,
+                             const client::CommandFrame& frame,
+                             const RecordCandidateBindings& timing) noexcept {
+    if (!command.valid || command.adaptive) return;
+    if (!std::isfinite(timing.current_time) || !std::isfinite(timing.interpolation) ||
+        !std::isfinite(timing.interval) || timing.interval <= 0 ||
+        !std::isfinite(field<float>(&frame, 0x198))) {
+        command.valid = false;
+        return;
+    }
+    const auto bounds = candidate_window(frame, timing, &command);
+    auto& ticks = command.ticks;
+    ticks.first = std::max(ticks.first, bounds.first);
+    ticks.last = std::min(ticks.last, bounds.last);
+    command.valid = ticks.first <= ticks.last;
+}
+int projected_record_tick(const client::CommandFrame& frame, void* target,
+                          const client::PlayerState& player, const RecordCandidateBindings& timing,
+                          int first, int last) {
+    const auto& ring = player.history;
+    const auto* head = ring.find(0);
+    if (!head || ring.count < 3 || ring.count > ring.records.size() ||
+        player.history_continuity.replaying || first > last || head->header.simulation_tick >= last ||
+        !std::isfinite(timing.interval) || timing.interval <= 0 ||
+        (head->header.flags & 0x200U) || !published_stamp(player, 0, *head)) return -1;
+    // The packet pattern and motion fitter both access older records by age.
+    lagcomp::HistoryCursor cursor(player.history_continuity);
+    for (unsigned age = 0; age < ring.count; ++age) {
+        const auto* r = ring.find(age);
+        if (!r) return -1;
+        if (!cursor.advance(r->header)) return -1;
+        if (r->header.flags & 0x200U) {
+            if (age < 3) return -1;
+            break;
+        }
+    }
+    const auto lower = std::max(first, head->header.simulation_tick + 1);
+    return extrapolated_tick(frame, target, player, timing, {0, 0, lower, last, lower, last, true}, true);
+}
 void append_target_record_ticks(const client::CommandFrame& frame, void* target,
                                 client::PlayerState& player, std::uint32_t maximum,
                                 const RecordCandidateBindings& bindings,
@@ -290,13 +336,13 @@ void append_target_record_ticks(const client::CommandFrame& frame, void* target,
     const auto window = candidate_window(frame, bindings);
     if (use_hit_priority(frame)) {
         if (maximum == 0 || player.history_continuity.interval != bindings.interval) return;
-        const auto ticks = reliable_ticks(player, window.first, window.last);
-        const auto count = std::min<std::size_t>(maximum, ticks.size());
-        if (count == 2 && ticks.size() == 3) {
-            output.push_back(ticks.front());
-            output.push_back(ticks.back());
-        } else {
-            output.insert(output.end(), ticks.begin(), ticks.begin() + count);
+        auto plan = plan_records(player, window.first, window.last);
+        while (plan.remaining && maximum) {
+            const auto age = plan.take();
+            const auto& r = ring.at(age);
+            if (!usable_pose(r)) continue;
+            output.push_back(r.header.simulation_tick);
+            --maximum;
         }
         return;
     }

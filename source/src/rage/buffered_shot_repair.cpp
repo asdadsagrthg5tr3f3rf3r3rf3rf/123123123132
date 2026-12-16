@@ -66,12 +66,10 @@ void acquire_repair_target(PreambleState& state, PreambleResult& preamble,
                                               &command};
     refine_acquisition_minimum_damage(frame, target, cached, settings, prediction,
                                       current.records.bone_runtime);
-    auto ticks = acquisition_target_ticks(frame, target, cached, settings, current.preparation,
-                                          current.record_candidates);
     auto records = current.records;
     records.clear_safe_neck = true;
-    prepare_and_submit_target_records(state, preamble, storage, target, cached, ticks.values,
-                                      settings, ticks.descriptor_flags, records);
+    prepare_and_submit_target_records(state, preamble, storage, target, cached, settings,
+                                      current.preparation, current.record_candidates, records);
 }
 }
 const lagcomp::EvaluationState* repair_buffered_shot(client::CommandFrame& frame, void* local,
@@ -111,6 +109,7 @@ const lagcomp::EvaluationState* repair_buffered_shot(client::CommandFrame& frame
     initialize_historical_bullet(scratch.historical_bullet, diagnostic.bullet,
                                  owner->preamble.settings.automatic_penetration.value != 0);
     storage.queued.clear();
+    storage.search_count = 0;
     state.completed.fill(0);
     state.evaluation_count = 0;
     AcquisitionFrameBindings current(state, preamble, owner->preamble.prediction_time,
@@ -132,8 +131,9 @@ const lagcomp::EvaluationState* repair_buffered_shot(client::CommandFrame& frame
         if (target) {
             const auto index =
                 engine::invoke<std::uint32_t>(static_cast<std::byte*>(target) + 8, 10);
-            auto& cached = *branch.records.players.get(index);
-            acquire_repair_target(state, preamble, storage, target, cached, index,
+            auto* cached = branch.records.players.get(index);
+            if (!cached) return nullptr;
+            acquire_repair_target(state, preamble, storage, target, *cached, index,
                                   current.single.adjustments, branch, command, false);
             finish_target_acquisition(state, storage, current.single.jobs, branch.records.players,
                                       current.single.maximum_clients, branch.records.settings_menu);
@@ -144,7 +144,8 @@ const lagcomp::EvaluationState* repair_buffered_shot(client::CommandFrame& frame
                               180,
                               std::bit_cast<float>(preamble.scan_template[7])};
         for (std::int32_t entity = 1; entity <= current.multiple.maximum_clients; ++entity) {
-            auto& cached = *branch.records.players.get(std::uint32_t(entity));
+            auto* cached = branch.records.players.get(std::uint32_t(entity));
+            if (!cached) continue;
             auto* target =
                 engine::invoke<void*>(branch.preparation.targeting.entity_list, 3, entity);
             if (!(state.flags & 9U))
@@ -154,7 +155,7 @@ const lagcomp::EvaluationState* repair_buffered_shot(client::CommandFrame& frame
                 continue;
             const auto index =
                 engine::invoke<std::uint32_t>(static_cast<std::byte*>(target) + 8, 10);
-            acquire_repair_target(state, preamble, storage, target, cached, index,
+            acquire_repair_target(state, preamble, storage, target, *cached, index,
                                   current.multiple.adjustments, branch, command, true);
         }
         finish_target_acquisition(state, storage, current.multiple.jobs, branch.records.players,
@@ -172,6 +173,7 @@ const lagcomp::EvaluationState* repair_buffered_shot(client::CommandFrame& frame
     }
     const FinalTargetContextBindings final{scanner, owner->final_target.current_bone_counter,
                                            owner->settings_menu, owner->final_target.jobs};
+    if (!selected || !scratch.inline_storage) return nullptr;
     auto choice = select_acquired_target_for_shot(scratch.candidates, storage, frame, state, final,
         single ? current.single_frame.records : current.multiple_frame.records, owner->post_firing.tick_correction);
     for (std::uint32_t ordinal = 0; ordinal < state.evaluation_count; ++ordinal)

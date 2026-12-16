@@ -9,7 +9,7 @@
 namespace skeet::lagcomp {
 // Keep the original public stage numbers stable.
 enum class HistoryStage : unsigned {
-    capture, matrices, lookup, wait, record_selection, scan, final_chance, esp_flags, esp_text, count
+    capture, matrices, lookup, wait, record_selection, scan, final_chance, esp_flags, esp_text, prepare_record, extrapolate, record_search, count
 };
 struct HistoryProfileSample {
     std::uint64_t total = 0;

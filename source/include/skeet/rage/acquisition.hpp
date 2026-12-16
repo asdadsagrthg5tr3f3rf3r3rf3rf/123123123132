@@ -1,5 +1,9 @@
 #pragma once
 #include "scanning.hpp"
+#include "scan_buffers.hpp"
+#include "record_plan.hpp"
+#include "record_candidates.hpp"
+#include "skeet/lagcomp/command_history_window.hpp"
 #include "skeet/client/command_frame.hpp"
 #include "skeet/client/player_state.hpp"
 #include "skeet/rage/shot_feedback.hpp"
@@ -118,6 +122,15 @@ private:
     AcquisitionEvaluation* data_ = nullptr;
     engine::JobMemory memory_{};
 };
+struct RecordSearch {
+    RecordPlan plan;
+    lagcomp::HistoryContinuity history;
+    lagcomp::BacktrackRangeAudit audit;
+    AcquisitionTargetSettings settings;
+    unsigned entity = 0, ring_first = 0, options = 0;
+    int health = 0, retained = -1;
+    bool predict = false, clear_neck = false;
+};
 struct AcquisitionStorage {
     // The canonical contiguous80-candidate projection is consumed directly by
     // rank_completed_target_candidates; its matching record slot has the same index.
@@ -126,6 +139,14 @@ struct AcquisitionStorage {
     std::array<std::optional<ScanRequest>, 80> requests;
     AcquisitionQueue queued;
     esp::ExtrapolationPreview extrapolation_preview;
+    // One retained evaluation per player plus a reusable temporary slot.
+    std::array<RecordSearch, 64> searches{};
+    unsigned search_count = 0;
+    scan_detail::Buffers scan_buffers;
+    RecordCandidateBindings timing{};
+    lagcomp::CommandHistoryWindow window{};
+    float correction = 0;
+    std::int64_t command_cap = 0;
 };
 struct PreambleState;
 struct PreambleResult;
@@ -149,14 +170,13 @@ struct AcquisitionRecordBindings {
 bool validate_acquired_shot(const TargetCandidate&, const AcquisitionEvaluation&,
                             const client::CommandFrame&, const AcquisitionRecordBindings&,
                             float tick_correction, std::int32_t& final_tick);
-// Shared5182A..51C32 /5430E..5473E. Every record load, capture/extrapolation,
-// body/safe policy and scanner invocation is a concrete recovered source call.
+struct TargetPreparationBindings;
 void prepare_and_submit_target_records(PreambleState&, PreambleResult&, AcquisitionStorage&,
-                                       void* target, client::PlayerState&,
-                                       std::span<const std::int32_t> ticks,
-                                       const AcquisitionTargetSettings&,
-                                       std::uint32_t descriptor_flags,
+                                       void* target, client::PlayerState&, AcquisitionTargetSettings&,
+                                       const TargetPreparationBindings&, const RecordCandidateBindings&,
                                        const AcquisitionRecordBindings&);
+bool next_record_batch(TargetBatch&, AcquisitionStorage&, client::CommandFrame&, PreambleState&,
+                       const AcquisitionRecordBindings&, float tick_correction);
 // Concrete native enqueue/direct branch43354663..43354703 and its duplicated
 // single-target block. Queued worker43406EE0 observes the canonical previous
 // target mask before deciding whether to execute the full scanner.

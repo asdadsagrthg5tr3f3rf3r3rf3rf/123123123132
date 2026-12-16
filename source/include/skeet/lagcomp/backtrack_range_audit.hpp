@@ -70,8 +70,13 @@ struct BacktrackRangeAudit {
     std::int32_t candidate_newest_tick = -1;
     std::int32_t candidate_oldest_tick = -1;
     HistorySelectionAudit selection{};
+    int scanned = 0;
+    int skipped = 0;
+    int rejected = 0;
+    int predicted_ticks = 0;
     bool hit_first = false;
     bool corrected_pose = false;
+    bool resolver_advanced = false;
     bool damage_override = false;
     std::int32_t minimum_damage = 0;
 };

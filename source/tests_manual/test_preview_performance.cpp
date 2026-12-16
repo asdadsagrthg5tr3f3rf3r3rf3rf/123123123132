@@ -102,17 +102,18 @@ static void check_points() {
             p.chance = (rng() % 2) ? 1.f : .75f;
             p.hitbox = (rng() % 12) ? 1 : -1;
             p.descriptor_weight = float(i);
+            if (p.damage < damage) continue;
             all.push_back(p);
             if (best.full_for(p.flags)) {
                 ++skipped;
                 continue;
             }
-            best.observe(p, damage);
+            best.observe(p);
             kept.push_back(p);
         }
         TargetCandidate a{}, b{};
-        select_hit_points(a, all, .6f, damage);
-        select_hit_points(b, kept, .6f, damage);
+        select_hit_points(a, all, .6f);
+        select_hit_points(b, kept, .6f);
         assert(a.flags == b.flags && a.primary.descriptor_weight == b.primary.descriptor_weight);
         assert(a.alternate_first.descriptor_weight == b.alternate_first.descriptor_weight);
         assert(a.alternate_second.descriptor_weight == b.alternate_second.descriptor_weight);

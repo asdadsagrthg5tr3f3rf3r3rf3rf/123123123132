@@ -436,17 +436,15 @@ bool evaluate_target_hitchance_impl(FinalHitchanceContext& context,
                                                 bullet.weapon_id, bullet.armor_ratio);
             minimum_multiplier =
                 rage_detail::hitgroup_multipliers[std::uint32_t(candidate.primary.hitgroup) & 15U];
-            if (!hit_first) {
-                const auto shots =
-                    rage_detail::shots_to_kill(candidate.health, candidate.primary.damage);
-                const auto raw = float(candidate.primary.damage) / minimum_multiplier;
-                constexpr float multipliers[]{.75f, 1, 1.25f, 4};
-                for (const auto multiplier : multipliers) {
-                    const auto damage = _mm_cvttss_si32(_mm_set_ss(multiplier * raw));
-                    if (rage_detail::shots_to_kill(candidate.health, damage) <= shots) {
-                        minimum_multiplier = multiplier;
-                        break;
-                    }
+            const auto shots =
+                rage_detail::shots_to_kill(candidate.health, candidate.primary.damage);
+            const auto raw = float(candidate.primary.damage) / minimum_multiplier;
+            constexpr float multipliers[]{.75f, 1, 1.25f, 4};
+            for (const auto multiplier : multipliers) {
+                const auto damage = _mm_cvttss_si32(_mm_set_ss(multiplier * raw));
+                if (rage_detail::shots_to_kill(candidate.health, damage) <= shots) {
+                    minimum_multiplier = multiplier;
+                    break;
                 }
             }
         }

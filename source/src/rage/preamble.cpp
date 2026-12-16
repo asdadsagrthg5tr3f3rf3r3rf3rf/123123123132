@@ -298,6 +298,7 @@ PreambleResult prepare_rage_command(PreambleState& state, client::CommandFrame& 
                          std::uint32_t(frame.command_number_ac), use_hit_priority(frame) || (state.flags & 0x10U),
                          b.spread_tables, b.random, b.pattern, b.trigonometry);
     storage.queued.clear();
+    storage.search_count = 0;
     state.completed.fill(0);
     state.evaluation_count = 0;
     out.continuation = b.weapon_settings.target_selection.value == 1

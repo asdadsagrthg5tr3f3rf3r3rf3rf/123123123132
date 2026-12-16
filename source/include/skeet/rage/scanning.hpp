@@ -69,6 +69,7 @@ struct ScanContext {
     void* const* trace_filter_vtable;
     const anti_aim::TargetTraceEntities& trace_entities;
 };
+namespace scan_detail { struct Buffers; }
 struct ScanRequest {
     void* target_player;
     BallisticEntity target_entity; //actual native target address, not its index
@@ -76,6 +77,7 @@ struct ScanRequest {
     std::uint32_t descriptor_flags;
     std::span<std::uint32_t, 3> completed;
     std::uint32_t ordinal;
+    scan_detail::Buffers* buffers = nullptr;
 };
 
 // Native4335CD37..43364782. The context owns concrete engine/model bindings;

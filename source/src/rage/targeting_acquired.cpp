@@ -18,19 +18,16 @@ TargetShotChoice select_acquired_target_for_shot(TargetBatch& batch, Acquisition
                                                  const AcquisitionRecordBindings& records,
                                                  float tick_correction) {
     auto& context_flags = state.flags;
-    if (!batch.count)
-        return {};
     if (use_hit_priority(frame)) {
+        lagcomp::HistoryProfileScope profile(lagcomp::HistoryStage::record_search);
         auto comparison = bindings;
         comparison.comparing_records = true;
-        const auto limits = [&](const TargetCandidate& source) {
-            const auto& evaluation = acquisition_evaluation_for(storage, source);
-            return RecordLimits{evaluation.requested_tick,
-                                std::bit_cast<std::int32_t>(evaluation.settings.words[5])};
+        const auto tick = [&](const TargetCandidate& source) {
+            return acquisition_evaluation_for(storage, source).requested_tick;
         };
-        auto* winner = best_record_hit(batch, limits, [&](TargetCandidate& trial,
-                                                          const TargetCandidate& source, int minimum) {
+        const auto evaluate = [&](TargetCandidate& trial, const TargetCandidate& source) {
             const auto& evaluation = acquisition_evaluation_for(storage, source);
+            const auto minimum = std::bit_cast<std::int32_t>(evaluation.settings.words[5]);
             std::int32_t command_tick;
             if (!validate_acquired_shot(trial, evaluation, frame, records, tick_correction, command_tick) ||
                 !scan_detail::wall_path_allows_shot(bindings.scan, trial, evaluation.record, minimum, true))
@@ -38,8 +35,11 @@ TargetShotChoice select_acquired_target_for_shot(TargetBatch& batch, Acquisition
             auto flags = state.flags;
             return evaluate_final_target(frame, state, trial, evaluation, flags, comparison,
                                          trial.primary.chance);
-        });
-        if (winner) return {winner, 0};
+        };
+        if (batch.count)
+            if (auto* winner = best_record_hit(batch, tick, evaluate)) return {winner, 0};
+        while (next_record_batch(batch, storage, frame, state, records, tick_correction))
+            if (auto* winner = best_record_hit(batch, tick, evaluate)) return {winner, 0};
         return {};
     }
     const bool check_hitchance = (context_flags & 0x10U) &&
