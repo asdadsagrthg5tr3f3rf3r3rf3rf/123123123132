@@ -1,0 +1,35 @@
+[
+  {
+    "name": "MakeRequest",
+    "address": "0x41bc98e0",
+    "observations": 6,
+    "argument_labels": [
+      "out_ptr",
+      "param3",
+      "param4",
+      "route",
+      "route_ptr",
+      "route_size"
+    ],
+    "native_trace": false
+  },
+  {
+    "name": "GetSerial",
+    "address": "0x41bc78e0",
+    "observations": 5,
+    "argument_labels": [
+      "json",
+      "json_content",
+      "json_ptr",
+      "out_ptr"
+    ],
+    "native_trace": false
+  },
+  {
+    "name": "QueryLuaLibrary",
+    "address": "0x41bc9670",
+    "observations": 0,
+    "argument_labels": [],
+    "native_trace": false
+  }
+]

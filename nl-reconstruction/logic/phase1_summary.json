@@ -1,0 +1,47 @@
+{
+  "sha256": "682ce73b371349f87da6fd9365f8550e240dcdb97951e80445e70286275ad96e",
+  "info": {
+    "size": 55578624,
+    "base_addr": "0x412A0000",
+    "end_addr": "0x447A1000",
+    "code_region_end_offset": 19922943
+  },
+  "labels": {
+    "0x41BC78E0": "GetSerial",
+    "0x41BC98E0": "MakeRequest",
+    "0x41BC9670": "QueryLuaLibrary",
+    "0x41BC9450": "Requestor::Instance",
+    "0x41C16EA0": "ws_client_send_wrap",
+    "0x412A0A00": "entry_point",
+    "0x4200A118": "error_handler",
+    "0x41EBB510": "SHA256_transform",
+    "0x41DA0BA0": "mem_dispatcher",
+    "0x42518C58": "g_pRequestor",
+    "0x41BF8341": "auth_token_ptr",
+    "0x42518C44": "g_hConsole"
+  },
+  "total_strings": {
+    "ascii": 122174,
+    "utf16le": 457,
+    "interesting": 7125
+  },
+  "categories": {
+    "possible_field_name": 200,
+    "json_fragment": 200,
+    "http_route": 200,
+    "crypto_related": 200,
+    "network_related": 200,
+    "auth_related": 200,
+    "error_message": 200,
+    "websocket_related": 82,
+    "lua_related": 167,
+    "protobuf": 11,
+    "ip_address": 3,
+    "url": 1,
+    "neverlose_specific": 1
+  },
+  "imports": "MISSING: no verified import list",
+  "ascii": 404,
+  "halts": 5,
+  "folds": 25
+}

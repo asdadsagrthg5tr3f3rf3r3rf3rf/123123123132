@@ -1,0 +1,1050 @@
+{
+  "async_callbacks.cpp": [
+    {
+      "address": "0x41bf1e70",
+      "name": "dispatchMessageCopy",
+      "confidence": "средняя",
+      "reason": "Смещения даны в байтах. Состав копии, владение и точные параметры callback неизвестны."
+    },
+    {
+      "address": "0x41bf7d50",
+      "name": "notifyWhenIdle",
+      "confidence": "средняя",
+      "reason": "Наблюдается последовательность LOCK. Точные имена внешних вызовов неизвестны."
+    },
+    {
+      "address": "0x41bfa0b0",
+      "name": "initializeContext",
+      "confidence": "средняя",
+      "reason": "Восстановлен вход и три варианта с ошибкой. Назначение TLS по ярлыку эмуляции."
+    },
+    {
+      "address": "0x41bfaad0",
+      "name": "onIdle",
+      "confidence": "средняя",
+      "reason": "Показана ветвь нулевого счётчика. Назначение полного цикла не доказано."
+    },
+    {
+      "address": "0x41bfad20",
+      "name": "dispatchAlternateMessage",
+      "confidence": "средняя",
+      "reason": "Смещения даны в байтах. Состав копии, владение и точные параметры callback неизвестны."
+    },
+    {
+      "address": "0x41c30d70",
+      "name": "dispatchEmbeddedMessage",
+      "confidence": "средняя",
+      "reason": "Смещения даны в байтах. Состав копии, владение и точные параметры callback неизвестны."
+    }
+  ],
+  "auth_serial.cpp": [
+    {
+      "address": "0x41bc78e0",
+      "name": "GetSerial",
+      "confidence": "низкая",
+      "reason": "Видна модель метода SDK. Наблюдения из эмулятора не раскрывают нативную реализацию."
+    }
+  ],
+  "base_encoding.cpp": [
+    {
+      "address": "0x41e68320",
+      "name": "requireParameter",
+      "confidence": "средняя",
+      "reason": "Тип обязательного параметра определяется дескриптором."
+    },
+    {
+      "address": "0x41e683f0",
+      "name": "configureBaseEncoder",
+      "confidence": "средняя",
+      "reason": "Выделены проверка параметров и вычисление размеров. Выделение буфера FUN_41e51350 и исключения библиотеки не воспроизведены."
+    },
+    {
+      "address": "0x41e687a0",
+      "name": "configureBaseDecoder",
+      "confidence": "средняя",
+      "reason": "Выделены проверка параметров и вычисление размеров. Выделение буфера FUN_41e51350 и исключения библиотеки не воспроизведены."
+    },
+    {
+      "address": "0x41e68ab0",
+      "name": "configureGrouping",
+      "confidence": "средняя",
+      "reason": "Смена размера и очистка старых байтов свернуты в replaceBuffer. Условия обязательности полей см. в листинге."
+    }
+  ],
+  "binary_json.cpp": [
+    {
+      "address": "0x415432e0",
+      "name": "readBsonBinary",
+      "confidence": "средняя",
+      "reason": "Упрощена разметка объекта. При EOF обработчик ошибок может бросить исключение."
+    },
+    {
+      "address": "0x41546e50",
+      "name": "readPackedString",
+      "confidence": "средняя",
+      "reason": "MessagePack предполагается по fixstr и str8/16/32. Общая модель чтения приведена в headers/string_reader.h."
+    },
+    {
+      "address": "0x415476f0",
+      "name": "dispatchBsonRecord",
+      "confidence": "средняя",
+      "reason": "Для массивов и вложенных документов оставлены адаптеры. Ветвь bool трактует EOF как ненулевое значение."
+    },
+    {
+      "address": "0x41548100",
+      "name": "readBsonString",
+      "confidence": "средняя",
+      "reason": "Аллокатор и исключения заменены ограниченным буфером и статусом."
+    }
+  ],
+  "binary_numbers.cpp": [
+    {
+      "address": "0x41543190",
+      "name": "readDword",
+      "confidence": "высокая",
+      "reason": "Байты в образе и сопоставление результата и состояния с изолированной эмуляцией."
+    },
+    {
+      "address": "0x415435e0",
+      "name": "readByte",
+      "confidence": "высокая",
+      "reason": "Байты в образе и сопоставление результата и состояния с изолированной эмуляцией."
+    },
+    {
+      "address": "0x41544190",
+      "name": "readBsonDword",
+      "confidence": "высокая",
+      "reason": "Байты в образе и сопоставление результата и состояния с изолированной эмуляцией."
+    },
+    {
+      "address": "0x415442f0",
+      "name": "readQword",
+      "confidence": "высокая",
+      "reason": "Байты в образе и сопоставление результата и состояния с изолированной эмуляцией."
+    },
+    {
+      "address": "0x41545260",
+      "name": "readWord",
+      "confidence": "высокая",
+      "reason": "Байты в образе и сопоставление результата и состояния с изолированной эмуляцией."
+    },
+    {
+      "address": "0x41545300",
+      "name": "halfMagnitude",
+      "confidence": "высокая",
+      "reason": "Инструкции x86 и полная проверка binary16."
+    },
+    {
+      "address": "0x41551310",
+      "name": "checkInput",
+      "confidence": "средняя",
+      "reason": "Обработчик исключений заменён функцией обратного вызова."
+    }
+  ],
+  "buffer_allocation.cpp": [
+    {
+      "address": "0x41bce350",
+      "name": "leaseTailBuffer",
+      "confidence": "средняя",
+      "reason": "tryCache сворачивает выбор двух указателей и обновление байта вместимости. Размеры считаются в x86."
+    },
+    {
+      "address": "0x41beed60",
+      "name": "leaseMiddleBuffer",
+      "confidence": "средняя",
+      "reason": "tryCache сворачивает выбор двух указателей и обновление байта вместимости. Размеры считаются в x86."
+    },
+    {
+      "address": "0x41bf6920",
+      "name": "leaseFrontBuffer",
+      "confidence": "средняя",
+      "reason": "tryCache сворачивает выбор двух указателей и обновление байта вместимости. Размеры считаются в x86."
+    },
+    {
+      "address": "0x41e5bae0",
+      "name": "retryAlignedAllocation",
+      "confidence": "средняя",
+      "reason": "Ghidra указывает void, но вызывающий код читает результат. Возврат указателя предположителен."
+    },
+    {
+      "address": "0x41e5bb70",
+      "name": "retryAllocation",
+      "confidence": "средняя",
+      "reason": "Ghidra указывает void, но вызывающий код читает результат. Возврат указателя предположителен."
+    }
+  ],
+  "buffered_filter.cpp": [
+    {
+      "address": "0x41e55410",
+      "name": "configureFilterSizes",
+      "confidence": "средняя",
+      "reason": "Модель конфигурации буфера. Связь со сторонней библиотекой не подтверждена."
+    },
+    {
+      "address": "0x41e554d0",
+      "name": "flushBlockingFilter",
+      "confidence": "средняя",
+      "reason": "Интерпретация флагов предварительная. Значимым может быть только младший байт."
+    },
+    {
+      "address": "0x41e556a0",
+      "name": "feedBufferedFilter",
+      "confidence": "средняя",
+      "reason": "Ветви кольцевого буфера и финализации объединены в операции модели."
+    },
+    {
+      "address": "0x41e55d10",
+      "name": "initializeStreamFilter",
+      "confidence": "средняя",
+      "reason": "Представлена инициализация до выбора схемы дополнения."
+    },
+    {
+      "address": "0x41e55ea0",
+      "name": "chooseBlockPadding",
+      "confidence": "средняя",
+      "reason": "Только выбор схемы. tailSize обозначает результат виртуального вызова +0x28."
+    },
+    {
+      "address": "0x41e56220",
+      "name": "processFinalBlock",
+      "confidence": "средняя",
+      "reason": "Модель семейств ветвей. Порядок преобразования и проверки см. в evidence."
+    },
+    {
+      "address": "0x41e56df0",
+      "name": "constructBufferedFilter",
+      "confidence": "средняя",
+      "reason": "Базовые конструкторы и владение присоединённым объектом сокращены."
+    }
+  ],
+  "cbor_reader.cpp": [
+    {
+      "address": "0x415438f0",
+      "name": "readByteString",
+      "confidence": "высокая",
+      "reason": "Ветви маркеров и диагностические строки согласуются с CBOR."
+    },
+    {
+      "address": "0x415492e0",
+      "name": "dispatchCborValue",
+      "confidence": "высокая",
+      "reason": "Ветви маркеров и диагностические строки согласуются с CBOR."
+    },
+    {
+      "address": "0x4154e190",
+      "name": "readTextString",
+      "confidence": "высокая",
+      "reason": "Ветви маркеров и диагностические строки согласуются с CBOR."
+    }
+  ],
+  "console_output.cpp": [
+    {
+      "address": "0x41bc0660",
+      "name": "writeFormattedBuffer",
+      "confidence": "средняя",
+      "reason": "Только ветвь после форматирования. Не восстановлен полный возвращаемый тип."
+    }
+  ],
+  "crypto_buffers.cpp": [
+    {
+      "address": "0x41e51cc0",
+      "name": "bindStringSink",
+      "confidence": "средняя",
+      "reason": "Тип строки определяется дескриптором и не восстановлен."
+    },
+    {
+      "address": "0x41e51f00",
+      "name": "bindAlternateStringSink",
+      "confidence": "средняя",
+      "reason": "Тип строки определяется дескриптором и не восстановлен."
+    },
+    {
+      "address": "0x41e56fe0",
+      "name": "bindArraySink",
+      "confidence": "средняя",
+      "reason": "Тип длины предполагается 32-битным."
+    },
+    {
+      "address": "0x41e57200",
+      "name": "bindStringStore",
+      "confidence": "средняя",
+      "reason": "Семантика владения сохранённым указателем не установлена."
+    },
+    {
+      "address": "0x41e57580",
+      "name": "resizeAndProcessBuffer",
+      "confidence": "средняя",
+      "reason": "Полная резервная ветвь не установлена. Выбор алгоритма по длине не делается."
+    },
+    {
+      "address": "0x41e678c0",
+      "name": "accumulateBlockBytes",
+      "confidence": "средняя",
+      "reason": "Модель ожидает ненулевой размер блока и неизменный результат +0x24. Входные VA не разыменовываются."
+    }
+  ],
+  "crypto_channels.cpp": [
+    {
+      "address": "0x41e53da0",
+      "name": "forwardSingle",
+      "confidence": "средняя",
+      "reason": "Поле +0x10 интерпретировано как длина имени канала."
+    },
+    {
+      "address": "0x41e53e20",
+      "name": "forwardFour",
+      "confidence": "средняя",
+      "reason": "Поле +0x10 интерпретировано как длина имени канала."
+    },
+    {
+      "address": "0x41e53ee0",
+      "name": "forwardThree",
+      "confidence": "средняя",
+      "reason": "Поле +0x10 интерпретировано как длина имени канала."
+    },
+    {
+      "address": "0x41e53f70",
+      "name": "forwardPair",
+      "confidence": "средняя",
+      "reason": "Поле +0x10 интерпретировано как длина имени канала."
+    }
+  ],
+  "crypto_parameters.cpp": [
+    {
+      "address": "0x4158e900",
+      "name": "checkFeedbackSize",
+      "confidence": "средняя",
+      "reason": "Текст исключения сокращён. configured соответствует полю +0x14."
+    },
+    {
+      "address": "0x41e50eb0",
+      "name": "checkParameterType",
+      "confidence": "средняя",
+      "reason": "Аргументы TypeInfo названы условно."
+    },
+    {
+      "address": "0x41e51160",
+      "name": "checkWordCount",
+      "confidence": "средняя",
+      "reason": "Тип исключения заменён диагностикой. Сравнение беззнаковое."
+    },
+    {
+      "address": "0x41e527c0",
+      "name": "checkAlgorithmAvailability",
+      "confidence": "средняя",
+      "reason": "Назначение двух проверок по отдельности не установлено."
+    },
+    {
+      "address": "0x41e528a0",
+      "name": "setKeyIfValid",
+      "confidence": "средняя",
+      "reason": "Интерпретация длины ключа косвенная. Текст исключения формируется отдельно."
+    },
+    {
+      "address": "0x41e52a40",
+      "name": "checkNullIv",
+      "confidence": "средняя",
+      "reason": "Тип исключения и имя виртуального метода неизвестны."
+    },
+    {
+      "address": "0x41e52ae0",
+      "name": "resolveIvLength",
+      "confidence": "средняя",
+      "reason": "Выходы виртуальных методов +0x20, +0x24 и +0x28 представлены параметрами."
+    },
+    {
+      "address": "0x41e52cd0",
+      "name": "readIvOption",
+      "confidence": "средняя",
+      "reason": "Получение параметра двумя способами. Владение буфером и длина второго варианта неоднозначны."
+    },
+    {
+      "address": "0x41e53090",
+      "name": "transformWithOptionalSpecialBlock",
+      "confidence": "средняя",
+      "reason": "Смысл входного и выходного указателей предположителен."
+    },
+    {
+      "address": "0x41e53150",
+      "name": "compareTruncatedDigest",
+      "confidence": "средняя",
+      "reason": "Семантика результата сравнения и свойства времени исполнения не установлены."
+    },
+    {
+      "address": "0x41e532e0",
+      "name": "validateDigestLength",
+      "confidence": "средняя",
+      "reason": "Размер возвращается через vtable +0x20. Тип исключения упрощён."
+    }
+  ],
+  "entry_point.cpp": [
+    {
+      "address": "0x412a0a00",
+      "name": "entry_point",
+      "confidence": "низкая",
+      "reason": "Два вызова по r2. Назначение точки входа не установлено."
+    }
+  ],
+  "hash_blocks.cpp": [
+    {
+      "address": "0x41e59da0",
+      "name": "processSingleBlock",
+      "confidence": "высокая",
+      "reason": "Прямые вызовы подтверждённого преобразования, блок 64 байта."
+    },
+    {
+      "address": "0x41e59e00",
+      "name": "processFullBlocks",
+      "confidence": "высокая",
+      "reason": "Прямые вызовы подтверждённого преобразования, блок 64 байта."
+    }
+  ],
+  "integer_input.cpp": [
+    {
+      "address": "0x41e5c280",
+      "name": "readBigEndianInteger",
+      "confidence": "средняя",
+      "reason": "Вызовы +0x54 и +0x4c возвращают байт через выходной параметр. Здесь байт показан результатом."
+    }
+  ],
+  "json_events.cpp": [
+    {
+      "address": "0x415466a0",
+      "name": "startArray",
+      "confidence": "средняя",
+      "reason": "Расположение стека установлено. Условия пропуска отфильтрованных значений сокращены."
+    },
+    {
+      "address": "0x41549290",
+      "name": "failRead",
+      "confidence": "средняя",
+      "reason": "Тип исключения не подменён типом из STL. rethrowConstructed обозначает вызов __CxxThrowException_8."
+    },
+    {
+      "address": "0x41551c30",
+      "name": "startObject",
+      "confidence": "средняя",
+      "reason": "Расположение стека установлено. Условия пропуска отфильтрованных значений сокращены."
+    },
+    {
+      "address": "0x41578b50",
+      "name": "startFilteredObject",
+      "confidence": "средняя",
+      "reason": "Расположение стека установлено. Условия пропуска отфильтрованных значений сокращены."
+    },
+    {
+      "address": "0x415856d0",
+      "name": "finishFilteredObject",
+      "confidence": "средняя",
+      "reason": "Условия удаления отброшенного узла сокращены."
+    },
+    {
+      "address": "0x41585bb0",
+      "name": "startFilteredArray",
+      "confidence": "средняя",
+      "reason": "Расположение стека установлено. Условия пропуска отфильтрованных значений сокращены."
+    },
+    {
+      "address": "0x4158b020",
+      "name": "failFilteredParse",
+      "confidence": "средняя",
+      "reason": "Тип исключения не подменён типом из STL. rethrowConstructed обозначает вызов __CxxThrowException_8."
+    },
+    {
+      "address": "0x4158fc50",
+      "name": "failFilteredRead",
+      "confidence": "средняя",
+      "reason": "Тип исключения не подменён типом из STL. rethrowConstructed обозначает вызов __CxxThrowException_8."
+    },
+    {
+      "address": "0x4158fe10",
+      "name": "failParse",
+      "confidence": "средняя",
+      "reason": "Тип исключения не подменён типом из STL. rethrowConstructed обозначает вызов __CxxThrowException_8."
+    }
+  ],
+  "json_iterators.cpp": [
+    {
+      "address": "0x412bd370",
+      "name": "checkedValueAddress",
+      "confidence": "средняя",
+      "reason": "Исключение упрощено до текста. Модель VA32 не разыменовывает адреса."
+    },
+    {
+      "address": "0x41585d40",
+      "name": "eraseIterator",
+      "confidence": "средняя",
+      "reason": "Возвращаемый итератор представлен объектом. Различия освобождения строки и бинарного буфера см. в листинге."
+    },
+    {
+      "address": "0x41ac3270",
+      "name": "positionValueAddress",
+      "confidence": "средняя",
+      "reason": "Исключение упрощено до текста. Модель VA32 не разыменовывает адреса."
+    },
+    {
+      "address": "0x41af4190",
+      "name": "equalPositions",
+      "confidence": "средняя",
+      "reason": "tag считывался из общего владельца. Текст исключения упрощён."
+    }
+  ],
+  "json_text.cpp": [
+    {
+      "address": "0x41434170",
+      "name": "escapeUtf8",
+      "confidence": "высокая",
+      "reason": "Таблицы UTF-8 в дампе и сравнение экранирования."
+    }
+  ],
+  "json_token_parser.cpp": [
+    {
+      "address": "0x41548ea0",
+      "name": "scanNumberToken",
+      "confidence": "средняя",
+      "reason": "Таблица проверена по образу. BOM, пробелы, комментарии, числа, строки и литералы используют обработчики."
+    },
+    {
+      "address": "0x41577af0",
+      "name": "dispatchParserTokens",
+      "confidence": "средняя",
+      "reason": "Фильтрующий обработчик представлен событиями. Выделение памяти и возвраты обработчиков адаптированы."
+    },
+    {
+      "address": "0x4157b040",
+      "name": "parseWithTrailingCheck",
+      "confidence": "средняя",
+      "reason": "Тег 9 обозначает отброшенный результат по косвенным признакам. Уничтожение прежнего значения скрыто в replaceResult."
+    },
+    {
+      "address": "0x4157bc60",
+      "name": "scanParserToken",
+      "confidence": "средняя",
+      "reason": "Таблица проверена по образу. BOM, пробелы, комментарии, числа, строки и литералы используют обработчики."
+    },
+    {
+      "address": "0x4158d780",
+      "name": "dispatchReaderTokens",
+      "confidence": "средняя",
+      "reason": "Порядок токенов восстановлен. Внутренние узлы контейнеров и исключения представлены адаптером."
+    }
+  ],
+  "json_values.cpp": [
+    {
+      "address": "0x412a5610",
+      "name": "mergeObjectRange",
+      "confidence": "средняя",
+      "reason": "Значение поля при конфликте ключей и рекурсивное слияние не установлены."
+    },
+    {
+      "address": "0x412a6790",
+      "name": "indexObject",
+      "confidence": "средняя",
+      "reason": "Возврат смоделирован адресом поля узла. Наличие вставки в вызываемой процедуре не проверено."
+    },
+    {
+      "address": "0x412a9b40",
+      "name": "appendMovedValue",
+      "confidence": "средняя",
+      "reason": "Шаг элемента равен 16. Рост буфера не развёрнут."
+    },
+    {
+      "address": "0x412bb6d0",
+      "name": "readUnsigned",
+      "confidence": "средняя",
+      "reason": "Входы представляют альтернативы поля +8. Для double вне диапазона результат не проверен."
+    },
+    {
+      "address": "0x412d31c0",
+      "name": "createFromInitializer",
+      "confidence": "средняя",
+      "reason": "Модель проверки пар. Владение временными элементами не восстановлено."
+    },
+    {
+      "address": "0x412d9f70",
+      "name": "readBooleanByte",
+      "confidence": "средняя",
+      "reason": "Выходной байт возвращён по значению. В оригинале запись через указатель."
+    },
+    {
+      "address": "0x41319870",
+      "name": "visitOwnedIterators",
+      "confidence": "средняя",
+      "reason": "Показаны начальный вызов и проверка владельцев. Назначение блокировки предположительно."
+    },
+    {
+      "address": "0x413caa20",
+      "name": "indexObjectCString",
+      "confidence": "средняя",
+      "reason": "Возврат смоделирован адресом поля узла. Наличие вставки в вызываемой процедуре не проверено."
+    },
+    {
+      "address": "0x41531c30",
+      "name": "appendCopiedValue",
+      "confidence": "средняя",
+      "reason": "Шаг элемента равен 16. Рост буфера не развёрнут."
+    }
+  ],
+  "lua_query.cpp": [
+    {
+      "address": "0x41bc9670",
+      "name": "QueryLuaLibrary",
+      "confidence": "низкая",
+      "reason": "Видна модель метода SDK. Наблюдения из эмулятора не раскрывают нативную реализацию."
+    }
+  ],
+  "lua_references.cpp": [
+    {
+      "address": "0x41a3e750",
+      "name": "checkCallbackAndResolve",
+      "confidence": "средняя",
+      "reason": "Начальная проверка типа 6. Связь со стеком Lua вероятна. Жизненный цикл аргументов не восстановлен."
+    },
+    {
+      "address": "0x41a5d960",
+      "name": "checkCallbackAndCopy",
+      "confidence": "средняя",
+      "reason": "Начальная проверка типа 6. Связь со стеком Lua вероятна. Жизненный цикл аргументов не восстановлен."
+    },
+    {
+      "address": "0x41a81bd0",
+      "name": "invokeWithStackTail",
+      "confidence": "средняя",
+      "reason": "Вызов со значением -10000 похож на освобождение ссылки в реестре Lua. Сигнатура не установлена."
+    },
+    {
+      "address": "0x41a82d00",
+      "name": "invokeWithLocalDescriptor",
+      "confidence": "средняя",
+      "reason": "Вызов со значением -10000 похож на освобождение ссылки в реестре Lua. Сигнатура не установлена."
+    },
+    {
+      "address": "0x41a88b80",
+      "name": "checkReferenceRange",
+      "confidence": "средняя",
+      "reason": "Только проверка диапазона и выбор хранения аргумента."
+    },
+    {
+      "address": "0x41aa60c0",
+      "name": "invokeWithStackCheck",
+      "confidence": "средняя",
+      "reason": "Аргументы финального вызова частично известны."
+    },
+    {
+      "address": "0x41ab9330",
+      "name": "visitJsonReference",
+      "confidence": "средняя",
+      "reason": "Фрагмент одной ветви. Полный порядок обхода JSON и переходы между ветвями не установлены."
+    },
+    {
+      "address": "0x41abf6b0",
+      "name": "invokeAlternateTail",
+      "confidence": "средняя",
+      "reason": "Вызов со значением -10000 похож на освобождение ссылки в реестре Lua. Сигнатура не установлена."
+    },
+    {
+      "address": "0x41ac9110",
+      "name": "copyOrResolveReference",
+      "confidence": "средняя",
+      "reason": "Фрагмент ветвления. Назначение результирующего объекта не доказано."
+    },
+    {
+      "address": "0x41ae8b60",
+      "name": "prepareStackReference",
+      "confidence": "средняя",
+      "reason": "Смысл 21 как запаса стека предположителен."
+    },
+    {
+      "address": "0x41af0d50",
+      "name": "checkCallbackAndPush",
+      "confidence": "средняя",
+      "reason": "Начальная проверка типа 6. Связь со стеком Lua вероятна. Жизненный цикл аргументов не восстановлен."
+    },
+    {
+      "address": "0x41b57450",
+      "name": "resolveRegistryReference",
+      "confidence": "средняя",
+      "reason": "Показаны начальный доступ и конечное индексирование. Промежуточное преобразование не воспроизведено."
+    },
+    {
+      "address": "0x41b62510",
+      "name": "formatStackDiagnostic",
+      "confidence": "средняя",
+      "reason": "Роль функции установлена по форматированию и вызывающим ветвям. Выход не восстановлен."
+    }
+  ],
+  "render_targets.cpp": [
+    {
+      "address": "0x413c75c0",
+      "name": "readRequestorTable",
+      "confidence": "низкая",
+      "reason": "В Ghidra видны записи в стек перед вызовом. Тип и количество аргументов не установлены. CRC выделен отдельно."
+    }
+  ],
+  "requestor.cpp": [
+    {
+      "address": "0x41bc9450",
+      "name": "Requestor_Instance",
+      "confidence": "средняя",
+      "reason": "Граница медленной ветви уточнена по r2. Вспомогательные вызовы и смысл TLS не подтверждены."
+    }
+  ],
+  "requestor_arguments.cpp": [
+    {
+      "address": "0x415e96c0",
+      "name": "prepareTemporaryArgument",
+      "confidence": "низкая",
+      "reason": "Один из пяти участков. В теле 63 ссылки на запись C-строк. Виртуальный вызов по индексу 4 не доказывает, что сработала QueryLuaLibrary."
+    },
+    {
+      "address": "0x41616c00",
+      "name": "dispatchTemporaryPair",
+      "confidence": "низкая",
+      "reason": "Аргументы на стеке не согласуются с fn3 SDK. Не доказано, что это рендеринг."
+    }
+  ],
+  "requestor_send.cpp": [
+    {
+      "address": "0x41bc98e0",
+      "name": "MakeRequest",
+      "confidence": "низкая",
+      "reason": "Видна модель метода SDK. Наблюдения из эмулятора не раскрывают нативную реализацию."
+    }
+  ],
+  "runtime_exceptions.cpp": [
+    {
+      "address": "0x412a24c0",
+      "name": "throwArrayLength",
+      "confidence": "средняя",
+      "reason": "Три слова объекта воспроизведены по стеку. Имя класса по одной таблице не доказано."
+    },
+    {
+      "address": "0x413be780",
+      "name": "throwBadCast",
+      "confidence": "средняя",
+      "reason": "Три слова объекта воспроизведены по стеку. Имя класса по одной таблице не доказано."
+    },
+    {
+      "address": "0x414965b0",
+      "name": "throwEmptyObject",
+      "confidence": "средняя",
+      "reason": "Три слова объекта воспроизведены по стеку. Имя класса по одной таблице не доказано."
+    },
+    {
+      "address": "0x41b65350",
+      "name": "copyGlobalOrRethrow",
+      "confidence": "средняя",
+      "reason": "Нулевые параметры похожи на повторный выброс MSVC."
+    },
+    {
+      "address": "0x41bd6bc0",
+      "name": "throwEmptyCallback",
+      "confidence": "средняя",
+      "reason": "Три слова объекта воспроизведены по стеку. Имя класса по одной таблице не доказано."
+    },
+    {
+      "address": "0x41da8afc",
+      "name": "throwIndexedSystemError",
+      "confidence": "средняя",
+      "reason": "Тип кода ошибки и размер таблиц не подтверждены."
+    },
+    {
+      "address": "0x41da8cb0",
+      "name": "throwAllocationFailure",
+      "confidence": "средняя",
+      "reason": "Имя обозначает вид построения исключения. Точный тип требует RTTI. Нумерация по порядку в отчёте."
+    },
+    {
+      "address": "0x41da8ccd",
+      "name": "throwFirstMessageError",
+      "confidence": "средняя",
+      "reason": "Имя обозначает вид построения исключения. Точный тип требует RTTI. Нумерация по порядку в отчёте."
+    },
+    {
+      "address": "0x41da8ced",
+      "name": "throwSecondMessageError",
+      "confidence": "средняя",
+      "reason": "Имя обозначает вид построения исключения. Точный тип требует RTTI. Нумерация по порядку в отчёте."
+    },
+    {
+      "address": "0x41da8d0d",
+      "name": "throwThirdMessageError",
+      "confidence": "средняя",
+      "reason": "Имя обозначает вид построения исключения. Точный тип требует RTTI. Нумерация по порядку в отчёте."
+    },
+    {
+      "address": "0x41da8d2d",
+      "name": "throwCustomMessageError",
+      "confidence": "средняя",
+      "reason": "Имя обозначает вид построения исключения. Точный тип требует RTTI. Нумерация по порядку в отчёте."
+    },
+    {
+      "address": "0x41da8dac",
+      "name": "throwMissingCallable",
+      "confidence": "средняя",
+      "reason": "Имя обозначает вид построения исключения. Точный тип требует RTTI. Нумерация по порядку в отчёте."
+    },
+    {
+      "address": "0x41da8e77",
+      "name": "throwRegexError",
+      "confidence": "средняя",
+      "reason": "Имя обозначает вид построения исключения. Точный тип требует RTTI. Нумерация по порядку в отчёте."
+    },
+    {
+      "address": "0x41da9213",
+      "name": "copyAndRaiseException",
+      "confidence": "средняя",
+      "reason": "Модель повторного выброса. Работа со стеком и временем жизни сокращена."
+    },
+    {
+      "address": "0x41dcd210",
+      "name": "routeRuntimeDiagnostic",
+      "confidence": "средняя",
+      "reason": "Пара косвенных вызовов похожа на вход и выход из блокировки."
+    },
+    {
+      "address": "0x41e024ec",
+      "name": "throwArrayLengthFromHelper",
+      "confidence": "средняя",
+      "reason": "Имя обозначает вид построения исключения. Точный тип требует RTTI. Нумерация по порядку в отчёте."
+    },
+    {
+      "address": "0x41e52010",
+      "name": "throwLibraryError",
+      "confidence": "средняя",
+      "reason": "Имя обозначает вид построения исключения. Точный тип требует RTTI. Нумерация по порядку в отчёте."
+    },
+    {
+      "address": "0x41f70f90",
+      "name": "throwComError",
+      "confidence": "средняя",
+      "reason": "Имя обозначает вид построения исключения. Точный тип требует RTTI. Нумерация по порядку в отчёте."
+    },
+    {
+      "address": "0x4200a118",
+      "name": "raiseCppExceptionTail",
+      "confidence": "средняя",
+      "reason": "Финальный вызов. Более ранняя ветвь способна заменить метаданные."
+    },
+    {
+      "address": "0x4200a6db",
+      "name": "adjustDynamicCast",
+      "confidence": "средняя",
+      "reason": "Смысл флагов выведен по MSVC RTTI. Вспомогательные обходы классов не декомпилированы."
+    },
+    {
+      "address": "0x42035c07",
+      "name": "recordThreadException",
+      "confidence": "средняя",
+      "reason": "Обе ветви не возвращаются по Ghidra. Данные CRT см. в листинге."
+    },
+    {
+      "address": "0x42035fb6",
+      "name": "dispatchExceptionState",
+      "confidence": "средняя",
+      "reason": "Сводка разбора исключений. Не воспроизводит поиск обработчиков и раскрутку стека."
+    }
+  ],
+  "runtime_storage.cpp": [
+    {
+      "address": "0x412a3310",
+      "name": "parseHexAndWildcards",
+      "confidence": "средняя",
+      "reason": "Фрагмент разбора текста. Конечный потребитель и его результат не моделируются."
+    },
+    {
+      "address": "0x41391230",
+      "name": "releaseGlobalRange",
+      "confidence": "средняя",
+      "reason": "Расчёт размера и проверка метаданных аллокатора свернуты."
+    },
+    {
+      "address": "0x413c7290",
+      "name": "releaseGuardedObject",
+      "confidence": "средняя",
+      "reason": "Тип флагов неизвестен. Вызов по нулевому смещению может быть деструктором."
+    },
+    {
+      "address": "0x415bb670",
+      "name": "initializeAndDispatch",
+      "confidence": "средняя",
+      "reason": "Фрагмент общей инициализации. Назначение диспетчера не доказано."
+    },
+    {
+      "address": "0x41da0ba0",
+      "name": "mem_dispatcher",
+      "confidence": "низкая",
+      "reason": "Ghidra L39254 в логе сообщает об ошибке pcode. В r2 нет тела."
+    }
+  ],
+  "sha256_transform.cpp": [
+    {
+      "address": "0x41ebb510",
+      "name": "SHA256_transform",
+      "confidence": "высокая",
+      "reason": "64 константы, инструкции SHA-NI и сравнение состояний."
+    }
+  ],
+  "stream_lifetime.cpp": [
+    {
+      "address": "0x413a47d0",
+      "name": "initializeStreamFields",
+      "confidence": "средняя",
+      "reason": "Ветвь инициализации. Происхождение локали и назначение флага не установлены."
+    },
+    {
+      "address": "0x413c7110",
+      "name": "checkStreamState",
+      "confidence": "средняя",
+      "reason": "Предполагаемое закрытие буфера. Точный тип ресурса не определён."
+    },
+    {
+      "address": "0x413cf630",
+      "name": "initBufferView",
+      "confidence": "средняя",
+      "reason": "constructBase означает param_5 != 0. Назначение таблицы и флагов предварительное."
+    },
+    {
+      "address": "0x415e9400",
+      "name": "initExtendedBufferView",
+      "confidence": "средняя",
+      "reason": "constructBase означает param_5 != 0. Назначение таблицы и флагов предварительное."
+    },
+    {
+      "address": "0x415f2300",
+      "name": "checkExtendedStreamState",
+      "confidence": "средняя",
+      "reason": "Предполагаемое закрытие буфера. Точный тип ресурса не определён."
+    },
+    {
+      "address": "0x419951e0",
+      "name": "initConsoleBuffer",
+      "confidence": "средняя",
+      "reason": "constructBase означает param_5 != 0. Назначение таблицы и флагов предварительное."
+    }
+  ],
+  "stream_output.cpp": [
+    {
+      "address": "0x412cdf20",
+      "name": "putByte",
+      "confidence": "средняя",
+      "reason": "Показана ветвь записи байта. Состояние потока, синхронизация и исключения сокращены."
+    },
+    {
+      "address": "0x412da840",
+      "name": "writeSpan",
+      "confidence": "средняя",
+      "reason": "Два слова длины объединены. Обработка исключений сокращена."
+    },
+    {
+      "address": "0x412f6a60",
+      "name": "flushBuffer",
+      "confidence": "средняя",
+      "reason": "Смысл связанных потоков выведен по рекурсивному вызову."
+    },
+    {
+      "address": "0x412f8740",
+      "name": "syncWhenGood",
+      "confidence": "средняя",
+      "reason": "Не моделируются маска исключений и очистка локального состояния."
+    },
+    {
+      "address": "0x412ff910",
+      "name": "writePaddedCString",
+      "confidence": "средняя",
+      "reason": "Успешная ветвь. Ошибки заполнения и состояния потока см. в листинге."
+    },
+    {
+      "address": "0x4133b4a0",
+      "name": "writePaddedRange",
+      "confidence": "средняя",
+      "reason": "Успешная ветвь. Ошибки заполнения и состояния потока см. в листинге."
+    },
+    {
+      "address": "0x413ab410",
+      "name": "insertFloat",
+      "confidence": "средняя",
+      "reason": "Смещение виртуального метода известно. Тип фасета и полный список аргументов предположительны."
+    },
+    {
+      "address": "0x413ea9d0",
+      "name": "insertByteFacet",
+      "confidence": "средняя",
+      "reason": "Смещение виртуального метода известно. Тип фасета и полный список аргументов предположительны."
+    },
+    {
+      "address": "0x41417e70",
+      "name": "insertWordFacet",
+      "confidence": "средняя",
+      "reason": "Смещение виртуального метода известно. Тип фасета и полный список аргументов предположительны."
+    },
+    {
+      "address": "0x415e8b60",
+      "name": "insertNumericFacet",
+      "confidence": "средняя",
+      "reason": "Смещение виртуального метода известно. Тип фасета и полный список аргументов предположительны."
+    },
+    {
+      "address": "0x415e90d0",
+      "name": "insertScalarFacet",
+      "confidence": "средняя",
+      "reason": "Смещение виртуального метода известно. Тип фасета и полный список аргументов предположительны."
+    }
+  ],
+  "ubjson_reader.cpp": [
+    {
+      "address": "0x4154bcd0",
+      "name": "readHighPrecisionNumber",
+      "confidence": "средняя",
+      "reason": "Последовательность лексем подтверждена. Исходная реализация лексера и локаль не восстановлены."
+    },
+    {
+      "address": "0x4154cb70",
+      "name": "dispatchUbjsonValue",
+      "confidence": "средняя",
+      "reason": "Биты float передаются адаптеру без преобразования. Вложенные контейнеры выполняет внешний обработчик."
+    },
+    {
+      "address": "0x41550370",
+      "name": "readUbjsonLength",
+      "confidence": "средняя",
+      "reason": "Вместо исходного указателя и флага AL возвращён статус. Ошибка конца ввода до тега проходит через default."
+    },
+    {
+      "address": "0x41551f60",
+      "name": "readUbjsonString",
+      "confidence": "средняя",
+      "reason": "Отрицательные длины не приводят к чтению байтов. Вместо динамической строки используется ограниченный буфер."
+    }
+  ],
+  "ws_client.cpp": [
+    {
+      "address": "0x41c16ea0",
+      "name": "ws_client_send_wrap",
+      "confidence": "низкая",
+      "reason": "Два смещения vtable по r2. Назначение второго вызова по имени из отчёта."
+    }
+  ],
+  "crc32.cpp": [
+    {
+      "address": "0x413c75c0",
+      "name": "crc32",
+      "confidence": "высокая",
+      "reason": "Фрагмент L796–830, таблица проверена по zlib."
+    }
+  ],
+  "protocol.cpp": [
+    {
+      "address": "0x415890c0",
+      "name": "observations[1]",
+      "confidence": "низкая",
+      "reason": "Связь со строкой. Вызывающая функция не установлена."
+    },
+    {
+      "address": "0x415ecc45",
+      "name": "observations[2]",
+      "confidence": "низкая",
+      "reason": "Связь со строкой. Вызывающая функция не установлена."
+    }
+  ]
+}
