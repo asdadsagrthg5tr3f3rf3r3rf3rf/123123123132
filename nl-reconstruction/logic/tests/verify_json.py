@@ -17,8 +17,10 @@ U32=lambda n: struct.pack('<I',n)
 
 def build(tmp):
     library=Path(tmp)/'model.so'
-    sources=[PROJECT/'src'/f'json_{name}.cpp' for name in
-             ('lexer','document','storage','array_growth','diagnostics')]
+    paths=json.loads((PROJECT/'source_layout.json').read_text(encoding='utf-8'))['files']
+    sources=[PROJECT/paths[name+'.cpp']['path'] for name in
+             ('json_lexer','json_document','json_storage','json_array_growth',
+              'json_diagnostics','json_callbacks','json_iterators','json_events')]
     command=[os.environ.get('CXX','c++'),'-std=c++20','-Wall','-Wextra','-Werror',
              '-pedantic','-O2','-fPIC','-shared','-I',str(PROJECT/'headers'),
              *map(str,sources),str(HERE/'reader_bridge.cc'),'-o',str(library)]
@@ -224,6 +226,90 @@ def check_decimals(lib):
             assert out.value==text,(n,signed,out.value)
     return 2*len(cases)
 
+def check_filters(lib):
+    values=0
+    events=0
+    for data,drop,comments,strict,expected,log in vectors('filter'):
+        result,seen,n=lib.filtered(bytes.fromhex(data),drop,comments,strict)
+        assert [*result[:7],result.tree.hex(),result.message.hex()]==expected,(data,drop)
+        assert [list(e) for e in seen]==log and len(log)==n,(data,drop)
+        events+=n
+        values+=1
+    # A rejected scalar may leave an explicit discarded value. A rejected
+    # nested object triggers a search through its parent in key order.
+    case,log,_=lib.filtered(b'{"x":1}',[2])
+    assert case.tree==b'\x01'+U32(1)+U32(1)+b'x\x09'
+    assert [s[1] for s in log]==[0,4,5,1]
+    case,_,_=lib.filtered(b'{"x":{}}',[3])
+    assert case.tree==b'\x01'+U32(0)
+    case,_,_=lib.filtered(b'{"x":1,"x":2}',[3])
+    assert case.tree==reference(b'{"x":1}')
+    case,_,_=lib.filtered(b'{"x":1,"x":2}',[4])
+    assert case.tree==b'\x01'+U32(1)+U32(1)+b'x\x09'
+    case,_,_=lib.filtered(b'[1,2]',[3])
+    assert case.code==0 and case.tree==b'\x00'
+    case,_,_=lib.filtered(b'[1,]',[0])
+    assert case.code==101 and case.tree==b'\x09'
+    # No callback selects the ordinary reader. An accept-all predicate
+    # must preserve the observable result, including the first error.
+    parity=0
+    for data,_,_ in vectors('strict'):
+        d=bytes.fromhex(data)
+        for comments in (False,True):
+            ordinary=lib.parse(d,True,comments)
+            result,_,_=lib.filtered(d,[],comments,True,trace=False)
+            assert result==ordinary
+            result,log,n=lib.filtered(d,[],comments,True,trace=False,no_filter=True)
+            assert result==ordinary and not log and n==0
+            parity+=1
+    depth=8192
+    data=b'['*depth+b'0'+b']'*depth
+    accepted,_,n=lib.filtered(data,trace=False)
+    assert accepted==lib.parse(data) and n==2*depth+1
+    dropped,_,n=lib.filtered(data,[0],trace=False)
+    assert dropped.code==0
+    assert dropped.tree==b'\x00' and n==depth+1
+    return dict(filtered_vectors=values,filtered_events=events,
+                filtered_parity=parity,filtered_depth=depth)
+
+def check_deletion(lib):
+    total=0
+    for keys,drops,successors,links in vectors('deletion'):
+        actual,tree=lib.removal(keys,drops)
+        assert actual==successors and [list(row) for row in tree]==links
+        total+=1
+    # Independent black-height, ordering and successor checks on new inputs.
+    rng=random.Random(13748)
+    rounds=500
+    for _ in range(rounds):
+        keys=rng.sample(range(1<<24),rng.randrange(1,151))
+        drops=rng.sample(keys,rng.randrange(len(keys)+1))
+        actual,tree=lib.removal(keys,drops)
+        ids={k:j for j,k in enumerate(keys,1)}
+        for key,nxt in zip(drops,actual):
+            del ids[key]
+            following=min((k for k in ids if k>key),default=None)
+            assert nxt==ids.get(following,0)
+        first,root,last,black=tree[0]
+        assert black and tree[root][3]
+        assert first==ids.get(min(ids,default=None),0)
+        assert last==ids.get(max(ids,default=None),0)
+        visited=set()
+        def visit(at,parent,lo,hi):
+            if at==0: return 1
+            assert at not in visited
+            visited.add(at)
+            l,p,r,b=tree[at]
+            key=keys[at-1]
+            assert p==parent and lo<key<hi
+            if not b: assert tree[l][3] and tree[r][3]
+            height=visit(l,at,lo,key)
+            assert visit(r,at,key,hi)==height
+            return height+b
+        visit(root,0,-1,1<<24)
+        assert visited==set(ids.values())
+    return dict(deletion_vectors=total,deletion_invariants=rounds)
+
 def main():
     if not __debug__: raise RuntimeError('Assertions must be enabled')
     if sys.byteorder!='little': raise RuntimeError('The binary lexer vectors use little-endian numeric slots')
@@ -235,6 +321,8 @@ def main():
         assert lib.library.checkGrowth()==0
         assert lib.library.checkNumberText()==0
         counts=check_vectors(lib)
+        counts.update(check_filters(lib))
+        counts.update(check_deletion(lib))
         counts.update(decimal_conversions=check_decimals(lib),valid_documents=check_valid(lib),invalid_documents=check_errors(lib),
                       unicode_scalars_both_encodings=check_unicode(lib),bit_operations=check_bits(lib),
                       maximum_depth=check_depth(lib),ubjson_numbers=check_ubjson(lib))

@@ -39,8 +39,26 @@ PendingLink makePending(std::string_view key,Id member);
 // Its left/parent/right links cache the minimum, root and maximum.
 struct Tree {
     std::vector<Link> links;
+    size_t detached=0;
+    size_t size() const { return links.empty() ? 0 : links.size()-1-detached; }
+    Id successor(Id at) const {
+        if (links.at(at).right) {
+            at=links[at].right;
+            while (links[at].left) at=links[at].left;
+            return at;
+        }
+        Id p=links[at].parent;
+        while (p && links[p].right==at) {
+            at=p;
+            p=links[at].parent;
+        }
+        return p;
+    }
+    Id unlinkMember(Id at);
+    Id eraseMember(Id at);
     struct Search { Id parent, equal; bool left; };
     void initialize() {
+        detached=0;
         links.clear();
         links.emplace_back().black=true;
     }

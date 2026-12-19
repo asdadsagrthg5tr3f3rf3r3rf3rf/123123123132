@@ -69,3 +69,42 @@ def inspect_keys(keys,move=False):
 
 library.checkNumberText.argtypes=[]
 library.checkNumberText.restype=c.c_int
+
+library.readFilteredJson.argtypes=[c.c_char_p,c.c_size_t,c.c_uint,c.c_char_p,c.c_size_t,
+    c.POINTER(c.c_uint32),c.c_char_p,c.c_size_t]
+library.readFilteredJson.restype=c.c_int
+def filtered(data,drop=(),comments=False,strict=True,trace=True,no_filter=False):
+    stats=(c.c_uint32*11)()
+    flags=int(strict)+2*int(comments)+4*int(not trace)+8*int(no_filter)
+    decisions=bytearray(max(drop,default=-1)+1)
+    for i in drop: decisions[i]=1
+    # Snapshots include completed subtrees. Disable them in the depth test.
+    cap=1024+64*len(data)
+    if trace: cap+=min(8*len(data)**2,16777216)
+    out=c.create_string_buffer(cap)
+    rc=library.readFilteredJson(data,len(data),flags,bytes(decisions),len(decisions),stats,out,cap)
+    if rc: raise RuntimeError(f'filtered reader error {rc}')
+    n,m,k=stats[7:10]
+    block=out[:n+m+k]
+    values=Result(*stats[:7],block[:n],block[n:n+m])
+    events=[]
+    p=n+m
+    while p<len(block):
+        depth,event,keep,size=struct.unpack_from('<IBBI',block,p)
+        p+=10
+        events.append((depth,event,block[p:p+size].hex(),bool(keep)))
+        p+=size
+    if p!=len(block) or (trace and len(events)!=stats[10]):
+        raise RuntimeError('invalid event encoding')
+    return values,events,stats[10]
+
+library.inspectRemoval.argtypes=[c.POINTER(c.c_uint32),c.c_uint,c.POINTER(c.c_uint32),c.c_uint,c.POINTER(c.c_uint32)]
+library.inspectRemoval.restype=c.c_int
+def removal(keys,dropped):
+    values=(c.c_uint32*len(keys))(*keys)
+    ids=(c.c_uint32*len(dropped))(*dropped)
+    n=len(dropped)
+    links=(c.c_uint32*(n+4*(len(keys)+1)))()
+    rc=library.inspectRemoval(values,len(keys),ids,n,links)
+    if rc: raise RuntimeError(f'link removal error {rc}')
+    return list(links[:n]),[tuple(links[i:i+4]) for i in range(n,len(links),4)]

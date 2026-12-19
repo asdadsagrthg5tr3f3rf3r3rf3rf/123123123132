@@ -3434,6 +3434,10 @@
         {
           "kind": "ghidra_call",
           "site": null
+        },
+        {
+          "kind": "x86_call",
+          "site": "0x415785f5"
         }
       ],
       "target": "0x412c58d0"
@@ -3444,6 +3448,126 @@
         {
           "kind": "ghidra_call",
           "site": null
+        },
+        {
+          "kind": "x86_call",
+          "site": "0x41578581"
+        },
+        {
+          "kind": "x86_call",
+          "site": "0x41578591"
+        },
+        {
+          "kind": "x86_call",
+          "site": "0x41578599"
+        },
+        {
+          "kind": "x86_call",
+          "site": "0x41578683"
+        },
+        {
+          "kind": "x86_call",
+          "site": "0x415786c3"
+        },
+        {
+          "kind": "x86_call",
+          "site": "0x415786e3"
+        },
+        {
+          "kind": "x86_call",
+          "site": "0x41578703"
+        },
+        {
+          "kind": "x86_call",
+          "site": "0x41578743"
+        },
+        {
+          "kind": "x86_call",
+          "site": "0x41578763"
+        },
+        {
+          "kind": "x86_call",
+          "site": "0x41578783"
+        },
+        {
+          "kind": "x86_call",
+          "site": "0x415787c3"
+        },
+        {
+          "kind": "x86_call",
+          "site": "0x415787e3"
+        },
+        {
+          "kind": "x86_call",
+          "site": "0x41578806"
+        },
+        {
+          "kind": "x86_call",
+          "site": "0x41578843"
+        },
+        {
+          "kind": "x86_call",
+          "site": "0x41578863"
+        },
+        {
+          "kind": "x86_call",
+          "site": "0x41578886"
+        },
+        {
+          "kind": "x86_call",
+          "site": "0x415788c3"
+        },
+        {
+          "kind": "x86_call",
+          "site": "0x415788e3"
+        },
+        {
+          "kind": "x86_call",
+          "site": "0x41578903"
+        },
+        {
+          "kind": "x86_call",
+          "site": "0x41578943"
+        },
+        {
+          "kind": "x86_call",
+          "site": "0x41578963"
+        },
+        {
+          "kind": "x86_call",
+          "site": "0x41578983"
+        },
+        {
+          "kind": "x86_call",
+          "site": "0x415789c3"
+        },
+        {
+          "kind": "x86_call",
+          "site": "0x415789e3"
+        },
+        {
+          "kind": "x86_call",
+          "site": "0x41578a03"
+        },
+        {
+          "kind": "x86_call",
+          "site": "0x41578a43"
+        },
+        {
+          "kind": "x86_call",
+          "site": "0x41578a63"
+        },
+        {
+          "kind": "x86_call",
+          "site": "0x41578a83"
+        },
+        {
+          "kind": "x86_call",
+          "site": "0x41578ac3"
+        },
+        {
+          "kind": "x86_call",
+          "site": "0x41578ae3"
         }
       ],
       "target": "0x412ce5f0"
@@ -3454,6 +3578,46 @@
         {
           "kind": "ghidra_call",
           "site": null
+        },
+        {
+          "kind": "x86_call",
+          "site": "0x41578589"
+        },
+        {
+          "kind": "x86_call",
+          "site": "0x415786a3"
+        },
+        {
+          "kind": "x86_call",
+          "site": "0x41578723"
+        },
+        {
+          "kind": "x86_call",
+          "site": "0x415787a3"
+        },
+        {
+          "kind": "x86_call",
+          "site": "0x41578823"
+        },
+        {
+          "kind": "x86_call",
+          "site": "0x415788a3"
+        },
+        {
+          "kind": "x86_call",
+          "site": "0x41578923"
+        },
+        {
+          "kind": "x86_call",
+          "site": "0x415789a3"
+        },
+        {
+          "kind": "x86_call",
+          "site": "0x41578a23"
+        },
+        {
+          "kind": "x86_call",
+          "site": "0x41578aa3"
         }
       ],
       "target": "0x41309010"
@@ -3464,6 +3628,30 @@
         {
           "kind": "ghidra_call",
           "site": null
+        },
+        {
+          "kind": "x86_call",
+          "site": "0x415781bd"
+        },
+        {
+          "kind": "x86_call",
+          "site": "0x4157825f"
+        },
+        {
+          "kind": "x86_call",
+          "site": "0x41578301"
+        },
+        {
+          "kind": "x86_call",
+          "site": "0x415783a3"
+        },
+        {
+          "kind": "x86_call",
+          "site": "0x41578445"
+        },
+        {
+          "kind": "x86_call",
+          "site": "0x415784e7"
         }
       ],
       "target": "0x4131bff0"
@@ -3474,6 +3662,46 @@
         {
           "kind": "ghidra_call",
           "site": null
+        },
+        {
+          "kind": "x86_call",
+          "site": "0x41577f98"
+        },
+        {
+          "kind": "x86_call",
+          "site": "0x4157805b"
+        },
+        {
+          "kind": "x86_call",
+          "site": "0x4157822b"
+        },
+        {
+          "kind": "x86_call",
+          "site": "0x415782cd"
+        },
+        {
+          "kind": "x86_call",
+          "site": "0x4157836f"
+        },
+        {
+          "kind": "x86_call",
+          "site": "0x41578411"
+        },
+        {
+          "kind": "x86_call",
+          "site": "0x415784b3"
+        },
+        {
+          "kind": "x86_call",
+          "site": "0x41578555"
+        },
+        {
+          "kind": "x86_call",
+          "site": "0x415785b1"
+        },
+        {
+          "kind": "x86_call",
+          "site": "0x4157860e"
         }
       ],
       "target": "0x41543fd0"
@@ -3484,6 +3712,14 @@
         {
           "kind": "ghidra_call",
           "site": null
+        },
+        {
+          "kind": "x86_call",
+          "site": "0x41577fb7"
+        },
+        {
+          "kind": "x86_call",
+          "site": "0x41578646"
         }
       ],
       "target": "0x41548560"
@@ -3494,6 +3730,10 @@
         {
           "kind": "ghidra_call",
           "site": null
+        },
+        {
+          "kind": "x86_call",
+          "site": "0x41577bef"
         }
       ],
       "target": "0x41578b50"
@@ -3504,6 +3744,14 @@
         {
           "kind": "ghidra_call",
           "site": null
+        },
+        {
+          "kind": "x86_call",
+          "site": "0x41577bd2"
+        },
+        {
+          "kind": "x86_call",
+          "site": "0x41577cf3"
         }
       ],
       "target": "0x4157a6e0"
@@ -3514,6 +3762,10 @@
         {
           "kind": "ghidra_call",
           "site": null
+        },
+        {
+          "kind": "x86_call",
+          "site": "0x41577e01"
         }
       ],
       "target": "0x4157a7f0"
@@ -3524,6 +3776,14 @@
         {
           "kind": "ghidra_call",
           "site": null
+        },
+        {
+          "kind": "x86_call",
+          "site": "0x41577e99"
+        },
+        {
+          "kind": "x86_call",
+          "site": "0x41577eb8"
         }
       ],
       "target": "0x4157acb0"
@@ -3534,6 +3794,10 @@
         {
           "kind": "ghidra_call",
           "site": null
+        },
+        {
+          "kind": "x86_call",
+          "site": "0x41577e52"
         }
       ],
       "target": "0x4157b880"
@@ -3544,6 +3808,46 @@
         {
           "kind": "ghidra_call",
           "site": null
+        },
+        {
+          "kind": "x86_call",
+          "site": "0x41577b64"
+        },
+        {
+          "kind": "x86_call",
+          "site": "0x41577bb1"
+        },
+        {
+          "kind": "x86_call",
+          "site": "0x41577bff"
+        },
+        {
+          "kind": "x86_call",
+          "site": "0x41577c78"
+        },
+        {
+          "kind": "x86_call",
+          "site": "0x41577cd2"
+        },
+        {
+          "kind": "x86_call",
+          "site": "0x41577cfb"
+        },
+        {
+          "kind": "x86_call",
+          "site": "0x41577d08"
+        },
+        {
+          "kind": "x86_call",
+          "site": "0x41577d1a"
+        },
+        {
+          "kind": "x86_call",
+          "site": "0x41577d46"
+        },
+        {
+          "kind": "x86_call",
+          "site": "0x41577d5c"
         }
       ],
       "target": "0x4157bc60"
@@ -3554,6 +3858,38 @@
         {
           "kind": "ghidra_call",
           "site": null
+        },
+        {
+          "kind": "x86_call",
+          "site": "0x41577f7c"
+        },
+        {
+          "kind": "x86_call",
+          "site": "0x4157803f"
+        },
+        {
+          "kind": "x86_call",
+          "site": "0x41578212"
+        },
+        {
+          "kind": "x86_call",
+          "site": "0x415782b4"
+        },
+        {
+          "kind": "x86_call",
+          "site": "0x41578356"
+        },
+        {
+          "kind": "x86_call",
+          "site": "0x415783f8"
+        },
+        {
+          "kind": "x86_call",
+          "site": "0x4157849a"
+        },
+        {
+          "kind": "x86_call",
+          "site": "0x4157853c"
         }
       ],
       "target": "0x4157c470"
@@ -3564,6 +3900,10 @@
         {
           "kind": "ghidra_call",
           "site": null
+        },
+        {
+          "kind": "x86_call",
+          "site": "0x41577ed8"
         }
       ],
       "target": "0x4157d5f0"
@@ -3574,6 +3914,38 @@
         {
           "kind": "ghidra_call",
           "site": null
+        },
+        {
+          "kind": "x86_call",
+          "site": "0x41577f42"
+        },
+        {
+          "kind": "x86_call",
+          "site": "0x41578005"
+        },
+        {
+          "kind": "x86_call",
+          "site": "0x415781d8"
+        },
+        {
+          "kind": "x86_call",
+          "site": "0x4157827a"
+        },
+        {
+          "kind": "x86_call",
+          "site": "0x4157831c"
+        },
+        {
+          "kind": "x86_call",
+          "site": "0x415783be"
+        },
+        {
+          "kind": "x86_call",
+          "site": "0x41578460"
+        },
+        {
+          "kind": "x86_call",
+          "site": "0x41578502"
         }
       ],
       "target": "0x41582640"
@@ -3584,6 +3956,14 @@
         {
           "kind": "ghidra_call",
           "site": null
+        },
+        {
+          "kind": "x86_call",
+          "site": "0x41577c15"
+        },
+        {
+          "kind": "x86_call",
+          "site": "0x41577d72"
         }
       ],
       "target": "0x415856d0"
@@ -3594,6 +3974,10 @@
         {
           "kind": "ghidra_call",
           "site": null
+        },
+        {
+          "kind": "x86_call",
+          "site": "0x41577ba1"
         }
       ],
       "target": "0x41585bb0"
@@ -3604,6 +3988,14 @@
         {
           "kind": "ghidra_call",
           "site": null
+        },
+        {
+          "kind": "x86_call",
+          "site": "0x41577cc2"
+        },
+        {
+          "kind": "x86_call",
+          "site": "0x41577d36"
         }
       ],
       "target": "0x415868b0"
@@ -3614,6 +4006,10 @@
         {
           "kind": "ghidra_call",
           "site": null
+        },
+        {
+          "kind": "x86_call",
+          "site": "0x41577dc6"
         }
       ],
       "target": "0x41587170"
@@ -3624,6 +4020,10 @@
         {
           "kind": "ghidra_call",
           "site": null
+        },
+        {
+          "kind": "x86_call",
+          "site": "0x41577e7a"
         }
       ],
       "target": "0x41587620"
@@ -3634,6 +4034,14 @@
         {
           "kind": "ghidra_call",
           "site": null
+        },
+        {
+          "kind": "x86_call",
+          "site": "0x41577c97"
+        },
+        {
+          "kind": "x86_call",
+          "site": "0x41577f07"
         }
       ],
       "target": "0x41587e30"
@@ -3644,6 +4052,10 @@
         {
           "kind": "ghidra_call",
           "site": null
+        },
+        {
+          "kind": "x86_call",
+          "site": "0x415785d4"
         }
       ],
       "target": "0x415883a0"
@@ -3654,6 +4066,10 @@
         {
           "kind": "ghidra_call",
           "site": null
+        },
+        {
+          "kind": "x86_call",
+          "site": "0x4157862e"
         }
       ],
       "target": "0x4158b020"
@@ -3664,6 +4080,10 @@
         {
           "kind": "ghidra_call",
           "site": null
+        },
+        {
+          "kind": "x86_call",
+          "site": "0x41577efa"
         }
       ],
       "target": "0x4158b3f0"
@@ -3674,6 +4094,30 @@
         {
           "kind": "ghidra_call",
           "site": null
+        },
+        {
+          "kind": "x86_call",
+          "site": "0x4157824d"
+        },
+        {
+          "kind": "x86_call",
+          "site": "0x415782ef"
+        },
+        {
+          "kind": "x86_call",
+          "site": "0x41578391"
+        },
+        {
+          "kind": "x86_call",
+          "site": "0x41578433"
+        },
+        {
+          "kind": "x86_call",
+          "site": "0x415784d5"
+        },
+        {
+          "kind": "x86_call",
+          "site": "0x41578577"
         }
       ],
       "target": "0x4158fc50"
@@ -3684,6 +4128,22 @@
         {
           "kind": "ghidra_call",
           "site": null
+        },
+        {
+          "kind": "x86_call",
+          "site": "0x415780a7"
+        },
+        {
+          "kind": "x86_call",
+          "site": "0x4157810c"
+        },
+        {
+          "kind": "x86_call",
+          "site": "0x41578156"
+        },
+        {
+          "kind": "x86_call",
+          "site": "0x41578195"
         }
       ],
       "target": "0x41da7be5"
@@ -3698,6 +4158,14 @@
         {
           "kind": "ghidra_xref",
           "site": "0x41577fcc"
+        },
+        {
+          "kind": "x86_call",
+          "site": "0x41577fcc"
+        },
+        {
+          "kind": "x86_call",
+          "site": "0x4157865b"
         }
       ],
       "target": "0x4200a118"
@@ -3708,6 +4176,10 @@
         {
           "kind": "ghidra_call",
           "site": null
+        },
+        {
+          "kind": "x86_call",
+          "site": "0x41578638"
         }
       ],
       "target": "0x42028cef"
@@ -3718,6 +4190,10 @@
         {
           "kind": "ghidra_call",
           "site": null
+        },
+        {
+          "kind": "x86_call",
+          "site": "0x41578c3a"
         }
       ],
       "target": "0x412bc730"
@@ -3728,6 +4204,10 @@
         {
           "kind": "ghidra_call",
           "site": null
+        },
+        {
+          "kind": "x86_call",
+          "site": "0x41578c6f"
         }
       ],
       "target": "0x412c58d0"
@@ -3738,6 +4218,10 @@
         {
           "kind": "ghidra_call",
           "site": null
+        },
+        {
+          "kind": "x86_call",
+          "site": "0x41578bee"
         }
       ],
       "target": "0x412f0f50"
@@ -3748,6 +4232,10 @@
         {
           "kind": "ghidra_call",
           "site": null
+        },
+        {
+          "kind": "x86_call",
+          "site": "0x41578c50"
         }
       ],
       "target": "0x41433570"
@@ -3758,6 +4246,10 @@
         {
           "kind": "ghidra_call",
           "site": null
+        },
+        {
+          "kind": "x86_call",
+          "site": "0x41578bb5"
         }
       ],
       "target": "0x4157a6e0"
@@ -3768,6 +4260,10 @@
         {
           "kind": "ghidra_call",
           "site": null
+        },
+        {
+          "kind": "x86_call",
+          "site": "0x41578bc9"
         }
       ],
       "target": "0x41586e20"
@@ -3778,6 +4274,10 @@
         {
           "kind": "ghidra_call",
           "site": null
+        },
+        {
+          "kind": "x86_call",
+          "site": "0x41578c88"
         }
       ],
       "target": "0x41da8dac"
@@ -3787,6 +4287,10 @@
       "evidence": [
         {
           "kind": "ghidra_xref",
+          "site": "0x41578c80"
+        },
+        {
+          "kind": "x86_call",
           "site": "0x41578c80"
         }
       ],
@@ -4068,6 +4572,14 @@
         {
           "kind": "ghidra_call",
           "site": null
+        },
+        {
+          "kind": "x86_call",
+          "site": "0x415859e5"
+        },
+        {
+          "kind": "x86_call",
+          "site": "0x41585a27"
         }
       ],
       "target": "0x412c18b0"
@@ -4078,6 +4590,10 @@
         {
           "kind": "ghidra_call",
           "site": null
+        },
+        {
+          "kind": "x86_call",
+          "site": "0x4158577a"
         }
       ],
       "target": "0x4130ed20"
@@ -4088,6 +4604,10 @@
         {
           "kind": "ghidra_call",
           "site": null
+        },
+        {
+          "kind": "x86_call",
+          "site": "0x41585743"
         }
       ],
       "target": "0x413174e0"
@@ -4098,6 +4618,14 @@
         {
           "kind": "ghidra_call",
           "site": null
+        },
+        {
+          "kind": "x86_call",
+          "site": "0x415859ce"
+        },
+        {
+          "kind": "x86_call",
+          "site": "0x41585a13"
         }
       ],
       "target": "0x4131bff0"
@@ -4108,6 +4636,10 @@
         {
           "kind": "ghidra_call",
           "site": null
+        },
+        {
+          "kind": "x86_call",
+          "site": "0x415859a1"
         }
       ],
       "target": "0x41585d40"
@@ -4118,6 +4650,10 @@
         {
           "kind": "ghidra_call",
           "site": null
+        },
+        {
+          "kind": "x86_call",
+          "site": "0x415857c7"
         }
       ],
       "target": "0x41587170"
@@ -4128,6 +4664,10 @@
         {
           "kind": "ghidra_call",
           "site": null
+        },
+        {
+          "kind": "x86_call",
+          "site": "0x41585a40"
         }
       ],
       "target": "0x41da8dac"
@@ -4142,6 +4682,14 @@
         {
           "kind": "ghidra_xref",
           "site": "0x41585a38"
+        },
+        {
+          "kind": "x86_call",
+          "site": "0x415859f6"
+        },
+        {
+          "kind": "x86_call",
+          "site": "0x41585a38"
         }
       ],
       "target": "0x4200a118"
@@ -4152,6 +4700,10 @@
         {
           "kind": "ghidra_call",
           "site": null
+        },
+        {
+          "kind": "x86_call",
+          "site": "0x41585c9a"
         }
       ],
       "target": "0x412bc730"
@@ -4162,6 +4714,10 @@
         {
           "kind": "ghidra_call",
           "site": null
+        },
+        {
+          "kind": "x86_call",
+          "site": "0x41585ccf"
         }
       ],
       "target": "0x412c58d0"
@@ -4172,6 +4728,10 @@
         {
           "kind": "ghidra_call",
           "site": null
+        },
+        {
+          "kind": "x86_call",
+          "site": "0x41585c4e"
         }
       ],
       "target": "0x412f0f50"
@@ -4182,6 +4742,10 @@
         {
           "kind": "ghidra_call",
           "site": null
+        },
+        {
+          "kind": "x86_call",
+          "site": "0x41585cb0"
         }
       ],
       "target": "0x41433570"
@@ -4192,6 +4756,10 @@
         {
           "kind": "ghidra_call",
           "site": null
+        },
+        {
+          "kind": "x86_call",
+          "site": "0x41585c15"
         }
       ],
       "target": "0x4157a6e0"
@@ -4202,6 +4770,10 @@
         {
           "kind": "ghidra_call",
           "site": null
+        },
+        {
+          "kind": "x86_call",
+          "site": "0x41585c29"
         }
       ],
       "target": "0x41586e20"
@@ -4212,6 +4784,10 @@
         {
           "kind": "ghidra_call",
           "site": null
+        },
+        {
+          "kind": "x86_call",
+          "site": "0x41585ce8"
         }
       ],
       "target": "0x41da8dac"
@@ -4221,6 +4797,10 @@
       "evidence": [
         {
           "kind": "ghidra_xref",
+          "site": "0x41585ce0"
+        },
+        {
+          "kind": "x86_call",
           "site": "0x41585ce0"
         }
       ],
@@ -4232,6 +4812,10 @@
         {
           "kind": "ghidra_call",
           "site": null
+        },
+        {
+          "kind": "x86_call",
+          "site": "0x41585fc7"
         }
       ],
       "target": "0x412abcd0"
@@ -4242,6 +4826,14 @@
         {
           "kind": "ghidra_call",
           "site": null
+        },
+        {
+          "kind": "x86_call",
+          "site": "0x41585f4e"
+        },
+        {
+          "kind": "x86_call",
+          "site": "0x41585f90"
         }
       ],
       "target": "0x412c18b0"
@@ -4252,6 +4844,10 @@
         {
           "kind": "ghidra_call",
           "site": null
+        },
+        {
+          "kind": "x86_call",
+          "site": "0x41585fe1"
         }
       ],
       "target": "0x412fff10"
@@ -4262,6 +4858,10 @@
         {
           "kind": "ghidra_call",
           "site": null
+        },
+        {
+          "kind": "x86_call",
+          "site": "0x41585e82"
         }
       ],
       "target": "0x4130ed20"
@@ -4272,6 +4872,10 @@
         {
           "kind": "ghidra_call",
           "site": null
+        },
+        {
+          "kind": "x86_call",
+          "site": "0x41585fb2"
         }
       ],
       "target": "0x41313f00"
@@ -4282,6 +4886,14 @@
         {
           "kind": "ghidra_call",
           "site": null
+        },
+        {
+          "kind": "x86_call",
+          "site": "0x41585f34"
+        },
+        {
+          "kind": "x86_call",
+          "site": "0x41585f79"
         }
       ],
       "target": "0x4131bff0"
@@ -4292,6 +4904,10 @@
         {
           "kind": "ghidra_call",
           "site": null
+        },
+        {
+          "kind": "x86_call",
+          "site": "0x41585f20"
         }
       ],
       "target": "0x41585aa0"
@@ -4302,6 +4918,10 @@
         {
           "kind": "ghidra_call",
           "site": null
+        },
+        {
+          "kind": "x86_call",
+          "site": "0x41585e65"
         }
       ],
       "target": "0x415864f0"
@@ -4312,6 +4932,18 @@
         {
           "kind": "ghidra_call",
           "site": null
+        },
+        {
+          "kind": "x86_call",
+          "site": "0x41585e1a"
+        },
+        {
+          "kind": "x86_call",
+          "site": "0x41585ecc"
+        },
+        {
+          "kind": "x86_call",
+          "site": "0x41585eed"
         }
       ],
       "target": "0x41da7be5"
@@ -4330,6 +4962,18 @@
         {
           "kind": "ghidra_xref",
           "site": "0x41585ff2"
+        },
+        {
+          "kind": "x86_call",
+          "site": "0x41585f62"
+        },
+        {
+          "kind": "x86_call",
+          "site": "0x41585fa1"
+        },
+        {
+          "kind": "x86_call",
+          "site": "0x41585ff2"
         }
       ],
       "target": "0x4200a118"
@@ -4340,6 +4984,10 @@
         {
           "kind": "ghidra_call",
           "site": null
+        },
+        {
+          "kind": "x86_call",
+          "site": "0x41585fab"
         }
       ],
       "target": "0x42028cef"
@@ -4360,6 +5008,10 @@
         {
           "kind": "ghidra_call",
           "site": null
+        },
+        {
+          "kind": "x86_call",
+          "site": "0x4158b055"
         }
       ],
       "target": "0x412d0830"
@@ -4369,6 +5021,10 @@
       "evidence": [
         {
           "kind": "ghidra_xref",
+          "site": "0x4158b060"
+        },
+        {
+          "kind": "x86_call",
           "site": "0x4158b060"
         }
       ],
@@ -5138,6 +5794,10 @@
         {
           "kind": "ghidra_call",
           "site": null
+        },
+        {
+          "kind": "x86_call",
+          "site": "0x4158fc85"
         }
       ],
       "target": "0x41548560"
@@ -5147,6 +5807,10 @@
       "evidence": [
         {
           "kind": "ghidra_xref",
+          "site": "0x4158fc90"
+        },
+        {
+          "kind": "x86_call",
           "site": "0x4158fc90"
         }
       ],
@@ -15317,6 +15981,1070 @@
         }
       ],
       "target": "0x412a25c0"
+    },
+    {
+      "caller": "0x4132a4a0",
+      "target": "0x41da7b7c",
+      "evidence": [
+        {
+          "kind": "x86_call",
+          "site": "0x4132a531"
+        },
+        {
+          "kind": "x86_call",
+          "site": "0x4132a545"
+        }
+      ]
+    },
+    {
+      "caller": "0x4132a4a0",
+      "target": "0x4130ed20",
+      "evidence": [
+        {
+          "kind": "x86_call",
+          "site": "0x4132a6ca"
+        }
+      ]
+    },
+    {
+      "caller": "0x4132a4a0",
+      "target": "0x41da7be5",
+      "evidence": [
+        {
+          "kind": "x86_call",
+          "site": "0x4132a70b"
+        }
+      ]
+    },
+    {
+      "caller": "0x4132a4a0",
+      "target": "0x412a24c0",
+      "evidence": [
+        {
+          "kind": "x86_call",
+          "site": "0x4132a740"
+        }
+      ]
+    },
+    {
+      "caller": "0x4132a4a0",
+      "target": "0x42028cef",
+      "evidence": [
+        {
+          "kind": "x86_call",
+          "site": "0x4132a745"
+        }
+      ]
+    },
+    {
+      "caller": "0x4132a4a0",
+      "target": "0x4200a225",
+      "evidence": [
+        {
+          "kind": "x86_call",
+          "site": "0x4132a757"
+        }
+      ]
+    },
+    {
+      "caller": "0x41577af0",
+      "target": "0x42026cac",
+      "evidence": [
+        {
+          "kind": "x86_call",
+          "site": "0x41577e23"
+        }
+      ]
+    },
+    {
+      "caller": "0x41577af0",
+      "target": "0x4200ace5",
+      "evidence": [
+        {
+          "kind": "x86_call",
+          "site": "0x415780c1"
+        },
+        {
+          "kind": "x86_call",
+          "site": "0x415780d4"
+        }
+      ]
+    },
+    {
+      "caller": "0x41577af0",
+      "target": "0x412a25c0",
+      "evidence": [
+        {
+          "kind": "x86_call",
+          "site": "0x41578b06"
+        }
+      ]
+    },
+    {
+      "caller": "0x41578b50",
+      "target": "0x412ce5f0",
+      "evidence": [
+        {
+          "kind": "x86_call",
+          "site": "0x41578c9a"
+        },
+        {
+          "kind": "x86_call",
+          "site": "0x41578cba"
+        }
+      ]
+    },
+    {
+      "caller": "0x4157a7f0",
+      "target": "0x4130ed20",
+      "evidence": [
+        {
+          "kind": "x86_call",
+          "site": "0x4157a97b"
+        },
+        {
+          "kind": "x86_call",
+          "site": "0x4157aa5b"
+        },
+        {
+          "kind": "x86_call",
+          "site": "0x4157aac5"
+        }
+      ]
+    },
+    {
+      "caller": "0x4157a7f0",
+      "target": "0x41587170",
+      "evidence": [
+        {
+          "kind": "x86_call",
+          "site": "0x4157a9f5"
+        }
+      ]
+    },
+    {
+      "caller": "0x4157a7f0",
+      "target": "0x4132a4a0",
+      "evidence": [
+        {
+          "kind": "x86_call",
+          "site": "0x4157aa80"
+        }
+      ]
+    },
+    {
+      "caller": "0x4157a7f0",
+      "target": "0x41da8dac",
+      "evidence": [
+        {
+          "kind": "x86_call",
+          "site": "0x4157aae9"
+        }
+      ]
+    },
+    {
+      "caller": "0x4157a7f0",
+      "target": "0x4200a225",
+      "evidence": [
+        {
+          "kind": "x86_call",
+          "site": "0x4157aafa"
+        },
+        {
+          "kind": "x86_call",
+          "site": "0x4157ab0a"
+        },
+        {
+          "kind": "x86_call",
+          "site": "0x4157ab1a"
+        }
+      ]
+    },
+    {
+      "caller": "0x4157a7f0",
+      "target": "0x412a80b0",
+      "evidence": [
+        {
+          "kind": "x86_call",
+          "site": "0x4157ab2d"
+        }
+      ]
+    },
+    {
+      "caller": "0x4157acb0",
+      "target": "0x4130ed20",
+      "evidence": [
+        {
+          "kind": "x86_call",
+          "site": "0x4157ae3d"
+        },
+        {
+          "kind": "x86_call",
+          "site": "0x4157af1d"
+        },
+        {
+          "kind": "x86_call",
+          "site": "0x4157af87"
+        }
+      ]
+    },
+    {
+      "caller": "0x4157acb0",
+      "target": "0x41587170",
+      "evidence": [
+        {
+          "kind": "x86_call",
+          "site": "0x4157aeb7"
+        }
+      ]
+    },
+    {
+      "caller": "0x4157acb0",
+      "target": "0x4132a4a0",
+      "evidence": [
+        {
+          "kind": "x86_call",
+          "site": "0x4157af42"
+        }
+      ]
+    },
+    {
+      "caller": "0x4157acb0",
+      "target": "0x41da8dac",
+      "evidence": [
+        {
+          "kind": "x86_call",
+          "site": "0x4157afab"
+        }
+      ]
+    },
+    {
+      "caller": "0x4157acb0",
+      "target": "0x4200a225",
+      "evidence": [
+        {
+          "kind": "x86_call",
+          "site": "0x4157afba"
+        },
+        {
+          "kind": "x86_call",
+          "site": "0x4157afca"
+        },
+        {
+          "kind": "x86_call",
+          "site": "0x4157afda"
+        }
+      ]
+    },
+    {
+      "caller": "0x4157acb0",
+      "target": "0x412a80b0",
+      "evidence": [
+        {
+          "kind": "x86_call",
+          "site": "0x4157afed"
+        }
+      ]
+    },
+    {
+      "caller": "0x4157b880",
+      "target": "0x4130ed20",
+      "evidence": [
+        {
+          "kind": "x86_call",
+          "site": "0x4157ba09"
+        },
+        {
+          "kind": "x86_call",
+          "site": "0x4157bae9"
+        },
+        {
+          "kind": "x86_call",
+          "site": "0x4157bb53"
+        }
+      ]
+    },
+    {
+      "caller": "0x4157b880",
+      "target": "0x41587170",
+      "evidence": [
+        {
+          "kind": "x86_call",
+          "site": "0x4157ba83"
+        }
+      ]
+    },
+    {
+      "caller": "0x4157b880",
+      "target": "0x4132a4a0",
+      "evidence": [
+        {
+          "kind": "x86_call",
+          "site": "0x4157bb0e"
+        }
+      ]
+    },
+    {
+      "caller": "0x4157b880",
+      "target": "0x41da8dac",
+      "evidence": [
+        {
+          "kind": "x86_call",
+          "site": "0x4157bb77"
+        }
+      ]
+    },
+    {
+      "caller": "0x4157b880",
+      "target": "0x4200a225",
+      "evidence": [
+        {
+          "kind": "x86_call",
+          "site": "0x4157bb8a"
+        },
+        {
+          "kind": "x86_call",
+          "site": "0x4157bb9a"
+        },
+        {
+          "kind": "x86_call",
+          "site": "0x4157bbaa"
+        }
+      ]
+    },
+    {
+      "caller": "0x4157b880",
+      "target": "0x412a80b0",
+      "evidence": [
+        {
+          "kind": "x86_call",
+          "site": "0x4157bbbd"
+        }
+      ]
+    },
+    {
+      "caller": "0x4157d5f0",
+      "target": "0x41327050",
+      "evidence": [
+        {
+          "kind": "x86_call",
+          "site": "0x4157d680"
+        }
+      ]
+    },
+    {
+      "caller": "0x4157d5f0",
+      "target": "0x4130ed20",
+      "evidence": [
+        {
+          "kind": "x86_call",
+          "site": "0x4157d78b"
+        },
+        {
+          "kind": "x86_call",
+          "site": "0x4157d86b"
+        },
+        {
+          "kind": "x86_call",
+          "site": "0x4157d8d5"
+        }
+      ]
+    },
+    {
+      "caller": "0x4157d5f0",
+      "target": "0x41587170",
+      "evidence": [
+        {
+          "kind": "x86_call",
+          "site": "0x4157d805"
+        }
+      ]
+    },
+    {
+      "caller": "0x4157d5f0",
+      "target": "0x4132a4a0",
+      "evidence": [
+        {
+          "kind": "x86_call",
+          "site": "0x4157d890"
+        }
+      ]
+    },
+    {
+      "caller": "0x4157d5f0",
+      "target": "0x41da8dac",
+      "evidence": [
+        {
+          "kind": "x86_call",
+          "site": "0x4157d8f9"
+        }
+      ]
+    },
+    {
+      "caller": "0x4157d5f0",
+      "target": "0x4200a225",
+      "evidence": [
+        {
+          "kind": "x86_call",
+          "site": "0x4157d90a"
+        },
+        {
+          "kind": "x86_call",
+          "site": "0x4157d91a"
+        },
+        {
+          "kind": "x86_call",
+          "site": "0x4157d92a"
+        }
+      ]
+    },
+    {
+      "caller": "0x4157d5f0",
+      "target": "0x412a80b0",
+      "evidence": [
+        {
+          "kind": "x86_call",
+          "site": "0x4157d93d"
+        }
+      ]
+    },
+    {
+      "caller": "0x415856d0",
+      "target": "0x4200a225",
+      "evidence": [
+        {
+          "kind": "x86_call",
+          "site": "0x41585a57"
+        }
+      ]
+    },
+    {
+      "caller": "0x415856d0",
+      "target": "0x412ce5f0",
+      "evidence": [
+        {
+          "kind": "x86_call",
+          "site": "0x41585a6a"
+        },
+        {
+          "kind": "x86_call",
+          "site": "0x41585a8a"
+        }
+      ]
+    },
+    {
+      "caller": "0x41585aa0",
+      "target": "0x4157d100",
+      "evidence": [
+        {
+          "kind": "x86_call",
+          "site": "0x41585b22"
+        }
+      ]
+    },
+    {
+      "caller": "0x41585aa0",
+      "target": "0x4130ed20",
+      "evidence": [
+        {
+          "kind": "x86_call",
+          "site": "0x41585b39"
+        }
+      ]
+    },
+    {
+      "caller": "0x41585aa0",
+      "target": "0x41da7be5",
+      "evidence": [
+        {
+          "kind": "x86_call",
+          "site": "0x41585b70"
+        },
+        {
+          "kind": "x86_call",
+          "site": "0x41585b7b"
+        }
+      ]
+    },
+    {
+      "caller": "0x41585aa0",
+      "target": "0x42028cef",
+      "evidence": [
+        {
+          "kind": "x86_call",
+          "site": "0x41585b98"
+        }
+      ]
+    },
+    {
+      "caller": "0x41585aa0",
+      "target": "0x4200a225",
+      "evidence": [
+        {
+          "kind": "x86_call",
+          "site": "0x41585ba7"
+        }
+      ]
+    },
+    {
+      "caller": "0x41585bb0",
+      "target": "0x412ce5f0",
+      "evidence": [
+        {
+          "kind": "x86_call",
+          "site": "0x41585cfa"
+        },
+        {
+          "kind": "x86_call",
+          "site": "0x41585d1a"
+        }
+      ]
+    },
+    {
+      "caller": "0x41585d40",
+      "target": "0x412ce5f0",
+      "evidence": [
+        {
+          "kind": "x86_call",
+          "site": "0x4158600a"
+        },
+        {
+          "kind": "x86_call",
+          "site": "0x4158602a"
+        },
+        {
+          "kind": "x86_call",
+          "site": "0x4158605a"
+        }
+      ]
+    },
+    {
+      "caller": "0x41585d40",
+      "target": "0x4200a225",
+      "evidence": [
+        {
+          "kind": "x86_call",
+          "site": "0x41586047"
+        }
+      ]
+    },
+    {
+      "caller": "0x415864f0",
+      "target": "0x4130ed20",
+      "evidence": [
+        {
+          "kind": "x86_call",
+          "site": "0x41586579"
+        }
+      ]
+    },
+    {
+      "caller": "0x415864f0",
+      "target": "0x4200a225",
+      "evidence": [
+        {
+          "kind": "x86_call",
+          "site": "0x415865b5"
+        }
+      ]
+    },
+    {
+      "caller": "0x415868b0",
+      "target": "0x41327050",
+      "evidence": [
+        {
+          "kind": "x86_call",
+          "site": "0x415868fc"
+        }
+      ]
+    },
+    {
+      "caller": "0x415868b0",
+      "target": "0x4157a6e0",
+      "evidence": [
+        {
+          "kind": "x86_call",
+          "site": "0x4158694c"
+        }
+      ]
+    },
+    {
+      "caller": "0x415868b0",
+      "target": "0x413174e0",
+      "evidence": [
+        {
+          "kind": "x86_call",
+          "site": "0x4158697e"
+        }
+      ]
+    },
+    {
+      "caller": "0x415868b0",
+      "target": "0x41312160",
+      "evidence": [
+        {
+          "kind": "x86_call",
+          "site": "0x4158699d"
+        }
+      ]
+    },
+    {
+      "caller": "0x415868b0",
+      "target": "0x4130ed20",
+      "evidence": [
+        {
+          "kind": "x86_call",
+          "site": "0x415869d8"
+        },
+        {
+          "kind": "x86_call",
+          "site": "0x415869fb"
+        }
+      ]
+    },
+    {
+      "caller": "0x415868b0",
+      "target": "0x41da8dac",
+      "evidence": [
+        {
+          "kind": "x86_call",
+          "site": "0x41586a1c"
+        }
+      ]
+    },
+    {
+      "caller": "0x415868b0",
+      "target": "0x412a80b0",
+      "evidence": [
+        {
+          "kind": "x86_call",
+          "site": "0x41586a3d"
+        },
+        {
+          "kind": "x86_call",
+          "site": "0x41586a6d"
+        }
+      ]
+    },
+    {
+      "caller": "0x415868b0",
+      "target": "0x4200a225",
+      "evidence": [
+        {
+          "kind": "x86_call",
+          "site": "0x41586a5a"
+        },
+        {
+          "kind": "x86_call",
+          "site": "0x41586a8a"
+        }
+      ]
+    },
+    {
+      "caller": "0x41586e20",
+      "target": "0x41548400",
+      "evidence": [
+        {
+          "kind": "x86_call",
+          "site": "0x41586ea7"
+        }
+      ]
+    },
+    {
+      "caller": "0x41586e20",
+      "target": "0x4130ed20",
+      "evidence": [
+        {
+          "kind": "x86_call",
+          "site": "0x41586fac"
+        },
+        {
+          "kind": "x86_call",
+          "site": "0x4158708c"
+        },
+        {
+          "kind": "x86_call",
+          "site": "0x415870f6"
+        }
+      ]
+    },
+    {
+      "caller": "0x41586e20",
+      "target": "0x41587170",
+      "evidence": [
+        {
+          "kind": "x86_call",
+          "site": "0x41587026"
+        }
+      ]
+    },
+    {
+      "caller": "0x41586e20",
+      "target": "0x4132a4a0",
+      "evidence": [
+        {
+          "kind": "x86_call",
+          "site": "0x415870b1"
+        }
+      ]
+    },
+    {
+      "caller": "0x41586e20",
+      "target": "0x41da8dac",
+      "evidence": [
+        {
+          "kind": "x86_call",
+          "site": "0x4158711a"
+        }
+      ]
+    },
+    {
+      "caller": "0x41586e20",
+      "target": "0x4200a225",
+      "evidence": [
+        {
+          "kind": "x86_call",
+          "site": "0x4158712a"
+        },
+        {
+          "kind": "x86_call",
+          "site": "0x4158713a"
+        },
+        {
+          "kind": "x86_call",
+          "site": "0x4158714a"
+        }
+      ]
+    },
+    {
+      "caller": "0x41586e20",
+      "target": "0x412a80b0",
+      "evidence": [
+        {
+          "kind": "x86_call",
+          "site": "0x4158715d"
+        }
+      ]
+    },
+    {
+      "caller": "0x41587620",
+      "target": "0x4130ed20",
+      "evidence": [
+        {
+          "kind": "x86_call",
+          "site": "0x415877ab"
+        },
+        {
+          "kind": "x86_call",
+          "site": "0x4158788b"
+        },
+        {
+          "kind": "x86_call",
+          "site": "0x415878f5"
+        }
+      ]
+    },
+    {
+      "caller": "0x41587620",
+      "target": "0x41587170",
+      "evidence": [
+        {
+          "kind": "x86_call",
+          "site": "0x41587825"
+        }
+      ]
+    },
+    {
+      "caller": "0x41587620",
+      "target": "0x4132a4a0",
+      "evidence": [
+        {
+          "kind": "x86_call",
+          "site": "0x415878b0"
+        }
+      ]
+    },
+    {
+      "caller": "0x41587620",
+      "target": "0x41da8dac",
+      "evidence": [
+        {
+          "kind": "x86_call",
+          "site": "0x41587919"
+        }
+      ]
+    },
+    {
+      "caller": "0x41587620",
+      "target": "0x4200a225",
+      "evidence": [
+        {
+          "kind": "x86_call",
+          "site": "0x4158792a"
+        },
+        {
+          "kind": "x86_call",
+          "site": "0x4158793a"
+        },
+        {
+          "kind": "x86_call",
+          "site": "0x4158794a"
+        }
+      ]
+    },
+    {
+      "caller": "0x41587620",
+      "target": "0x412a80b0",
+      "evidence": [
+        {
+          "kind": "x86_call",
+          "site": "0x4158795d"
+        }
+      ]
+    },
+    {
+      "caller": "0x41587bc0",
+      "target": "0x4157a6e0",
+      "evidence": [
+        {
+          "kind": "x86_call",
+          "site": "0x41587c78"
+        }
+      ]
+    },
+    {
+      "caller": "0x41587bc0",
+      "target": "0x412a80b0",
+      "evidence": [
+        {
+          "kind": "x86_call",
+          "site": "0x41587ce8"
+        }
+      ]
+    },
+    {
+      "caller": "0x41587bc0",
+      "target": "0x412a25c0",
+      "evidence": [
+        {
+          "kind": "x86_call",
+          "site": "0x41587d28"
+        },
+        {
+          "kind": "x86_call",
+          "site": "0x41587d30"
+        },
+        {
+          "kind": "x86_call",
+          "site": "0x41587d38"
+        }
+      ]
+    },
+    {
+      "caller": "0x41587e30",
+      "target": "0x413174e0",
+      "evidence": [
+        {
+          "kind": "x86_call",
+          "site": "0x41587eaa"
+        }
+      ]
+    },
+    {
+      "caller": "0x41587e30",
+      "target": "0x4130ed20",
+      "evidence": [
+        {
+          "kind": "x86_call",
+          "site": "0x41587ee1"
+        },
+        {
+          "kind": "x86_call",
+          "site": "0x41587f61"
+        }
+      ]
+    },
+    {
+      "caller": "0x41587e30",
+      "target": "0x41587170",
+      "evidence": [
+        {
+          "kind": "x86_call",
+          "site": "0x41587f2e"
+        },
+        {
+          "kind": "x86_call",
+          "site": "0x41587fb3"
+        }
+      ]
+    },
+    {
+      "caller": "0x41587e30",
+      "target": "0x41da8dac",
+      "evidence": [
+        {
+          "kind": "x86_call",
+          "site": "0x41587fcb"
+        }
+      ]
+    },
+    {
+      "caller": "0x41587e30",
+      "target": "0x4200a225",
+      "evidence": [
+        {
+          "kind": "x86_call",
+          "site": "0x41587fd7"
+        },
+        {
+          "kind": "x86_call",
+          "site": "0x41587fe7"
+        }
+      ]
+    },
+    {
+      "caller": "0x4158b020",
+      "target": "0x41da7c5c",
+      "evidence": [
+        {
+          "kind": "x86_call",
+          "site": "0x4158b03f"
+        }
+      ]
+    },
+    {
+      "caller": "0x4158b3f0",
+      "target": "0x4130ed20",
+      "evidence": [
+        {
+          "kind": "x86_call",
+          "site": "0x4158b574"
+        },
+        {
+          "kind": "x86_call",
+          "site": "0x4158b654"
+        },
+        {
+          "kind": "x86_call",
+          "site": "0x4158b6be"
+        }
+      ]
+    },
+    {
+      "caller": "0x4158b3f0",
+      "target": "0x41587170",
+      "evidence": [
+        {
+          "kind": "x86_call",
+          "site": "0x4158b5ee"
+        }
+      ]
+    },
+    {
+      "caller": "0x4158b3f0",
+      "target": "0x4132a4a0",
+      "evidence": [
+        {
+          "kind": "x86_call",
+          "site": "0x4158b679"
+        }
+      ]
+    },
+    {
+      "caller": "0x4158b3f0",
+      "target": "0x41da8dac",
+      "evidence": [
+        {
+          "kind": "x86_call",
+          "site": "0x4158b6e2"
+        }
+      ]
+    },
+    {
+      "caller": "0x4158b3f0",
+      "target": "0x4200a225",
+      "evidence": [
+        {
+          "kind": "x86_call",
+          "site": "0x4158b6fa"
+        },
+        {
+          "kind": "x86_call",
+          "site": "0x4158b70a"
+        },
+        {
+          "kind": "x86_call",
+          "site": "0x4158b71a"
+        }
+      ]
+    },
+    {
+      "caller": "0x4158b3f0",
+      "target": "0x412a80b0",
+      "evidence": [
+        {
+          "kind": "x86_call",
+          "site": "0x4158b72d"
+        }
+      ]
+    },
+    {
+      "caller": "0x4158fc50",
+      "target": "0x41da7c5c",
+      "evidence": [
+        {
+          "kind": "x86_call",
+          "site": "0x4158fc6f"
+        }
+      ]
+    },
+    {
+      "caller": "0x4158fcb0",
+      "target": "0x4130ed20",
+      "evidence": [
+        {
+          "kind": "x86_call",
+          "site": "0x4158fcf1"
+        }
+      ]
+    },
+    {
+      "caller": "0x4158fcb0",
+      "target": "0x41da7be5",
+      "evidence": [
+        {
+          "kind": "x86_call",
+          "site": "0x4158fd42"
+        },
+        {
+          "kind": "x86_call",
+          "site": "0x4158fd86"
+        },
+        {
+          "kind": "x86_call",
+          "site": "0x4158fdca"
+        }
+      ]
+    },
+    {
+      "caller": "0x4158fcb0",
+      "target": "0x42028cef",
+      "evidence": [
+        {
+          "kind": "x86_call",
+          "site": "0x4158fdf8"
+        }
+      ]
+    },
+    {
+      "caller": "0x4158fcb0",
+      "target": "0x4200a225",
+      "evidence": [
+        {
+          "kind": "x86_call",
+          "site": "0x4158fe07"
+        }
+      ]
     }
   ],
   "candidate_edges": [

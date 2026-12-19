@@ -4,37 +4,49 @@
       "address": "0x41bf1e70",
       "name": "dispatchMessageCopy",
       "confidence": "средняя",
-      "reason": "Смещения даны в байтах. Состав копии, владение и точные параметры callback неизвестны."
+      "reason": "Смещения даны в байтах. Состав копии, владение и точные параметры callback неизвестны.",
+      "src": "src/websocketpp/transport/asio/async_callbacks.cpp",
+      "folder": "websocketpp/transport/asio"
     },
     {
       "address": "0x41bf7d50",
       "name": "notifyWhenIdle",
       "confidence": "средняя",
-      "reason": "Наблюдается последовательность LOCK. Точные имена внешних вызовов неизвестны."
+      "reason": "Наблюдается последовательность LOCK. Точные имена внешних вызовов неизвестны.",
+      "src": "src/websocketpp/transport/asio/async_callbacks.cpp",
+      "folder": "websocketpp/transport/asio"
     },
     {
       "address": "0x41bfa0b0",
       "name": "initializeContext",
       "confidence": "средняя",
-      "reason": "Восстановлен вход и три варианта с ошибкой. Назначение TLS по ярлыку эмуляции."
+      "reason": "Восстановлен вход и три варианта с ошибкой. Назначение TLS по ярлыку эмуляции.",
+      "src": "src/websocketpp/transport/asio/async_callbacks.cpp",
+      "folder": "websocketpp/transport/asio"
     },
     {
       "address": "0x41bfaad0",
       "name": "onIdle",
       "confidence": "средняя",
-      "reason": "Показана ветвь нулевого счётчика. Назначение полного цикла не доказано."
+      "reason": "Показана ветвь нулевого счётчика. Назначение полного цикла не доказано.",
+      "src": "src/websocketpp/transport/asio/async_callbacks.cpp",
+      "folder": "websocketpp/transport/asio"
     },
     {
       "address": "0x41bfad20",
       "name": "dispatchAlternateMessage",
       "confidence": "средняя",
-      "reason": "Смещения даны в байтах. Состав копии, владение и точные параметры callback неизвестны."
+      "reason": "Смещения даны в байтах. Состав копии, владение и точные параметры callback неизвестны.",
+      "src": "src/websocketpp/transport/asio/async_callbacks.cpp",
+      "folder": "websocketpp/transport/asio"
     },
     {
       "address": "0x41c30d70",
       "name": "dispatchEmbeddedMessage",
       "confidence": "средняя",
-      "reason": "Смещения даны в байтах. Состав копии, владение и точные параметры callback неизвестны."
+      "reason": "Смещения даны в байтах. Состав копии, владение и точные параметры callback неизвестны.",
+      "src": "src/websocketpp/transport/asio/async_callbacks.cpp",
+      "folder": "websocketpp/transport/asio"
     }
   ],
   "auth_serial.cpp": [
@@ -42,7 +54,9 @@
       "address": "0x41bc78e0",
       "name": "GetSerial",
       "confidence": "низкая",
-      "reason": "Видна модель метода SDK. Наблюдения из эмулятора не раскрывают нативную реализацию."
+      "reason": "Видна модель метода SDK. Наблюдения из эмулятора не раскрывают нативную реализацию.",
+      "src": "src/neverlose/network/auth_serial.cpp",
+      "folder": "neverlose/network"
     }
   ],
   "base_encoding.cpp": [
@@ -50,25 +64,33 @@
       "address": "0x41e68320",
       "name": "requireParameter",
       "confidence": "средняя",
-      "reason": "Тип обязательного параметра определяется дескриптором."
+      "reason": "Тип обязательного параметра определяется дескриптором.",
+      "src": "src/cryptopp/base_encoding.cpp",
+      "folder": "cryptopp"
     },
     {
       "address": "0x41e683f0",
       "name": "configureBaseEncoder",
       "confidence": "средняя",
-      "reason": "Выделены проверка параметров и вычисление размеров. Выделение буфера FUN_41e51350 и исключения библиотеки не воспроизведены."
+      "reason": "Выделены проверка параметров и вычисление размеров. Выделение буфера FUN_41e51350 и исключения библиотеки не воспроизведены.",
+      "src": "src/cryptopp/base_encoding.cpp",
+      "folder": "cryptopp"
     },
     {
       "address": "0x41e687a0",
       "name": "configureBaseDecoder",
       "confidence": "средняя",
-      "reason": "Выделены проверка параметров и вычисление размеров. Выделение буфера FUN_41e51350 и исключения библиотеки не воспроизведены."
+      "reason": "Выделены проверка параметров и вычисление размеров. Выделение буфера FUN_41e51350 и исключения библиотеки не воспроизведены.",
+      "src": "src/cryptopp/base_encoding.cpp",
+      "folder": "cryptopp"
     },
     {
       "address": "0x41e68ab0",
       "name": "configureGrouping",
       "confidence": "средняя",
-      "reason": "Смена размера и очистка старых байтов свернуты в replaceBuffer. Условия обязательности полей см. в листинге."
+      "reason": "Смена размера и очистка старых байтов свернуты в replaceBuffer. Условия обязательности полей см. в листинге.",
+      "src": "src/cryptopp/base_encoding.cpp",
+      "folder": "cryptopp"
     }
   ],
   "binary_json.cpp": [
@@ -76,25 +98,33 @@
       "address": "0x415432e0",
       "name": "readBsonBinary",
       "confidence": "средняя",
-      "reason": "Упрощена разметка объекта. При EOF обработчик ошибок может бросить исключение."
+      "reason": "Упрощена разметка объекта. При EOF обработчик ошибок может бросить исключение.",
+      "src": "src/nlohmann/detail/input/binary_json.cpp",
+      "folder": "nlohmann/detail/input"
     },
     {
       "address": "0x41546e50",
       "name": "readPackedString",
       "confidence": "средняя",
-      "reason": "MessagePack предполагается по fixstr и str8/16/32. Общая модель чтения приведена в headers/string_reader.h."
+      "reason": "MessagePack предполагается по fixstr и str8/16/32. Общая модель чтения приведена в headers/string_reader.h.",
+      "src": "src/nlohmann/detail/input/binary_json.cpp",
+      "folder": "nlohmann/detail/input"
     },
     {
       "address": "0x415476f0",
       "name": "dispatchBsonRecord",
       "confidence": "средняя",
-      "reason": "Для массивов и вложенных документов оставлены адаптеры. Ветвь bool трактует EOF как ненулевое значение."
+      "reason": "Для массивов и вложенных документов оставлены адаптеры. Ветвь bool трактует EOF как ненулевое значение.",
+      "src": "src/nlohmann/detail/input/binary_json.cpp",
+      "folder": "nlohmann/detail/input"
     },
     {
       "address": "0x41548100",
       "name": "readBsonString",
       "confidence": "средняя",
-      "reason": "Аллокатор и исключения заменены ограниченным буфером и статусом."
+      "reason": "Аллокатор и исключения заменены ограниченным буфером и статусом.",
+      "src": "src/nlohmann/detail/input/binary_json.cpp",
+      "folder": "nlohmann/detail/input"
     }
   ],
   "binary_numbers.cpp": [
@@ -102,43 +132,57 @@
       "address": "0x41543190",
       "name": "readDword",
       "confidence": "высокая",
-      "reason": "Байты в образе и сопоставление результата и состояния с изолированной эмуляцией."
+      "reason": "Байты в образе и сопоставление результата и состояния с изолированной эмуляцией.",
+      "src": "src/nlohmann/detail/input/binary_numbers.cpp",
+      "folder": "nlohmann/detail/input"
     },
     {
       "address": "0x415435e0",
       "name": "readByte",
       "confidence": "высокая",
-      "reason": "Байты в образе и сопоставление результата и состояния с изолированной эмуляцией."
+      "reason": "Байты в образе и сопоставление результата и состояния с изолированной эмуляцией.",
+      "src": "src/nlohmann/detail/input/binary_numbers.cpp",
+      "folder": "nlohmann/detail/input"
     },
     {
       "address": "0x41544190",
       "name": "readBsonDword",
       "confidence": "высокая",
-      "reason": "Байты в образе и сопоставление результата и состояния с изолированной эмуляцией."
+      "reason": "Байты в образе и сопоставление результата и состояния с изолированной эмуляцией.",
+      "src": "src/nlohmann/detail/input/binary_numbers.cpp",
+      "folder": "nlohmann/detail/input"
     },
     {
       "address": "0x415442f0",
       "name": "readQword",
       "confidence": "высокая",
-      "reason": "Байты в образе и сопоставление результата и состояния с изолированной эмуляцией."
+      "reason": "Байты в образе и сопоставление результата и состояния с изолированной эмуляцией.",
+      "src": "src/nlohmann/detail/input/binary_numbers.cpp",
+      "folder": "nlohmann/detail/input"
     },
     {
       "address": "0x41545260",
       "name": "readWord",
       "confidence": "высокая",
-      "reason": "Байты в образе и сопоставление результата и состояния с изолированной эмуляцией."
+      "reason": "Байты в образе и сопоставление результата и состояния с изолированной эмуляцией.",
+      "src": "src/nlohmann/detail/input/binary_numbers.cpp",
+      "folder": "nlohmann/detail/input"
     },
     {
       "address": "0x41545300",
       "name": "halfMagnitude",
       "confidence": "высокая",
-      "reason": "Инструкции x86 и полная проверка binary16."
+      "reason": "Инструкции x86 и полная проверка binary16.",
+      "src": "src/nlohmann/detail/input/binary_numbers.cpp",
+      "folder": "nlohmann/detail/input"
     },
     {
       "address": "0x41551310",
       "name": "checkInput",
       "confidence": "средняя",
-      "reason": "Обработчик исключений заменён функцией обратного вызова."
+      "reason": "Обработчик исключений заменён функцией обратного вызова.",
+      "src": "src/nlohmann/detail/input/binary_numbers.cpp",
+      "folder": "nlohmann/detail/input"
     }
   ],
   "buffer_allocation.cpp": [
@@ -146,31 +190,41 @@
       "address": "0x41bce350",
       "name": "leaseTailBuffer",
       "confidence": "средняя",
-      "reason": "tryCache сворачивает выбор двух указателей и обновление байта вместимости. Размеры считаются в x86."
+      "reason": "tryCache сворачивает выбор двух указателей и обновление байта вместимости. Размеры считаются в x86.",
+      "src": "src/runtime/buffer_allocation.cpp",
+      "folder": "runtime"
     },
     {
       "address": "0x41beed60",
       "name": "leaseMiddleBuffer",
       "confidence": "средняя",
-      "reason": "tryCache сворачивает выбор двух указателей и обновление байта вместимости. Размеры считаются в x86."
+      "reason": "tryCache сворачивает выбор двух указателей и обновление байта вместимости. Размеры считаются в x86.",
+      "src": "src/runtime/buffer_allocation.cpp",
+      "folder": "runtime"
     },
     {
       "address": "0x41bf6920",
       "name": "leaseFrontBuffer",
       "confidence": "средняя",
-      "reason": "tryCache сворачивает выбор двух указателей и обновление байта вместимости. Размеры считаются в x86."
+      "reason": "tryCache сворачивает выбор двух указателей и обновление байта вместимости. Размеры считаются в x86.",
+      "src": "src/runtime/buffer_allocation.cpp",
+      "folder": "runtime"
     },
     {
       "address": "0x41e5bae0",
       "name": "retryAlignedAllocation",
       "confidence": "средняя",
-      "reason": "Ghidra указывает void, но вызывающий код читает результат. Возврат указателя предположителен."
+      "reason": "Ghidra указывает void, но вызывающий код читает результат. Возврат указателя предположителен.",
+      "src": "src/runtime/buffer_allocation.cpp",
+      "folder": "runtime"
     },
     {
       "address": "0x41e5bb70",
       "name": "retryAllocation",
       "confidence": "средняя",
-      "reason": "Ghidra указывает void, но вызывающий код читает результат. Возврат указателя предположителен."
+      "reason": "Ghidra указывает void, но вызывающий код читает результат. Возврат указателя предположителен.",
+      "src": "src/runtime/buffer_allocation.cpp",
+      "folder": "runtime"
     }
   ],
   "buffered_filter.cpp": [
@@ -178,43 +232,57 @@
       "address": "0x41e55410",
       "name": "configureFilterSizes",
       "confidence": "средняя",
-      "reason": "Модель конфигурации буфера. Связь со сторонней библиотекой не подтверждена."
+      "reason": "Модель конфигурации буфера. Связь со сторонней библиотекой не подтверждена.",
+      "src": "src/cryptopp/buffered_filter.cpp",
+      "folder": "cryptopp"
     },
     {
       "address": "0x41e554d0",
       "name": "flushBlockingFilter",
       "confidence": "средняя",
-      "reason": "Интерпретация флагов предварительная. Значимым может быть только младший байт."
+      "reason": "Интерпретация флагов предварительная. Значимым может быть только младший байт.",
+      "src": "src/cryptopp/buffered_filter.cpp",
+      "folder": "cryptopp"
     },
     {
       "address": "0x41e556a0",
       "name": "feedBufferedFilter",
       "confidence": "средняя",
-      "reason": "Ветви кольцевого буфера и финализации объединены в операции модели."
+      "reason": "Ветви кольцевого буфера и финализации объединены в операции модели.",
+      "src": "src/cryptopp/buffered_filter.cpp",
+      "folder": "cryptopp"
     },
     {
       "address": "0x41e55d10",
       "name": "initializeStreamFilter",
       "confidence": "средняя",
-      "reason": "Представлена инициализация до выбора схемы дополнения."
+      "reason": "Представлена инициализация до выбора схемы дополнения.",
+      "src": "src/cryptopp/buffered_filter.cpp",
+      "folder": "cryptopp"
     },
     {
       "address": "0x41e55ea0",
       "name": "chooseBlockPadding",
       "confidence": "средняя",
-      "reason": "Только выбор схемы. tailSize обозначает результат виртуального вызова +0x28."
+      "reason": "Только выбор схемы. tailSize обозначает результат виртуального вызова +0x28.",
+      "src": "src/cryptopp/buffered_filter.cpp",
+      "folder": "cryptopp"
     },
     {
       "address": "0x41e56220",
       "name": "processFinalBlock",
       "confidence": "средняя",
-      "reason": "Модель семейств ветвей. Порядок преобразования и проверки см. в evidence."
+      "reason": "Модель семейств ветвей. Порядок преобразования и проверки см. в evidence.",
+      "src": "src/cryptopp/buffered_filter.cpp",
+      "folder": "cryptopp"
     },
     {
       "address": "0x41e56df0",
       "name": "constructBufferedFilter",
       "confidence": "средняя",
-      "reason": "Базовые конструкторы и владение присоединённым объектом сокращены."
+      "reason": "Базовые конструкторы и владение присоединённым объектом сокращены.",
+      "src": "src/cryptopp/buffered_filter.cpp",
+      "folder": "cryptopp"
     }
   ],
   "cbor_reader.cpp": [
@@ -222,19 +290,25 @@
       "address": "0x415438f0",
       "name": "readByteString",
       "confidence": "высокая",
-      "reason": "Ветви маркеров и диагностические строки согласуются с CBOR."
+      "reason": "Ветви маркеров и диагностические строки согласуются с CBOR.",
+      "src": "src/nlohmann/detail/input/cbor_reader.cpp",
+      "folder": "nlohmann/detail/input"
     },
     {
       "address": "0x415492e0",
       "name": "dispatchCborValue",
       "confidence": "высокая",
-      "reason": "Ветви маркеров и диагностические строки согласуются с CBOR."
+      "reason": "Ветви маркеров и диагностические строки согласуются с CBOR.",
+      "src": "src/nlohmann/detail/input/cbor_reader.cpp",
+      "folder": "nlohmann/detail/input"
     },
     {
       "address": "0x4154e190",
       "name": "readTextString",
       "confidence": "высокая",
-      "reason": "Ветви маркеров и диагностические строки согласуются с CBOR."
+      "reason": "Ветви маркеров и диагностические строки согласуются с CBOR.",
+      "src": "src/nlohmann/detail/input/cbor_reader.cpp",
+      "folder": "nlohmann/detail/input"
     }
   ],
   "console_output.cpp": [
@@ -242,7 +316,9 @@
       "address": "0x41bc0660",
       "name": "writeFormattedBuffer",
       "confidence": "средняя",
-      "reason": "Только ветвь после форматирования. Не восстановлен полный возвращаемый тип."
+      "reason": "Только ветвь после форматирования. Не восстановлен полный возвращаемый тип.",
+      "src": "src/runtime/streams/console_output.cpp",
+      "folder": "runtime/streams"
     }
   ],
   "crc32.cpp": [
@@ -250,7 +326,9 @@
       "address": "0x413c75c0",
       "name": "crc32",
       "confidence": "высокая",
-      "reason": "Фрагмент L796–830, таблица проверена по zlib."
+      "reason": "Фрагмент L796–830, таблица проверена по zlib.",
+      "src": "src/checksums/crc32.cpp",
+      "folder": "checksums"
     }
   ],
   "crypto_buffers.cpp": [
@@ -258,37 +336,49 @@
       "address": "0x41e51cc0",
       "name": "bindStringSink",
       "confidence": "средняя",
-      "reason": "Тип строки определяется дескриптором и не восстановлен."
+      "reason": "Тип строки определяется дескриптором и не восстановлен.",
+      "src": "src/cryptopp/crypto_buffers.cpp",
+      "folder": "cryptopp"
     },
     {
       "address": "0x41e51f00",
       "name": "bindAlternateStringSink",
       "confidence": "средняя",
-      "reason": "Тип строки определяется дескриптором и не восстановлен."
+      "reason": "Тип строки определяется дескриптором и не восстановлен.",
+      "src": "src/cryptopp/crypto_buffers.cpp",
+      "folder": "cryptopp"
     },
     {
       "address": "0x41e56fe0",
       "name": "bindArraySink",
       "confidence": "средняя",
-      "reason": "Тип длины предполагается 32-битным."
+      "reason": "Тип длины предполагается 32-битным.",
+      "src": "src/cryptopp/crypto_buffers.cpp",
+      "folder": "cryptopp"
     },
     {
       "address": "0x41e57200",
       "name": "bindStringStore",
       "confidence": "средняя",
-      "reason": "Семантика владения сохранённым указателем не установлена."
+      "reason": "Семантика владения сохранённым указателем не установлена.",
+      "src": "src/cryptopp/crypto_buffers.cpp",
+      "folder": "cryptopp"
     },
     {
       "address": "0x41e57580",
       "name": "resizeAndProcessBuffer",
       "confidence": "средняя",
-      "reason": "Полная резервная ветвь не установлена. Выбор алгоритма по длине не делается."
+      "reason": "Полная резервная ветвь не установлена. Выбор алгоритма по длине не делается.",
+      "src": "src/cryptopp/crypto_buffers.cpp",
+      "folder": "cryptopp"
     },
     {
       "address": "0x41e678c0",
       "name": "accumulateBlockBytes",
       "confidence": "средняя",
-      "reason": "Модель ожидает ненулевой размер блока и неизменный результат +0x24. Входные VA не разыменовываются."
+      "reason": "Модель ожидает ненулевой размер блока и неизменный результат +0x24. Входные VA не разыменовываются.",
+      "src": "src/cryptopp/crypto_buffers.cpp",
+      "folder": "cryptopp"
     }
   ],
   "crypto_channels.cpp": [
@@ -296,25 +386,33 @@
       "address": "0x41e53da0",
       "name": "forwardSingle",
       "confidence": "средняя",
-      "reason": "Поле +0x10 интерпретировано как длина имени канала."
+      "reason": "Поле +0x10 интерпретировано как длина имени канала.",
+      "src": "src/cryptopp/crypto_channels.cpp",
+      "folder": "cryptopp"
     },
     {
       "address": "0x41e53e20",
       "name": "forwardFour",
       "confidence": "средняя",
-      "reason": "Поле +0x10 интерпретировано как длина имени канала."
+      "reason": "Поле +0x10 интерпретировано как длина имени канала.",
+      "src": "src/cryptopp/crypto_channels.cpp",
+      "folder": "cryptopp"
     },
     {
       "address": "0x41e53ee0",
       "name": "forwardThree",
       "confidence": "средняя",
-      "reason": "Поле +0x10 интерпретировано как длина имени канала."
+      "reason": "Поле +0x10 интерпретировано как длина имени канала.",
+      "src": "src/cryptopp/crypto_channels.cpp",
+      "folder": "cryptopp"
     },
     {
       "address": "0x41e53f70",
       "name": "forwardPair",
       "confidence": "средняя",
-      "reason": "Поле +0x10 интерпретировано как длина имени канала."
+      "reason": "Поле +0x10 интерпретировано как длина имени канала.",
+      "src": "src/cryptopp/crypto_channels.cpp",
+      "folder": "cryptopp"
     }
   ],
   "crypto_parameters.cpp": [
@@ -322,67 +420,89 @@
       "address": "0x4158e900",
       "name": "checkFeedbackSize",
       "confidence": "средняя",
-      "reason": "Текст исключения сокращён. configured соответствует полю +0x14."
+      "reason": "Текст исключения сокращён. configured соответствует полю +0x14.",
+      "src": "src/cryptopp/crypto_parameters.cpp",
+      "folder": "cryptopp"
     },
     {
       "address": "0x41e50eb0",
       "name": "checkParameterType",
       "confidence": "средняя",
-      "reason": "Аргументы TypeInfo названы условно."
+      "reason": "Аргументы TypeInfo названы условно.",
+      "src": "src/cryptopp/crypto_parameters.cpp",
+      "folder": "cryptopp"
     },
     {
       "address": "0x41e51160",
       "name": "checkWordCount",
       "confidence": "средняя",
-      "reason": "Тип исключения заменён диагностикой. Сравнение беззнаковое."
+      "reason": "Тип исключения заменён диагностикой. Сравнение беззнаковое.",
+      "src": "src/cryptopp/crypto_parameters.cpp",
+      "folder": "cryptopp"
     },
     {
       "address": "0x41e527c0",
       "name": "checkAlgorithmAvailability",
       "confidence": "средняя",
-      "reason": "Назначение двух проверок по отдельности не установлено."
+      "reason": "Назначение двух проверок по отдельности не установлено.",
+      "src": "src/cryptopp/crypto_parameters.cpp",
+      "folder": "cryptopp"
     },
     {
       "address": "0x41e528a0",
       "name": "setKeyIfValid",
       "confidence": "средняя",
-      "reason": "Интерпретация длины ключа косвенная. Текст исключения формируется отдельно."
+      "reason": "Интерпретация длины ключа косвенная. Текст исключения формируется отдельно.",
+      "src": "src/cryptopp/crypto_parameters.cpp",
+      "folder": "cryptopp"
     },
     {
       "address": "0x41e52a40",
       "name": "checkNullIv",
       "confidence": "средняя",
-      "reason": "Тип исключения и имя виртуального метода неизвестны."
+      "reason": "Тип исключения и имя виртуального метода неизвестны.",
+      "src": "src/cryptopp/crypto_parameters.cpp",
+      "folder": "cryptopp"
     },
     {
       "address": "0x41e52ae0",
       "name": "resolveIvLength",
       "confidence": "средняя",
-      "reason": "Выходы виртуальных методов +0x20, +0x24 и +0x28 представлены параметрами."
+      "reason": "Выходы виртуальных методов +0x20, +0x24 и +0x28 представлены параметрами.",
+      "src": "src/cryptopp/crypto_parameters.cpp",
+      "folder": "cryptopp"
     },
     {
       "address": "0x41e52cd0",
       "name": "readIvOption",
       "confidence": "средняя",
-      "reason": "Получение параметра двумя способами. Владение буфером и длина второго варианта неоднозначны."
+      "reason": "Получение параметра двумя способами. Владение буфером и длина второго варианта неоднозначны.",
+      "src": "src/cryptopp/crypto_parameters.cpp",
+      "folder": "cryptopp"
     },
     {
       "address": "0x41e53090",
       "name": "transformWithOptionalSpecialBlock",
       "confidence": "средняя",
-      "reason": "Смысл входного и выходного указателей предположителен."
+      "reason": "Смысл входного и выходного указателей предположителен.",
+      "src": "src/cryptopp/crypto_parameters.cpp",
+      "folder": "cryptopp"
     },
     {
       "address": "0x41e53150",
       "name": "compareTruncatedDigest",
       "confidence": "средняя",
-      "reason": "Семантика результата сравнения и свойства времени исполнения не установлены."
+      "reason": "Семантика результата сравнения и свойства времени исполнения не установлены.",
+      "src": "src/cryptopp/crypto_parameters.cpp",
+      "folder": "cryptopp"
     },
     {
       "address": "0x41e532e0",
       "name": "validateDigestLength",
       "confidence": "средняя",
-      "reason": "Размер возвращается через vtable +0x20. Тип исключения упрощён."
+      "reason": "Размер возвращается через vtable +0x20. Тип исключения упрощён.",
+      "src": "src/cryptopp/crypto_parameters.cpp",
+      "folder": "cryptopp"
     }
   ],
   "entry_point.cpp": [
@@ -390,7 +510,9 @@
       "address": "0x412a0a00",
       "name": "entry_point",
       "confidence": "низкая",
-      "reason": "Два вызова по r2. Назначение точки входа не установлено."
+      "reason": "Два вызова по r2. Назначение точки входа не установлено.",
+      "src": "src/neverlose/entry_point.cpp",
+      "folder": "neverlose"
     }
   ],
   "hash_blocks.cpp": [
@@ -398,13 +520,17 @@
       "address": "0x41e59da0",
       "name": "processSingleBlock",
       "confidence": "высокая",
-      "reason": "Прямые вызовы подтверждённого преобразования, блок 64 байта."
+      "reason": "Прямые вызовы подтверждённого преобразования, блок 64 байта.",
+      "src": "src/cryptopp/hash_blocks.cpp",
+      "folder": "cryptopp"
     },
     {
       "address": "0x41e59e00",
       "name": "processFullBlocks",
       "confidence": "высокая",
-      "reason": "Прямые вызовы подтверждённого преобразования, блок 64 байта."
+      "reason": "Прямые вызовы подтверждённого преобразования, блок 64 байта.",
+      "src": "src/cryptopp/hash_blocks.cpp",
+      "folder": "cryptopp"
     }
   ],
   "integer_input.cpp": [
@@ -412,57 +538,83 @@
       "address": "0x41e5c280",
       "name": "readBigEndianInteger",
       "confidence": "средняя",
-      "reason": "Вызовы +0x54 и +0x4c возвращают байт через выходной параметр. Здесь байт показан результатом."
+      "reason": "Вызовы +0x54 и +0x4c возвращают байт через выходной параметр. Здесь байт показан результатом.",
+      "src": "src/cryptopp/integer_input.cpp",
+      "folder": "cryptopp"
     }
   ],
   "json_array_growth.cpp": [
     {
+      "address": "0x4132a4a0",
+      "name": "growMovedValue",
+      "confidence": "высокая",
+      "reason": "Вставка готового значения при расширении массива. Вместо указателей на перемещённые значения используются индексы.",
+      "src": "src/nlohmann/detail/json_array_growth.cpp",
+      "folder": "nlohmann/detail"
+    },
+    {
       "address": "0x41543630",
       "name": "growBoolean",
       "confidence": "высокая",
-      "reason": "Вставка в массив, тег 4 и один байт. Перенос значений показан через индексы. Освобождение памяти и раскрутка стека адаптированы."
+      "reason": "Вставка в массив, тег 4 и один байт. Перенос значений показан через индексы. Освобождение памяти и раскрутка стека адаптированы.",
+      "src": "src/nlohmann/detail/json_array_growth.cpp",
+      "folder": "nlohmann/detail"
     },
     {
       "address": "0x415463a0",
       "name": "growString",
       "confidence": "высокая",
-      "reason": "Вставка в массив, тег 3 и копия строки. Перенос значений показан через индексы. Освобождение памяти и раскрутка стека адаптированы."
+      "reason": "Вставка в массив, тег 3 и копия строки. Перенос значений показан через индексы. Освобождение памяти и раскрутка стека адаптированы.",
+      "src": "src/nlohmann/detail/json_array_growth.cpp",
+      "folder": "nlohmann/detail"
     },
     {
       "address": "0x4154b000",
       "name": "growUnsigned",
       "confidence": "высокая",
-      "reason": "Вставка в массив, тег 6 и два слова. Перенос значений показан через индексы. Освобождение памяти и раскрутка стека адаптированы."
+      "reason": "Вставка в массив, тег 6 и два слова. Перенос значений показан через индексы. Освобождение памяти и раскрутка стека адаптированы.",
+      "src": "src/nlohmann/detail/json_array_growth.cpp",
+      "folder": "nlohmann/detail"
     },
     {
       "address": "0x4154b480",
       "name": "growNull",
       "confidence": "высокая",
-      "reason": "Вставка в массив, тег 0 и пустой указатель. Перенос значений показан через индексы. Освобождение памяти и раскрутка стека адаптированы."
+      "reason": "Вставка в массив, тег 0 и пустой указатель. Перенос значений показан через индексы. Освобождение памяти и раскрутка стека адаптированы.",
+      "src": "src/nlohmann/detail/json_array_growth.cpp",
+      "folder": "nlohmann/detail"
     },
     {
       "address": "0x4154c570",
       "name": "growSigned",
       "confidence": "высокая",
-      "reason": "Вставка в массив, тег 5 и два слова. Перенос значений показан через индексы. Освобождение памяти и раскрутка стека адаптированы."
+      "reason": "Вставка в массив, тег 5 и два слова. Перенос значений показан через индексы. Освобождение памяти и раскрутка стека адаптированы.",
+      "src": "src/nlohmann/detail/json_array_growth.cpp",
+      "folder": "nlohmann/detail"
     },
     {
       "address": "0x4154ef50",
       "name": "growReal",
       "confidence": "высокая",
-      "reason": "Вставка в массив, тег 7 и double. Перенос значений показан через индексы. Освобождение памяти и раскрутка стека адаптированы."
+      "reason": "Вставка в массив, тег 7 и double. Перенос значений показан через индексы. Освобождение памяти и раскрутка стека адаптированы.",
+      "src": "src/nlohmann/detail/json_array_growth.cpp",
+      "folder": "nlohmann/detail"
     },
     {
       "address": "0x41551970",
       "name": "growBinary",
       "confidence": "высокая",
-      "reason": "Вставка в массив, тег 8 и копия двоичного значения. Перенос значений показан через индексы. Освобождение памяти и раскрутка стека адаптированы."
+      "reason": "Вставка в массив, тег 8 и копия двоичного значения. Перенос значений показан через индексы. Освобождение памяти и раскрутка стека адаптированы.",
+      "src": "src/nlohmann/detail/json_array_growth.cpp",
+      "folder": "nlohmann/detail"
     },
     {
       "address": "0x41554480",
       "name": "growContainer",
       "confidence": "высокая",
-      "reason": "Вставка в массив, тип из аргумента и вызов initialValue. Перенос значений показан через индексы. Освобождение памяти и раскрутка стека адаптированы."
+      "reason": "Вставка в массив, тип из аргумента и вызов initialValue. Перенос значений показан через индексы. Освобождение памяти и раскрутка стека адаптированы.",
+      "src": "src/nlohmann/detail/json_array_growth.cpp",
+      "folder": "nlohmann/detail"
     }
   ],
   "json_diagnostics.cpp": [
@@ -470,103 +622,137 @@
       "address": "0x412a7f70",
       "name": "signedDecimal",
       "confidence": "высокая",
-      "reason": "Деление и знак для 32-битного кода. Выход представлен строкой модели."
+      "reason": "Деление и знак для 32-битного кода. Выход представлен строкой модели.",
+      "src": "src/nlohmann/detail/json_diagnostics.cpp",
+      "folder": "nlohmann/detail"
     },
     {
       "address": "0x412aba50",
       "name": "joinException",
       "confidence": "высокая",
-      "reason": "Объединение пяти фрагментов префикса. Параметры переданы в виде ограниченных строк."
+      "reason": "Объединение пяти фрагментов префикса. Параметры переданы в виде ограниченных строк.",
+      "src": "src/nlohmann/detail/json_diagnostics.cpp",
+      "folder": "nlohmann/detail"
     },
     {
       "address": "0x412abcd0",
       "name": "joinToken",
       "confidence": "высокая",
-      "reason": "Здесь склеиваются две C-строки. В модели переданы уже вычисленные длины."
+      "reason": "Здесь склеиваются две C-строки. В модели переданы уже вычисленные длины.",
+      "src": "src/nlohmann/detail/json_diagnostics.cpp",
+      "folder": "nlohmann/detail"
     },
     {
       "address": "0x412b5500",
       "name": "growText",
       "confidence": "высокая",
-      "reason": "Разобран путь с одинаковым приростом и длиной копируемого текста. Реальный аллокатор не используется."
+      "reason": "Разобран путь с одинаковым приростом и длиной копируемого текста. Реальный аллокатор не используется.",
+      "src": "src/nlohmann/detail/json_diagnostics.cpp",
+      "folder": "nlohmann/detail"
     },
     {
       "address": "0x412bc730",
       "name": "unsignedDecimal",
       "confidence": "высокая",
-      "reason": "Преобразование без знака, включая 0. Исходный объект строки заменён std::string."
+      "reason": "Преобразование без знака, включая 0. Исходный объект строки заменён std::string.",
+      "src": "src/nlohmann/detail/json_diagnostics.cpp",
+      "folder": "nlohmann/detail"
     },
     {
       "address": "0x412bec10",
       "name": "appendCode",
       "confidence": "высокая",
-      "reason": "Символ, строка и C-строка добавляются к готовому буферу. Показан путь записи кода исключения."
+      "reason": "Символ, строка и C-строка добавляются к готовому буферу. Показан путь записи кода исключения.",
+      "src": "src/nlohmann/detail/json_diagnostics.cpp",
+      "folder": "nlohmann/detail"
     },
     {
       "address": "0x412c58d0",
       "name": "rangeError",
       "confidence": "высокая",
-      "reason": "Восстановлен текст out_of_range. Исключение и раскрутка стека не создаются."
+      "reason": "Восстановлен текст out_of_range. Исключение и раскрутка стека не создаются.",
+      "src": "src/nlohmann/detail/json_diagnostics.cpp",
+      "folder": "nlohmann/detail"
     },
     {
       "address": "0x412d0190",
       "name": "appendThree",
       "confidence": "высокая",
-      "reason": "Добавление трёх строк в переданный объект. Для ошибки 406 средняя строка пуста."
+      "reason": "Добавление трёх строк в переданный объект. Для ошибки 406 средняя строка пуста.",
+      "src": "src/nlohmann/detail/json_diagnostics.cpp",
+      "folder": "nlohmann/detail"
     },
     {
       "address": "0x41312570",
       "name": "growCharacter",
       "confidence": "высокая",
-      "reason": "Рост строки с добавлением одного байта. Нуль после него обеспечивает std::string."
+      "reason": "Рост строки с добавлением одного байта. Нуль после него обеспечивает std::string.",
+      "src": "src/nlohmann/detail/json_diagnostics.cpp",
+      "folder": "nlohmann/detail"
     },
     {
       "address": "0x4131a060",
       "name": "reserveText",
       "confidence": "средняя",
-      "reason": "У вызывающего кода длина немедленно сбрасывается. Здесь сохранена ёмкость без промежуточного изменения длины."
+      "reason": "У вызывающего кода длина немедленно сбрасывается. Здесь сохранена ёмкость без промежуточного изменения длины.",
+      "src": "src/nlohmann/detail/json_diagnostics.cpp",
+      "folder": "nlohmann/detail"
     },
     {
       "address": "0x4142fc20",
       "name": "joinPosition",
       "confidence": "высокая",
-      "reason": "Префикс и три фрагмента описания позиции. Сохранён порядок аргументов."
+      "reason": "Префикс и три фрагмента описания позиции. Сохранён порядок аргументов.",
+      "src": "src/nlohmann/detail/json_diagnostics.cpp",
+      "folder": "nlohmann/detail"
     },
     {
       "address": "0x4143be50",
       "name": "appendPosition",
       "confidence": "высокая",
-      "reason": "Номер строки, метка и номер столбца. Длины строк получены заранее."
+      "reason": "Номер строки, метка и номер столбца. Длины строк получены заранее.",
+      "src": "src/nlohmann/detail/json_diagnostics.cpp",
+      "folder": "nlohmann/detail"
     },
     {
       "address": "0x41545370",
       "name": "appendDetail",
       "confidence": "высокая",
-      "reason": "Последние три фрагмента текста ошибки. Память выделяет библиотека хоста."
+      "reason": "Последние три фрагмента текста ошибки. Память выделяет библиотека хоста.",
+      "src": "src/nlohmann/detail/json_diagnostics.cpp",
+      "folder": "nlohmann/detail"
     },
     {
       "address": "0x4154c830",
       "name": "appendParseMessage",
       "confidence": "высокая",
-      "reason": "Первые три фрагмента и передача остальных в 0x41545370. Выходом модели служит строка."
+      "reason": "Первые три фрагмента и передача остальных в 0x41545370. Выходом модели служит строка.",
+      "src": "src/nlohmann/detail/json_diagnostics.cpp",
+      "folder": "nlohmann/detail"
     },
     {
       "address": "0x41586760",
       "name": "appendQuoted",
       "confidence": "высокая",
-      "reason": "Добавляются C-строка, строка заданной длины и символ. Символ используется также для пробела."
+      "reason": "Добавляются C-строка, строка заданной длины и символ. Символ используется также для пробела.",
+      "src": "src/nlohmann/detail/json_diagnostics.cpp",
+      "folder": "nlohmann/detail"
     },
     {
       "address": "0x415883a0",
       "name": "joinQuoted",
       "confidence": "высокая",
-      "reason": "Вычисление длины и передача в 0x41586760. Прототип адаптирован."
+      "reason": "Вычисление длины и передача в 0x41586760. Прототип адаптирован.",
+      "src": "src/nlohmann/detail/json_diagnostics.cpp",
+      "folder": "nlohmann/detail"
     },
     {
       "address": "0x4158a080",
       "name": "joinLastRead",
       "confidence": "высокая",
-      "reason": "Описание лексической ошибки и последнего ввода. Прототип адаптирован."
+      "reason": "Описание лексической ошибки и последнего ввода. Прототип адаптирован.",
+      "src": "src/nlohmann/detail/json_diagnostics.cpp",
+      "folder": "nlohmann/detail"
     }
   ],
   "json_document.cpp": [
@@ -574,115 +760,153 @@
       "address": "0x412ff650",
       "name": "exceptionPrefix",
       "confidence": "высокая",
-      "reason": "Структура префикса видна в константах и аргументах. Текст сверен в эмуляции, строка возвращается по значению."
+      "reason": "Структура префикса видна в константах и аргументах. Текст сверен в эмуляции, строка возвращается по значению.",
+      "src": "src/nlohmann/detail/input/json_document.cpp",
+      "folder": "nlohmann/detail/input"
     },
     {
       "address": "0x41312160",
       "name": "findOrInsert",
       "confidence": "высокая",
-      "reason": "Сравнение ключей и результат вставки восстановлены. В красно-чёрном дереве ссылки представлены индексами."
+      "reason": "Сравнение ключей и результат вставки восстановлены. В красно-чёрном дереве ссылки представлены индексами.",
+      "src": "src/nlohmann/detail/input/json_document.cpp",
+      "folder": "nlohmann/detail/input"
     },
     {
       "address": "0x41517ff0",
       "name": "tooManyBits",
       "confidence": "средняя",
-      "reason": "Текст исключения виден в образе. Тип исключения выведен по вызывающей функции."
+      "reason": "Текст исключения виден в образе. Тип исключения выведен по вызывающей функции.",
+      "src": "src/nlohmann/detail/input/json_document.cpp",
+      "folder": "nlohmann/detail/input"
     },
     {
       "address": "0x415238d0",
       "name": "openGap",
       "confidence": "высокая",
-      "reason": "Перенос битов и проверка переполнения восстановлены. Ёмкость отслеживается явно, памятью управляет std::vector."
+      "reason": "Перенос битов и проверка переполнения восстановлены. Ёмкость отслеживается явно, памятью управляет std::vector.",
+      "src": "src/nlohmann/detail/input/json_document.cpp",
+      "folder": "nlohmann/detail/input"
     },
     {
       "address": "0x415467e0",
       "name": "putContainer",
       "confidence": "высокая",
-      "reason": "Разобраны корень, элемент массива и поле объекта. Адрес результата заменён индексом."
+      "reason": "Разобраны корень, элемент массива и поле объекта. Адрес результата заменён индексом.",
+      "src": "src/nlohmann/detail/input/json_document.cpp",
+      "folder": "nlohmann/detail/input"
     },
     {
       "address": "0x41546970",
       "name": "putUnsigned",
       "confidence": "высокая",
-      "reason": "Тег 6 и 64-битное значение. Вставка при расширении и разрушение заменённого объекта адаптированы."
+      "reason": "Тег 6 и 64-битное значение. Вставка при расширении и разрушение заменённого объекта адаптированы.",
+      "src": "src/nlohmann/detail/input/json_document.cpp",
+      "folder": "nlohmann/detail/input"
     },
     {
       "address": "0x41546b80",
       "name": "copyBinary",
       "confidence": "высокая",
-      "reason": "Данные, подтип и флаг копируются отдельно. Выравнивание больших буферов адаптировано."
+      "reason": "Данные, подтип и флаг копируются отдельно. Выравнивание больших буферов адаптировано.",
+      "src": "src/nlohmann/detail/input/json_document.cpp",
+      "folder": "nlohmann/detail/input"
     },
     {
       "address": "0x41546ce0",
       "name": "putBoolean",
       "confidence": "высокая",
-      "reason": "Тег 4 и один байт полезного значения. В модели вход имеет тип bool."
+      "reason": "Тег 4 и один байт полезного значения. В модели вход имеет тип bool.",
+      "src": "src/nlohmann/detail/input/json_document.cpp",
+      "folder": "nlohmann/detail/input"
     },
     {
       "address": "0x41548400",
       "name": "initialValue",
       "confidence": "высокая",
-      "reason": "Восстановлены ветви таблицы инициализации. Незаписываемые старшие байты обнулены в модели."
+      "reason": "Восстановлены ветви таблицы инициализации. Незаписываемые старшие байты обнулены в модели.",
+      "src": "src/nlohmann/detail/input/json_document.cpp",
+      "folder": "nlohmann/detail/input"
     },
     {
       "address": "0x4154a4a0",
       "name": "putNull",
       "confidence": "высокая",
-      "reason": "Тег 0. Неактивные поля модели обнулены."
+      "reason": "Тег 0. Неактивные поля модели обнулены.",
+      "src": "src/nlohmann/detail/input/json_document.cpp",
+      "folder": "nlohmann/detail/input"
     },
     {
       "address": "0x4154b9b0",
       "name": "putString",
       "confidence": "высокая",
-      "reason": "Тег 3. Содержимое хранится в строке модели без имитации исходного аллокатора."
+      "reason": "Тег 3. Содержимое хранится в строке модели без имитации исходного аллокатора.",
+      "src": "src/nlohmann/detail/input/json_document.cpp",
+      "folder": "nlohmann/detail/input"
     },
     {
       "address": "0x41550080",
       "name": "putBinary",
       "confidence": "высокая",
-      "reason": "Объект создаётся через 0x41546b80. Размеры и управление ресурсами заменены типами модели."
+      "reason": "Объект создаётся через 0x41546b80. Размеры и управление ресурсами заменены типами модели.",
+      "src": "src/nlohmann/detail/input/json_document.cpp",
+      "folder": "nlohmann/detail/input"
     },
     {
       "address": "0x41553b30",
       "name": "putSigned",
       "confidence": "высокая",
-      "reason": "Тег 5 и 64-битное значение. Управление памятью и исключения адаптированы."
+      "reason": "Тег 5 и 64-битное значение. Управление памятью и исключения адаптированы.",
+      "src": "src/nlohmann/detail/input/json_document.cpp",
+      "folder": "nlohmann/detail/input"
     },
     {
       "address": "0x41554ee0",
       "name": "putReal",
       "confidence": "высокая",
-      "reason": "Тег 7. Сохраняются восемь байтов значения double."
+      "reason": "Тег 7. Сохраняются восемь байтов значения double.",
+      "src": "src/nlohmann/detail/input/json_document.cpp",
+      "folder": "nlohmann/detail/input"
     },
     {
       "address": "0x4157a6e0",
       "name": "pushBit",
       "confidence": "высокая",
-      "reason": "В модели передан bool вместо указателя на один байт. Увеличение ёмкости адаптировано."
+      "reason": "В модели передан bool вместо указателя на один байт. Увеличение ёмкости адаптировано.",
+      "src": "src/nlohmann/detail/input/json_document.cpp",
+      "folder": "nlohmann/detail/input"
     },
     {
       "address": "0x4157c470",
       "name": "parseError",
       "confidence": "высокая",
-      "reason": "Собран текст сообщения. Объект исключения и обработка стека не воспроизведены."
+      "reason": "Собран текст сообщения. Объект исключения и обработка стека не воспроизведены.",
+      "src": "src/nlohmann/detail/input/json_document.cpp",
+      "folder": "nlohmann/detail/input"
     },
     {
       "address": "0x4157d960",
       "name": "formatPosition",
       "confidence": "высокая",
-      "reason": "Порядок строки и столбца подтверждён разбором вызовов. Прототип адаптирован."
+      "reason": "Порядок строки и столбца подтверждён разбором вызовов. Прототип адаптирован.",
+      "src": "src/nlohmann/detail/input/json_document.cpp",
+      "folder": "nlohmann/detail/input"
     },
     {
       "address": "0x41582640",
       "name": "syntaxMessage",
       "confidence": "высокая",
-      "reason": "Использованы строки из двух таблиц токенов. Преобразование временных строк и исключения упрощены."
+      "reason": "Использованы строки из двух таблиц токенов. Преобразование временных строк и исключения упрощены.",
+      "src": "src/nlohmann/detail/input/json_document.cpp",
+      "folder": "nlohmann/detail/input"
     },
     {
       "address": "0x41587170",
       "name": "eraseBit",
       "confidence": "высокая",
-      "reason": "Возвращаемый итератор представлен индексом. Входом служит допустимая позиция."
+      "reason": "Возвращаемый итератор представлен индексом. Входом служит допустимая позиция.",
+      "src": "src/nlohmann/detail/input/json_document.cpp",
+      "folder": "nlohmann/detail/input"
     }
   ],
   "json_events.cpp": [
@@ -690,55 +914,73 @@
       "address": "0x415466a0",
       "name": "startArray",
       "confidence": "средняя",
-      "reason": "Расположение стека установлено. Условия пропуска отфильтрованных значений сокращены."
+      "reason": "Расположение стека установлено. Условия пропуска отфильтрованных значений сокращены.",
+      "src": "src/nlohmann/detail/input/json_events.cpp",
+      "folder": "nlohmann/detail/input"
     },
     {
       "address": "0x41549290",
       "name": "failRead",
       "confidence": "средняя",
-      "reason": "Тип исключения не подменён типом из STL. rethrowConstructed обозначает вызов __CxxThrowException_8."
+      "reason": "Тип исключения не подменён типом из STL. rethrowConstructed обозначает вызов __CxxThrowException_8.",
+      "src": "src/nlohmann/detail/input/json_events.cpp",
+      "folder": "nlohmann/detail/input"
     },
     {
       "address": "0x41551c30",
       "name": "startObject",
       "confidence": "средняя",
-      "reason": "Расположение стека установлено. Условия пропуска отфильтрованных значений сокращены."
+      "reason": "Расположение стека установлено. Условия пропуска отфильтрованных значений сокращены.",
+      "src": "src/nlohmann/detail/input/json_events.cpp",
+      "folder": "nlohmann/detail/input"
     },
     {
       "address": "0x41578b50",
       "name": "startFilteredObject",
-      "confidence": "средняя",
-      "reason": "Расположение стека установлено. Условия пропуска отфильтрованных значений сокращены."
+      "confidence": "высокая",
+      "reason": "Событие 0 и сохранение решения до вставки объекта. Проверен текстовый путь с неизвестной длиной, исключения упрощены.",
+      "src": "src/nlohmann/detail/input/json_events.cpp",
+      "folder": "nlohmann/detail/input"
     },
     {
       "address": "0x415856d0",
       "name": "finishFilteredObject",
-      "confidence": "средняя",
-      "reason": "Условия удаления отброшенного узла сокращены."
+      "confidence": "высокая",
+      "reason": "Событие 1 при живом кадре. После снятия кадра у родителя удаляется только первый элемент с тегом 9.",
+      "src": "src/nlohmann/detail/input/json_events.cpp",
+      "folder": "nlohmann/detail/input"
     },
     {
       "address": "0x41585bb0",
       "name": "startFilteredArray",
-      "confidence": "средняя",
-      "reason": "Расположение стека установлено. Условия пропуска отфильтрованных значений сокращены."
+      "confidence": "высокая",
+      "reason": "Событие 2 и сохранение решения до вставки массива. Проверен текстовый путь с неизвестной длиной, исключения упрощены.",
+      "src": "src/nlohmann/detail/input/json_events.cpp",
+      "folder": "nlohmann/detail/input"
     },
     {
       "address": "0x4158b020",
       "name": "failFilteredParse",
       "confidence": "средняя",
-      "reason": "Тип исключения не подменён типом из STL. rethrowConstructed обозначает вызов __CxxThrowException_8."
+      "reason": "Тип исключения не подменён типом из STL. rethrowConstructed обозначает вызов __CxxThrowException_8.",
+      "src": "src/nlohmann/detail/input/json_events.cpp",
+      "folder": "nlohmann/detail/input"
     },
     {
       "address": "0x4158fc50",
       "name": "failFilteredRead",
       "confidence": "средняя",
-      "reason": "Тип исключения не подменён типом из STL. rethrowConstructed обозначает вызов __CxxThrowException_8."
+      "reason": "Тип исключения не подменён типом из STL. rethrowConstructed обозначает вызов __CxxThrowException_8.",
+      "src": "src/nlohmann/detail/input/json_events.cpp",
+      "folder": "nlohmann/detail/input"
     },
     {
       "address": "0x4158fe10",
       "name": "failParse",
       "confidence": "средняя",
-      "reason": "Тип исключения не подменён типом из STL. rethrowConstructed обозначает вызов __CxxThrowException_8."
+      "reason": "Тип исключения не подменён типом из STL. rethrowConstructed обозначает вызов __CxxThrowException_8.",
+      "src": "src/nlohmann/detail/input/json_events.cpp",
+      "folder": "nlohmann/detail/input"
     }
   ],
   "json_iterators.cpp": [
@@ -746,25 +988,57 @@
       "address": "0x412bd370",
       "name": "checkedValueAddress",
       "confidence": "средняя",
-      "reason": "Исключение упрощено до текста. Модель VA32 не разыменовывает адреса."
+      "reason": "Исключение упрощено до текста. Модель VA32 не разыменовывает адреса.",
+      "src": "src/nlohmann/detail/iterators/json_iterators.cpp",
+      "folder": "nlohmann/detail/iterators"
+    },
+    {
+      "address": "0x4157d100",
+      "name": "unlinkMember",
+      "confidence": "высокая",
+      "reason": "Удаление из красно-чёрного дерева, повороты и восстановление цвета. Границы пересчитываются по оставшимся узлам.",
+      "src": "src/nlohmann/detail/iterators/json_iterators.cpp",
+      "folder": "nlohmann/detail/iterators"
+    },
+    {
+      "address": "0x41585aa0",
+      "name": "eraseMember",
+      "confidence": "высокая",
+      "reason": "Сохранение следующей позиции перед удалением узла. Освобождение полей отделено от времени жизни индексов.",
+      "src": "src/nlohmann/detail/iterators/json_iterators.cpp",
+      "folder": "nlohmann/detail/iterators"
     },
     {
       "address": "0x41585d40",
       "name": "eraseIterator",
-      "confidence": "средняя",
-      "reason": "Возвращаемый итератор представлен объектом. Различия освобождения строки и бинарного буфера см. в листинге."
+      "confidence": "высокая",
+      "reason": "Подтверждены две ветви удаления в связанных контейнерах. Путь ошибок итератора и владение памятью показаны частично.",
+      "src": "src/nlohmann/detail/iterators/json_iterators.cpp",
+      "folder": "nlohmann/detail/iterators"
+    },
+    {
+      "address": "0x415864f0",
+      "name": "shiftValuesLeft",
+      "confidence": "высокая",
+      "reason": "Перенос элементов в сторону начала массива. Идентификаторы заменяют 16-байтовые значения и их владение.",
+      "src": "src/nlohmann/detail/iterators/json_iterators.cpp",
+      "folder": "nlohmann/detail/iterators"
     },
     {
       "address": "0x41ac3270",
       "name": "positionValueAddress",
       "confidence": "средняя",
-      "reason": "Исключение упрощено до текста. Модель VA32 не разыменовывает адреса."
+      "reason": "Исключение упрощено до текста. Модель VA32 не разыменовывает адреса.",
+      "src": "src/nlohmann/detail/iterators/json_iterators.cpp",
+      "folder": "nlohmann/detail/iterators"
     },
     {
       "address": "0x41af4190",
       "name": "equalPositions",
       "confidence": "средняя",
-      "reason": "tag считывался из общего владельца. Текст исключения упрощён."
+      "reason": "tag считывался из общего владельца. Текст исключения упрощён.",
+      "src": "src/nlohmann/detail/iterators/json_iterators.cpp",
+      "folder": "nlohmann/detail/iterators"
     }
   ],
   "json_lexer.cpp": [
@@ -772,67 +1046,89 @@
       "address": "0x41543fd0",
       "name": "diagnosticToken",
       "confidence": "высокая",
-      "reason": "Формат управляющих байтов виден в образе. Выделение памяти и временные объекты адаптированы."
+      "reason": "Формат управляющих байтов виден в образе. Выделение памяти и временные объекты адаптированы.",
+      "src": "src/nlohmann/detail/input/json_lexer.cpp",
+      "folder": "nlohmann/detail/input"
     },
     {
       "address": "0x415454d0",
       "name": "readEmbeddedString",
       "confidence": "высокая",
-      "reason": "Операции декодирования проверены. Модель заменяет управление памятью стандартной строкой."
+      "reason": "Операции декодирования проверены. Модель заменяет управление памятью стандартной строкой.",
+      "src": "src/nlohmann/detail/input/json_lexer.cpp",
+      "folder": "nlohmann/detail/input"
     },
     {
       "address": "0x41547380",
       "name": "skipBom",
       "confidence": "высокая",
-      "reason": "Проверены потребление префикса и возврат первого байта. Исходная сигнатура условна."
+      "reason": "Проверены потребление префикса и возврат первого байта. Исходная сигнатура условна.",
+      "src": "src/nlohmann/detail/input/json_lexer.cpp",
+      "folder": "nlohmann/detail/input"
     },
     {
       "address": "0x41547e80",
       "name": "appendByte",
       "confidence": "высокая",
-      "reason": "Запись и завершающий ноль сохранены. Расширение буфера выполняет стандартная библиотека."
+      "reason": "Запись и завершающий ноль сохранены. Расширение буфера выполняет стандартная библиотека.",
+      "src": "src/nlohmann/detail/input/json_lexer.cpp",
+      "folder": "nlohmann/detail/input"
     },
     {
       "address": "0x4154b2c0",
       "name": "acceptUtf8",
       "confidence": "высокая",
-      "reason": "Проверены границы продолжений UTF-8. Массив диапазонов передан с явным размером."
+      "reason": "Проверены границы продолжений UTF-8. Массив диапазонов передан с явным размером.",
+      "src": "src/nlohmann/detail/input/json_lexer.cpp",
+      "folder": "nlohmann/detail/input"
     },
     {
       "address": "0x4154f590",
       "name": "number",
       "confidence": "высокая",
-      "reason": "Лексические переходы проверены. Исходная CRT и локали, отличные от C, не воспроизведены."
+      "reason": "Лексические переходы проверены. Исходная CRT и локали, отличные от C, не воспроизведены.",
+      "src": "src/nlohmann/detail/input/json_lexer.cpp",
+      "folder": "nlohmann/detail/input"
     },
     {
       "address": "0x41550940",
       "name": "skipWhitespace",
       "confidence": "высокая",
-      "reason": "Подтверждены четыре пробельных байта. Исключения аллокатора не моделируются."
+      "reason": "Подтверждены четыре пробельных байта. Исключения аллокатора не моделируются.",
+      "src": "src/nlohmann/detail/input/json_lexer.cpp",
+      "folder": "nlohmann/detail/input"
     },
     {
       "address": "0x41551840",
       "name": "readHexQuad",
       "confidence": "высокая",
-      "reason": "Проверены четырёхзначное чтение и остановка при ошибке. Тип возврата выбран по использованию."
+      "reason": "Проверены четырёхзначное чтение и остановка при ошибке. Тип возврата выбран по использованию.",
+      "src": "src/nlohmann/detail/input/json_lexer.cpp",
+      "folder": "nlohmann/detail/input"
     },
     {
       "address": "0x415528c0",
       "name": "literal",
       "confidence": "высокая",
-      "reason": "Сравнение с шаблоном восстановлено для литералов true, false и null."
+      "reason": "Сравнение с шаблоном восстановлено для литералов true, false и null.",
+      "src": "src/nlohmann/detail/input/json_lexer.cpp",
+      "folder": "nlohmann/detail/input"
     },
     {
       "address": "0x41552c10",
       "name": "skipComment",
       "confidence": "высокая",
-      "reason": "Условие разрешения комментариев находится у вызывающей функции."
+      "reason": "Условие разрешения комментариев находится у вызывающей функции.",
+      "src": "src/nlohmann/detail/input/json_lexer.cpp",
+      "folder": "nlohmann/detail/input"
     },
     {
       "address": "0x4158c8b0",
       "name": "readDocumentString",
       "confidence": "высокая",
-      "reason": "Операции декодирования проверены. Модель заменяет управление памятью стандартной строкой."
+      "reason": "Операции декодирования проверены. Модель заменяет управление памятью стандартной строкой.",
+      "src": "src/nlohmann/detail/input/json_lexer.cpp",
+      "folder": "nlohmann/detail/input"
     }
   ],
   "json_storage.cpp": [
@@ -840,67 +1136,89 @@
       "address": "0x412ae620",
       "name": "releasePending",
       "confidence": "средняя",
-      "reason": "Временный узел освобождается, если владение не передано. Вызовы системного аллокатора заменены операциями C++."
+      "reason": "Временный узел освобождается, если владение не передано. Вызовы системного аллокатора заменены операциями C++.",
+      "src": "src/nlohmann/detail/json_storage.cpp",
+      "folder": "nlohmann/detail"
     },
     {
       "address": "0x412b6220",
       "name": "treeTooLong",
       "confidence": "средняя",
-      "reason": "Строка map/set too long подтверждена. Исходный класс исключения не установлен."
+      "reason": "Строка map/set too long подтверждена. Исходный класс исключения не установлен.",
+      "src": "src/nlohmann/detail/json_storage.cpp",
+      "folder": "nlohmann/detail"
     },
     {
       "address": "0x412c5390",
       "name": "linkAndBalance",
       "confidence": "высокая",
-      "reason": "Восстановлены вставка, повороты и перекрашивание. Вместо адресов используются индексы."
+      "reason": "Восстановлены вставка, повороты и перекрашивание. Вместо адресов используются индексы.",
+      "src": "src/nlohmann/detail/json_storage.cpp",
+      "folder": "nlohmann/detail"
     },
     {
       "address": "0x412cbf50",
       "name": "stringTooLong",
       "confidence": "средняя",
-      "reason": "Строка string too long подтверждена. Исходный класс исключения не установлен."
+      "reason": "Строка string too long подтверждена. Исходный класс исключения не установлен.",
+      "src": "src/nlohmann/detail/json_storage.cpp",
+      "folder": "nlohmann/detail"
     },
     {
       "address": "0x412f0f50",
       "name": "growFrames",
       "confidence": "высокая",
-      "reason": "Рост массива 32-битных указателей на открытые контейнеры. В модели используются индексы."
+      "reason": "Рост массива 32-битных указателей на открытые контейнеры. В модели используются индексы.",
+      "src": "src/nlohmann/detail/json_storage.cpp",
+      "folder": "nlohmann/detail"
     },
     {
       "address": "0x413096e0",
       "name": "makePending",
       "confidence": "высокая",
-      "reason": "Начальные значения полей извлечены из x86. Выделение памяти и откат при исключении адаптированы."
+      "reason": "Начальные значения полей извлечены из x86. Выделение памяти и откат при исключении адаптированы.",
+      "src": "src/nlohmann/detail/json_storage.cpp",
+      "folder": "nlohmann/detail"
     },
     {
       "address": "0x4130a840",
       "name": "allocateCString",
       "confidence": "средняя",
-      "reason": "Строка из NUL-терминированного входа. Модель возвращает содержимое без выделения отдельного объекта."
+      "reason": "Строка из NUL-терминированного входа. Модель возвращает содержимое без выделения отдельного объекта.",
+      "src": "src/nlohmann/detail/json_storage.cpp",
+      "folder": "nlohmann/detail"
     },
     {
       "address": "0x4131bff0",
       "name": "makeCString",
       "confidence": "высокая",
-      "reason": "Длина определяется по первому нулю. Представление строки MSVC заменено структурой с явной ёмкостью."
+      "reason": "Длина определяется по первому нулю. Представление строки MSVC заменено структурой с явной ёмкостью.",
+      "src": "src/nlohmann/detail/json_storage.cpp",
+      "folder": "nlohmann/detail"
     },
     {
       "address": "0x41327050",
       "name": "copyStoredString",
       "confidence": "высокая",
-      "reason": "Копируются заданное число байтов и терминатор. Переносимый вариант хранит активную часть строки."
+      "reason": "Копируются заданное число байтов и терминатор. Переносимый вариант хранит активную часть строки.",
+      "src": "src/nlohmann/detail/json_storage.cpp",
+      "folder": "nlohmann/detail"
     },
     {
       "address": "0x413c5050",
       "name": "findOrMove",
       "confidence": "высокая",
-      "reason": "При вставке исходная строка очищается. Указатель узла заменён индексом значения."
+      "reason": "При вставке исходная строка очищается. Указатель узла заменён индексом значения.",
+      "src": "src/nlohmann/detail/json_storage.cpp",
+      "folder": "nlohmann/detail"
     },
     {
       "address": "0x41524f10",
       "name": "growWords",
       "confidence": "высокая",
-      "reason": "Проверены формула роста и заполнение. Выровненное выделение памяти заменено std::vector."
+      "reason": "Проверены формула роста и заполнение. Выровненное выделение памяти заменено std::vector.",
+      "src": "src/nlohmann/detail/json_storage.cpp",
+      "folder": "nlohmann/detail"
     }
   ],
   "json_text.cpp": [
@@ -908,7 +1226,9 @@
       "address": "0x41434170",
       "name": "escapeUtf8",
       "confidence": "высокая",
-      "reason": "Таблицы UTF-8 в дампе и сравнение экранирования."
+      "reason": "Таблицы UTF-8 в дампе и сравнение экранирования.",
+      "src": "src/nlohmann/detail/output/json_text.cpp",
+      "folder": "nlohmann/detail/output"
     }
   ],
   "json_token_parser.cpp": [
@@ -916,31 +1236,41 @@
       "address": "0x41548ea0",
       "name": "scanNumberToken",
       "confidence": "высокая",
-      "reason": "Ветви лексера и обработчики проверены по x86. Буферы, преобразование чисел и исключения адаптированы."
+      "reason": "Ветви лексера и обработчики проверены по x86. Буферы, преобразование чисел и исключения адаптированы.",
+      "src": "src/nlohmann/detail/input/json_token_parser.cpp",
+      "folder": "nlohmann/detail/input"
     },
     {
       "address": "0x41577af0",
       "name": "dispatchParserTokens",
-      "confidence": "средняя",
-      "reason": "Фильтрующий обработчик представлен событиями. Выделение памяти и возвраты обработчиков адаптированы."
+      "confidence": "высокая",
+      "reason": "Подтверждены последовательность событий, отбор значений и ошибки для неизменяющего фильтра. Произвольный код обработчика неизвестен.",
+      "src": "src/nlohmann/detail/input/json_token_parser.cpp",
+      "folder": "nlohmann/detail/input"
     },
     {
       "address": "0x4157b040",
       "name": "parseWithTrailingCheck",
       "confidence": "высокая",
-      "reason": "Запись тега 9 подтверждена по 0x4157b505. Модель отдельно сохраняет первую ошибку. Ветвь с фильтром неполна."
+      "reason": "Проверены ветвь с фильтром и замена тега 9 на 0 при успешном разборе. Модель сохраняет первую ошибку.",
+      "src": "src/nlohmann/detail/input/json_token_parser.cpp",
+      "folder": "nlohmann/detail/input"
     },
     {
       "address": "0x4157bc60",
       "name": "scanParserToken",
       "confidence": "высокая",
-      "reason": "Ветви лексера и обработчики проверены по x86. Буферы, преобразование чисел и исключения адаптированы."
+      "reason": "Ветви лексера и обработчики проверены по x86. Буферы, преобразование чисел и исключения адаптированы.",
+      "src": "src/nlohmann/detail/input/json_token_parser.cpp",
+      "folder": "nlohmann/detail/input"
     },
     {
       "address": "0x4158d780",
       "name": "dispatchReaderTokens",
       "confidence": "высокая",
-      "reason": "Разбор, дерево и первая ошибка проверены по x86. Типы хоста заменяют память гостя и исключения."
+      "reason": "Разбор, дерево и первая ошибка проверены по x86. Типы хоста заменяют память гостя и исключения.",
+      "src": "src/nlohmann/detail/input/json_token_parser.cpp",
+      "folder": "nlohmann/detail/input"
     }
   ],
   "json_values.cpp": [
@@ -948,55 +1278,73 @@
       "address": "0x412a5610",
       "name": "mergeObjectRange",
       "confidence": "средняя",
-      "reason": "Значение поля при конфликте ключей и рекурсивное слияние не установлены."
+      "reason": "Значение поля при конфликте ключей и рекурсивное слияние не установлены.",
+      "src": "src/nlohmann/json_values.cpp",
+      "folder": "nlohmann"
     },
     {
       "address": "0x412a6790",
       "name": "indexObject",
       "confidence": "высокая",
-      "reason": "Подтверждена вставка с копированием ключа в 0x41312160. Псевдокод возвращает адрес поля +0x28."
+      "reason": "Подтверждена вставка с копированием ключа в 0x41312160. Псевдокод возвращает адрес поля +0x28.",
+      "src": "src/nlohmann/json_values.cpp",
+      "folder": "nlohmann"
     },
     {
       "address": "0x412a9b40",
       "name": "appendMovedValue",
       "confidence": "средняя",
-      "reason": "Шаг элемента равен 16. Рост буфера не развёрнут."
+      "reason": "Шаг элемента равен 16. Рост буфера не развёрнут.",
+      "src": "src/nlohmann/json_values.cpp",
+      "folder": "nlohmann"
     },
     {
       "address": "0x412bb6d0",
       "name": "readUnsigned",
       "confidence": "средняя",
-      "reason": "Входы представляют альтернативы поля +8. Для double вне диапазона результат не проверен."
+      "reason": "Входы представляют альтернативы поля +8. Для double вне диапазона результат не проверен.",
+      "src": "src/nlohmann/json_values.cpp",
+      "folder": "nlohmann"
     },
     {
       "address": "0x412d31c0",
       "name": "createFromInitializer",
       "confidence": "средняя",
-      "reason": "Модель проверки пар. Владение временными элементами не восстановлено."
+      "reason": "Модель проверки пар. Владение временными элементами не восстановлено.",
+      "src": "src/nlohmann/json_values.cpp",
+      "folder": "nlohmann"
     },
     {
       "address": "0x412d9f70",
       "name": "readBooleanByte",
       "confidence": "средняя",
-      "reason": "Выходной байт возвращён по значению. В оригинале запись через указатель."
+      "reason": "Выходной байт возвращён по значению. В оригинале запись через указатель.",
+      "src": "src/nlohmann/json_values.cpp",
+      "folder": "nlohmann"
     },
     {
       "address": "0x41319870",
       "name": "visitOwnedIterators",
       "confidence": "средняя",
-      "reason": "Показаны начальный вызов и проверка владельцев. Назначение блокировки предположительно."
+      "reason": "Показаны начальный вызов и проверка владельцев. Назначение блокировки предположительно.",
+      "src": "src/nlohmann/json_values.cpp",
+      "folder": "nlohmann"
     },
     {
       "address": "0x413caa20",
       "name": "indexObjectCString",
       "confidence": "высокая",
-      "reason": "Подтверждена вставка с переносом ключа в 0x413c5050. Псевдокод возвращает адрес поля +0x28."
+      "reason": "Подтверждена вставка с переносом ключа в 0x413c5050. Псевдокод возвращает адрес поля +0x28.",
+      "src": "src/nlohmann/json_values.cpp",
+      "folder": "nlohmann"
     },
     {
       "address": "0x41531c30",
       "name": "appendCopiedValue",
       "confidence": "средняя",
-      "reason": "Шаг элемента равен 16. Рост буфера не развёрнут."
+      "reason": "Шаг элемента равен 16. Рост буфера не развёрнут.",
+      "src": "src/nlohmann/json_values.cpp",
+      "folder": "nlohmann"
     }
   ],
   "lua_query.cpp": [
@@ -1004,7 +1352,9 @@
       "address": "0x41bc9670",
       "name": "QueryLuaLibrary",
       "confidence": "низкая",
-      "reason": "Видна модель метода SDK. Наблюдения из эмулятора не раскрывают нативную реализацию."
+      "reason": "Видна модель метода SDK. Наблюдения из эмулятора не раскрывают нативную реализацию.",
+      "src": "src/neverlose/network/lua_query.cpp",
+      "folder": "neverlose/network"
     }
   ],
   "lua_references.cpp": [
@@ -1012,79 +1362,105 @@
       "address": "0x41a3e750",
       "name": "checkCallbackAndResolve",
       "confidence": "средняя",
-      "reason": "Начальная проверка типа 6. Связь со стеком Lua вероятна. Жизненный цикл аргументов не восстановлен."
+      "reason": "Начальная проверка типа 6. Связь со стеком Lua вероятна. Жизненный цикл аргументов не восстановлен.",
+      "src": "src/neverlose/lua/lua_references.cpp",
+      "folder": "neverlose/lua"
     },
     {
       "address": "0x41a5d960",
       "name": "checkCallbackAndCopy",
       "confidence": "средняя",
-      "reason": "Начальная проверка типа 6. Связь со стеком Lua вероятна. Жизненный цикл аргументов не восстановлен."
+      "reason": "Начальная проверка типа 6. Связь со стеком Lua вероятна. Жизненный цикл аргументов не восстановлен.",
+      "src": "src/neverlose/lua/lua_references.cpp",
+      "folder": "neverlose/lua"
     },
     {
       "address": "0x41a81bd0",
       "name": "invokeWithStackTail",
       "confidence": "средняя",
-      "reason": "Вызов со значением -10000 похож на освобождение ссылки в реестре Lua. Сигнатура не установлена."
+      "reason": "Вызов со значением -10000 похож на освобождение ссылки в реестре Lua. Сигнатура не установлена.",
+      "src": "src/neverlose/lua/lua_references.cpp",
+      "folder": "neverlose/lua"
     },
     {
       "address": "0x41a82d00",
       "name": "invokeWithLocalDescriptor",
       "confidence": "средняя",
-      "reason": "Вызов со значением -10000 похож на освобождение ссылки в реестре Lua. Сигнатура не установлена."
+      "reason": "Вызов со значением -10000 похож на освобождение ссылки в реестре Lua. Сигнатура не установлена.",
+      "src": "src/neverlose/lua/lua_references.cpp",
+      "folder": "neverlose/lua"
     },
     {
       "address": "0x41a88b80",
       "name": "checkReferenceRange",
       "confidence": "средняя",
-      "reason": "Только проверка диапазона и выбор хранения аргумента."
+      "reason": "Только проверка диапазона и выбор хранения аргумента.",
+      "src": "src/neverlose/lua/lua_references.cpp",
+      "folder": "neverlose/lua"
     },
     {
       "address": "0x41aa60c0",
       "name": "invokeWithStackCheck",
       "confidence": "средняя",
-      "reason": "Аргументы финального вызова частично известны."
+      "reason": "Аргументы финального вызова частично известны.",
+      "src": "src/neverlose/lua/lua_references.cpp",
+      "folder": "neverlose/lua"
     },
     {
       "address": "0x41ab9330",
       "name": "visitJsonReference",
       "confidence": "средняя",
-      "reason": "Фрагмент одной ветви. Полный порядок обхода JSON и переходы между ветвями не установлены."
+      "reason": "Фрагмент одной ветви. Полный порядок обхода JSON и переходы между ветвями не установлены.",
+      "src": "src/neverlose/lua/lua_references.cpp",
+      "folder": "neverlose/lua"
     },
     {
       "address": "0x41abf6b0",
       "name": "invokeAlternateTail",
       "confidence": "средняя",
-      "reason": "Вызов со значением -10000 похож на освобождение ссылки в реестре Lua. Сигнатура не установлена."
+      "reason": "Вызов со значением -10000 похож на освобождение ссылки в реестре Lua. Сигнатура не установлена.",
+      "src": "src/neverlose/lua/lua_references.cpp",
+      "folder": "neverlose/lua"
     },
     {
       "address": "0x41ac9110",
       "name": "copyOrResolveReference",
       "confidence": "средняя",
-      "reason": "Фрагмент ветвления. Назначение результирующего объекта не доказано."
+      "reason": "Фрагмент ветвления. Назначение результирующего объекта не доказано.",
+      "src": "src/neverlose/lua/lua_references.cpp",
+      "folder": "neverlose/lua"
     },
     {
       "address": "0x41ae8b60",
       "name": "prepareStackReference",
       "confidence": "средняя",
-      "reason": "Смысл 21 как запаса стека предположителен."
+      "reason": "Смысл 21 как запаса стека предположителен.",
+      "src": "src/neverlose/lua/lua_references.cpp",
+      "folder": "neverlose/lua"
     },
     {
       "address": "0x41af0d50",
       "name": "checkCallbackAndPush",
       "confidence": "средняя",
-      "reason": "Начальная проверка типа 6. Связь со стеком Lua вероятна. Жизненный цикл аргументов не восстановлен."
+      "reason": "Начальная проверка типа 6. Связь со стеком Lua вероятна. Жизненный цикл аргументов не восстановлен.",
+      "src": "src/neverlose/lua/lua_references.cpp",
+      "folder": "neverlose/lua"
     },
     {
       "address": "0x41b57450",
       "name": "resolveRegistryReference",
       "confidence": "средняя",
-      "reason": "Показаны начальный доступ и конечное индексирование. Промежуточное преобразование не воспроизведено."
+      "reason": "Показаны начальный доступ и конечное индексирование. Промежуточное преобразование не воспроизведено.",
+      "src": "src/neverlose/lua/lua_references.cpp",
+      "folder": "neverlose/lua"
     },
     {
       "address": "0x41b62510",
       "name": "formatStackDiagnostic",
       "confidence": "средняя",
-      "reason": "Роль функции установлена по форматированию и вызывающим ветвям. Выход не восстановлен."
+      "reason": "Роль функции установлена по форматированию и вызывающим ветвям. Выход не восстановлен.",
+      "src": "src/neverlose/lua/lua_references.cpp",
+      "folder": "neverlose/lua"
     }
   ],
   "protocol.cpp": [
@@ -1092,13 +1468,17 @@
       "address": "0x415890c0",
       "name": "observations[1]",
       "confidence": "низкая",
-      "reason": "Связь со строкой. Вызывающая функция не установлена."
+      "reason": "Связь со строкой. Вызывающая функция не установлена.",
+      "src": "src/neverlose/network/protocol.cpp",
+      "folder": "neverlose/network"
     },
     {
       "address": "0x415ecc45",
       "name": "observations[2]",
       "confidence": "низкая",
-      "reason": "Связь со строкой. Вызывающая функция не установлена."
+      "reason": "Связь со строкой. Вызывающая функция не установлена.",
+      "src": "src/neverlose/network/protocol.cpp",
+      "folder": "neverlose/network"
     }
   ],
   "render_targets.cpp": [
@@ -1106,7 +1486,9 @@
       "address": "0x413c75c0",
       "name": "readRequestorTable",
       "confidence": "низкая",
-      "reason": "В Ghidra видны записи в стек перед вызовом. Тип и количество аргументов не установлены. CRC выделен отдельно."
+      "reason": "В Ghidra видны записи в стек перед вызовом. Тип и количество аргументов не установлены. CRC выделен отдельно.",
+      "src": "src/neverlose/render_targets.cpp",
+      "folder": "neverlose"
     }
   ],
   "requestor.cpp": [
@@ -1114,7 +1496,9 @@
       "address": "0x41bc9450",
       "name": "Requestor_Instance",
       "confidence": "средняя",
-      "reason": "Граница медленной ветви уточнена по r2. Вспомогательные вызовы и смысл TLS не подтверждены."
+      "reason": "Граница медленной ветви уточнена по r2. Вспомогательные вызовы и смысл TLS не подтверждены.",
+      "src": "src/neverlose/network/requestor.cpp",
+      "folder": "neverlose/network"
     }
   ],
   "requestor_arguments.cpp": [
@@ -1122,13 +1506,17 @@
       "address": "0x415e96c0",
       "name": "prepareTemporaryArgument",
       "confidence": "низкая",
-      "reason": "Один из пяти участков. В теле 63 ссылки на запись C-строк. Виртуальный вызов по индексу 4 не доказывает, что сработала QueryLuaLibrary."
+      "reason": "Один из пяти участков. В теле 63 ссылки на запись C-строк. Виртуальный вызов по индексу 4 не доказывает, что сработала QueryLuaLibrary.",
+      "src": "src/neverlose/network/requestor_arguments.cpp",
+      "folder": "neverlose/network"
     },
     {
       "address": "0x41616c00",
       "name": "dispatchTemporaryPair",
       "confidence": "низкая",
-      "reason": "Аргументы на стеке не согласуются с fn3 SDK. Не доказано, что это рендеринг."
+      "reason": "Аргументы на стеке не согласуются с fn3 SDK. Не доказано, что это рендеринг.",
+      "src": "src/neverlose/network/requestor_arguments.cpp",
+      "folder": "neverlose/network"
     }
   ],
   "requestor_send.cpp": [
@@ -1136,7 +1524,9 @@
       "address": "0x41bc98e0",
       "name": "MakeRequest",
       "confidence": "низкая",
-      "reason": "Видна модель метода SDK. Наблюдения из эмулятора не раскрывают нативную реализацию."
+      "reason": "Видна модель метода SDK. Наблюдения из эмулятора не раскрывают нативную реализацию.",
+      "src": "src/neverlose/network/requestor_send.cpp",
+      "folder": "neverlose/network"
     }
   ],
   "runtime_exceptions.cpp": [
@@ -1144,133 +1534,177 @@
       "address": "0x412a24c0",
       "name": "throwArrayLength",
       "confidence": "средняя",
-      "reason": "Три слова объекта воспроизведены по стеку. Имя класса по одной таблице не доказано."
+      "reason": "Три слова объекта воспроизведены по стеку. Имя класса по одной таблице не доказано.",
+      "src": "src/runtime/runtime_exceptions.cpp",
+      "folder": "runtime"
     },
     {
       "address": "0x413be780",
       "name": "throwBadCast",
       "confidence": "средняя",
-      "reason": "Три слова объекта воспроизведены по стеку. Имя класса по одной таблице не доказано."
+      "reason": "Три слова объекта воспроизведены по стеку. Имя класса по одной таблице не доказано.",
+      "src": "src/runtime/runtime_exceptions.cpp",
+      "folder": "runtime"
     },
     {
       "address": "0x414965b0",
       "name": "throwEmptyObject",
       "confidence": "средняя",
-      "reason": "Три слова объекта воспроизведены по стеку. Имя класса по одной таблице не доказано."
+      "reason": "Три слова объекта воспроизведены по стеку. Имя класса по одной таблице не доказано.",
+      "src": "src/runtime/runtime_exceptions.cpp",
+      "folder": "runtime"
     },
     {
       "address": "0x41b65350",
       "name": "copyGlobalOrRethrow",
       "confidence": "средняя",
-      "reason": "Нулевые параметры похожи на повторный выброс MSVC."
+      "reason": "Нулевые параметры похожи на повторный выброс MSVC.",
+      "src": "src/runtime/runtime_exceptions.cpp",
+      "folder": "runtime"
     },
     {
       "address": "0x41bd6bc0",
       "name": "throwEmptyCallback",
       "confidence": "средняя",
-      "reason": "Три слова объекта воспроизведены по стеку. Имя класса по одной таблице не доказано."
+      "reason": "Три слова объекта воспроизведены по стеку. Имя класса по одной таблице не доказано.",
+      "src": "src/runtime/runtime_exceptions.cpp",
+      "folder": "runtime"
     },
     {
       "address": "0x41da8afc",
       "name": "throwIndexedSystemError",
       "confidence": "средняя",
-      "reason": "Тип кода ошибки и размер таблиц не подтверждены."
+      "reason": "Тип кода ошибки и размер таблиц не подтверждены.",
+      "src": "src/runtime/runtime_exceptions.cpp",
+      "folder": "runtime"
     },
     {
       "address": "0x41da8cb0",
       "name": "throwAllocationFailure",
       "confidence": "средняя",
-      "reason": "Имя обозначает вид построения исключения. Точный тип требует RTTI. Нумерация по порядку в отчёте."
+      "reason": "Имя обозначает вид построения исключения. Точный тип требует RTTI. Нумерация по порядку в отчёте.",
+      "src": "src/runtime/runtime_exceptions.cpp",
+      "folder": "runtime"
     },
     {
       "address": "0x41da8ccd",
       "name": "throwFirstMessageError",
       "confidence": "средняя",
-      "reason": "Имя обозначает вид построения исключения. Точный тип требует RTTI. Нумерация по порядку в отчёте."
+      "reason": "Имя обозначает вид построения исключения. Точный тип требует RTTI. Нумерация по порядку в отчёте.",
+      "src": "src/runtime/runtime_exceptions.cpp",
+      "folder": "runtime"
     },
     {
       "address": "0x41da8ced",
       "name": "throwSecondMessageError",
       "confidence": "средняя",
-      "reason": "Имя обозначает вид построения исключения. Точный тип требует RTTI. Нумерация по порядку в отчёте."
+      "reason": "Имя обозначает вид построения исключения. Точный тип требует RTTI. Нумерация по порядку в отчёте.",
+      "src": "src/runtime/runtime_exceptions.cpp",
+      "folder": "runtime"
     },
     {
       "address": "0x41da8d0d",
       "name": "throwThirdMessageError",
       "confidence": "средняя",
-      "reason": "Имя обозначает вид построения исключения. Точный тип требует RTTI. Нумерация по порядку в отчёте."
+      "reason": "Имя обозначает вид построения исключения. Точный тип требует RTTI. Нумерация по порядку в отчёте.",
+      "src": "src/runtime/runtime_exceptions.cpp",
+      "folder": "runtime"
     },
     {
       "address": "0x41da8d2d",
       "name": "throwCustomMessageError",
       "confidence": "средняя",
-      "reason": "Имя обозначает вид построения исключения. Точный тип требует RTTI. Нумерация по порядку в отчёте."
+      "reason": "Имя обозначает вид построения исключения. Точный тип требует RTTI. Нумерация по порядку в отчёте.",
+      "src": "src/runtime/runtime_exceptions.cpp",
+      "folder": "runtime"
     },
     {
       "address": "0x41da8dac",
       "name": "throwMissingCallable",
       "confidence": "средняя",
-      "reason": "Имя обозначает вид построения исключения. Точный тип требует RTTI. Нумерация по порядку в отчёте."
+      "reason": "Имя обозначает вид построения исключения. Точный тип требует RTTI. Нумерация по порядку в отчёте.",
+      "src": "src/runtime/runtime_exceptions.cpp",
+      "folder": "runtime"
     },
     {
       "address": "0x41da8e77",
       "name": "throwRegexError",
       "confidence": "средняя",
-      "reason": "Имя обозначает вид построения исключения. Точный тип требует RTTI. Нумерация по порядку в отчёте."
+      "reason": "Имя обозначает вид построения исключения. Точный тип требует RTTI. Нумерация по порядку в отчёте.",
+      "src": "src/runtime/runtime_exceptions.cpp",
+      "folder": "runtime"
     },
     {
       "address": "0x41da9213",
       "name": "copyAndRaiseException",
       "confidence": "средняя",
-      "reason": "Модель повторного выброса. Работа со стеком и временем жизни сокращена."
+      "reason": "Модель повторного выброса. Работа со стеком и временем жизни сокращена.",
+      "src": "src/runtime/runtime_exceptions.cpp",
+      "folder": "runtime"
     },
     {
       "address": "0x41dcd210",
       "name": "routeRuntimeDiagnostic",
       "confidence": "средняя",
-      "reason": "Пара косвенных вызовов похожа на вход и выход из блокировки."
+      "reason": "Пара косвенных вызовов похожа на вход и выход из блокировки.",
+      "src": "src/runtime/runtime_exceptions.cpp",
+      "folder": "runtime"
     },
     {
       "address": "0x41e024ec",
       "name": "throwArrayLengthFromHelper",
       "confidence": "средняя",
-      "reason": "Имя обозначает вид построения исключения. Точный тип требует RTTI. Нумерация по порядку в отчёте."
+      "reason": "Имя обозначает вид построения исключения. Точный тип требует RTTI. Нумерация по порядку в отчёте.",
+      "src": "src/runtime/runtime_exceptions.cpp",
+      "folder": "runtime"
     },
     {
       "address": "0x41e52010",
       "name": "throwLibraryError",
       "confidence": "средняя",
-      "reason": "Имя обозначает вид построения исключения. Точный тип требует RTTI. Нумерация по порядку в отчёте."
+      "reason": "Имя обозначает вид построения исключения. Точный тип требует RTTI. Нумерация по порядку в отчёте.",
+      "src": "src/runtime/runtime_exceptions.cpp",
+      "folder": "runtime"
     },
     {
       "address": "0x41f70f90",
       "name": "throwComError",
       "confidence": "средняя",
-      "reason": "Имя обозначает вид построения исключения. Точный тип требует RTTI. Нумерация по порядку в отчёте."
+      "reason": "Имя обозначает вид построения исключения. Точный тип требует RTTI. Нумерация по порядку в отчёте.",
+      "src": "src/runtime/runtime_exceptions.cpp",
+      "folder": "runtime"
     },
     {
       "address": "0x4200a118",
       "name": "raiseCppExceptionTail",
       "confidence": "средняя",
-      "reason": "Финальный вызов. Более ранняя ветвь способна заменить метаданные."
+      "reason": "Финальный вызов. Более ранняя ветвь способна заменить метаданные.",
+      "src": "src/runtime/runtime_exceptions.cpp",
+      "folder": "runtime"
     },
     {
       "address": "0x4200a6db",
       "name": "adjustDynamicCast",
       "confidence": "средняя",
-      "reason": "Смысл флагов выведен по MSVC RTTI. Вспомогательные обходы классов не декомпилированы."
+      "reason": "Смысл флагов выведен по MSVC RTTI. Вспомогательные обходы классов не декомпилированы.",
+      "src": "src/runtime/runtime_exceptions.cpp",
+      "folder": "runtime"
     },
     {
       "address": "0x42035c07",
       "name": "recordThreadException",
       "confidence": "средняя",
-      "reason": "Обе ветви не возвращаются по Ghidra. Данные CRT см. в листинге."
+      "reason": "Обе ветви не возвращаются по Ghidra. Данные CRT см. в листинге.",
+      "src": "src/runtime/runtime_exceptions.cpp",
+      "folder": "runtime"
     },
     {
       "address": "0x42035fb6",
       "name": "dispatchExceptionState",
       "confidence": "средняя",
-      "reason": "Сводка разбора исключений. Не воспроизводит поиск обработчиков и раскрутку стека."
+      "reason": "Сводка разбора исключений. Не воспроизводит поиск обработчиков и раскрутку стека.",
+      "src": "src/runtime/runtime_exceptions.cpp",
+      "folder": "runtime"
     }
   ],
   "runtime_storage.cpp": [
@@ -1278,31 +1712,41 @@
       "address": "0x412a3310",
       "name": "parseHexAndWildcards",
       "confidence": "средняя",
-      "reason": "Фрагмент разбора текста. Конечный потребитель и его результат не моделируются."
+      "reason": "Фрагмент разбора текста. Конечный потребитель и его результат не моделируются.",
+      "src": "src/runtime/runtime_storage.cpp",
+      "folder": "runtime"
     },
     {
       "address": "0x41391230",
       "name": "releaseGlobalRange",
       "confidence": "средняя",
-      "reason": "Расчёт размера и проверка метаданных аллокатора свернуты."
+      "reason": "Расчёт размера и проверка метаданных аллокатора свернуты.",
+      "src": "src/runtime/runtime_storage.cpp",
+      "folder": "runtime"
     },
     {
       "address": "0x413c7290",
       "name": "releaseGuardedObject",
       "confidence": "средняя",
-      "reason": "Тип флагов неизвестен. Вызов по нулевому смещению может быть деструктором."
+      "reason": "Тип флагов неизвестен. Вызов по нулевому смещению может быть деструктором.",
+      "src": "src/runtime/runtime_storage.cpp",
+      "folder": "runtime"
     },
     {
       "address": "0x415bb670",
       "name": "initializeAndDispatch",
       "confidence": "средняя",
-      "reason": "Фрагмент общей инициализации. Назначение диспетчера не доказано."
+      "reason": "Фрагмент общей инициализации. Назначение диспетчера не доказано.",
+      "src": "src/runtime/runtime_storage.cpp",
+      "folder": "runtime"
     },
     {
       "address": "0x41da0ba0",
       "name": "mem_dispatcher",
       "confidence": "низкая",
-      "reason": "Ghidra L39254 в логе сообщает об ошибке pcode. В r2 нет тела."
+      "reason": "Ghidra L39254 в логе сообщает об ошибке pcode. В r2 нет тела.",
+      "src": "src/runtime/runtime_storage.cpp",
+      "folder": "runtime"
     }
   ],
   "sha256_transform.cpp": [
@@ -1310,7 +1754,9 @@
       "address": "0x41ebb510",
       "name": "SHA256_transform",
       "confidence": "высокая",
-      "reason": "64 константы, инструкции SHA-NI и сравнение состояний."
+      "reason": "64 константы, инструкции SHA-NI и сравнение состояний.",
+      "src": "src/checksums/sha256_transform.cpp",
+      "folder": "checksums"
     }
   ],
   "stream_lifetime.cpp": [
@@ -1318,37 +1764,49 @@
       "address": "0x413a47d0",
       "name": "initializeStreamFields",
       "confidence": "средняя",
-      "reason": "Ветвь инициализации. Происхождение локали и назначение флага не установлены."
+      "reason": "Ветвь инициализации. Происхождение локали и назначение флага не установлены.",
+      "src": "src/runtime/streams/stream_lifetime.cpp",
+      "folder": "runtime/streams"
     },
     {
       "address": "0x413c7110",
       "name": "checkStreamState",
       "confidence": "средняя",
-      "reason": "Предполагаемое закрытие буфера. Точный тип ресурса не определён."
+      "reason": "Предполагаемое закрытие буфера. Точный тип ресурса не определён.",
+      "src": "src/runtime/streams/stream_lifetime.cpp",
+      "folder": "runtime/streams"
     },
     {
       "address": "0x413cf630",
       "name": "initBufferView",
       "confidence": "средняя",
-      "reason": "constructBase означает param_5 != 0. Назначение таблицы и флагов предварительное."
+      "reason": "constructBase означает param_5 != 0. Назначение таблицы и флагов предварительное.",
+      "src": "src/runtime/streams/stream_lifetime.cpp",
+      "folder": "runtime/streams"
     },
     {
       "address": "0x415e9400",
       "name": "initExtendedBufferView",
       "confidence": "средняя",
-      "reason": "constructBase означает param_5 != 0. Назначение таблицы и флагов предварительное."
+      "reason": "constructBase означает param_5 != 0. Назначение таблицы и флагов предварительное.",
+      "src": "src/runtime/streams/stream_lifetime.cpp",
+      "folder": "runtime/streams"
     },
     {
       "address": "0x415f2300",
       "name": "checkExtendedStreamState",
       "confidence": "средняя",
-      "reason": "Предполагаемое закрытие буфера. Точный тип ресурса не определён."
+      "reason": "Предполагаемое закрытие буфера. Точный тип ресурса не определён.",
+      "src": "src/runtime/streams/stream_lifetime.cpp",
+      "folder": "runtime/streams"
     },
     {
       "address": "0x419951e0",
       "name": "initConsoleBuffer",
       "confidence": "средняя",
-      "reason": "constructBase означает param_5 != 0. Назначение таблицы и флагов предварительное."
+      "reason": "constructBase означает param_5 != 0. Назначение таблицы и флагов предварительное.",
+      "src": "src/runtime/streams/stream_lifetime.cpp",
+      "folder": "runtime/streams"
     }
   ],
   "stream_output.cpp": [
@@ -1356,67 +1814,89 @@
       "address": "0x412cdf20",
       "name": "putByte",
       "confidence": "средняя",
-      "reason": "Показана ветвь записи байта. Состояние потока, синхронизация и исключения сокращены."
+      "reason": "Показана ветвь записи байта. Состояние потока, синхронизация и исключения сокращены.",
+      "src": "src/runtime/streams/stream_output.cpp",
+      "folder": "runtime/streams"
     },
     {
       "address": "0x412da840",
       "name": "writeSpan",
       "confidence": "средняя",
-      "reason": "Два слова длины объединены. Обработка исключений сокращена."
+      "reason": "Два слова длины объединены. Обработка исключений сокращена.",
+      "src": "src/runtime/streams/stream_output.cpp",
+      "folder": "runtime/streams"
     },
     {
       "address": "0x412f6a60",
       "name": "flushBuffer",
       "confidence": "средняя",
-      "reason": "Смысл связанных потоков выведен по рекурсивному вызову."
+      "reason": "Смысл связанных потоков выведен по рекурсивному вызову.",
+      "src": "src/runtime/streams/stream_output.cpp",
+      "folder": "runtime/streams"
     },
     {
       "address": "0x412f8740",
       "name": "syncWhenGood",
       "confidence": "средняя",
-      "reason": "Не моделируются маска исключений и очистка локального состояния."
+      "reason": "Не моделируются маска исключений и очистка локального состояния.",
+      "src": "src/runtime/streams/stream_output.cpp",
+      "folder": "runtime/streams"
     },
     {
       "address": "0x412ff910",
       "name": "writePaddedCString",
       "confidence": "средняя",
-      "reason": "Успешная ветвь. Ошибки заполнения и состояния потока см. в листинге."
+      "reason": "Успешная ветвь. Ошибки заполнения и состояния потока см. в листинге.",
+      "src": "src/runtime/streams/stream_output.cpp",
+      "folder": "runtime/streams"
     },
     {
       "address": "0x4133b4a0",
       "name": "writePaddedRange",
       "confidence": "средняя",
-      "reason": "Успешная ветвь. Ошибки заполнения и состояния потока см. в листинге."
+      "reason": "Успешная ветвь. Ошибки заполнения и состояния потока см. в листинге.",
+      "src": "src/runtime/streams/stream_output.cpp",
+      "folder": "runtime/streams"
     },
     {
       "address": "0x413ab410",
       "name": "insertFloat",
       "confidence": "средняя",
-      "reason": "Смещение виртуального метода известно. Тип фасета и полный список аргументов предположительны."
+      "reason": "Смещение виртуального метода известно. Тип фасета и полный список аргументов предположительны.",
+      "src": "src/runtime/streams/stream_output.cpp",
+      "folder": "runtime/streams"
     },
     {
       "address": "0x413ea9d0",
       "name": "insertByteFacet",
       "confidence": "средняя",
-      "reason": "Смещение виртуального метода известно. Тип фасета и полный список аргументов предположительны."
+      "reason": "Смещение виртуального метода известно. Тип фасета и полный список аргументов предположительны.",
+      "src": "src/runtime/streams/stream_output.cpp",
+      "folder": "runtime/streams"
     },
     {
       "address": "0x41417e70",
       "name": "insertWordFacet",
       "confidence": "средняя",
-      "reason": "Смещение виртуального метода известно. Тип фасета и полный список аргументов предположительны."
+      "reason": "Смещение виртуального метода известно. Тип фасета и полный список аргументов предположительны.",
+      "src": "src/runtime/streams/stream_output.cpp",
+      "folder": "runtime/streams"
     },
     {
       "address": "0x415e8b60",
       "name": "insertNumericFacet",
       "confidence": "средняя",
-      "reason": "Смещение виртуального метода известно. Тип фасета и полный список аргументов предположительны."
+      "reason": "Смещение виртуального метода известно. Тип фасета и полный список аргументов предположительны.",
+      "src": "src/runtime/streams/stream_output.cpp",
+      "folder": "runtime/streams"
     },
     {
       "address": "0x415e90d0",
       "name": "insertScalarFacet",
       "confidence": "средняя",
-      "reason": "Смещение виртуального метода известно. Тип фасета и полный список аргументов предположительны."
+      "reason": "Смещение виртуального метода известно. Тип фасета и полный список аргументов предположительны.",
+      "src": "src/runtime/streams/stream_output.cpp",
+      "folder": "runtime/streams"
     }
   ],
   "ubjson_reader.cpp": [
@@ -1424,25 +1904,33 @@
       "address": "0x4154bcd0",
       "name": "readHighPrecisionNumber",
       "confidence": "высокая",
-      "reason": "Лексер для числа восстановлен. Встроенный вариант использует локаль C и ограниченное представление ввода."
+      "reason": "Лексер для числа восстановлен. Встроенный вариант использует локаль C и ограниченное представление ввода.",
+      "src": "src/nlohmann/detail/input/ubjson_reader.cpp",
+      "folder": "nlohmann/detail/input"
     },
     {
       "address": "0x4154cb70",
       "name": "dispatchUbjsonValue",
       "confidence": "средняя",
-      "reason": "Биты float передаются адаптеру без преобразования. Вложенные контейнеры выполняет внешний обработчик."
+      "reason": "Биты float передаются адаптеру без преобразования. Вложенные контейнеры выполняет внешний обработчик.",
+      "src": "src/nlohmann/detail/input/ubjson_reader.cpp",
+      "folder": "nlohmann/detail/input"
     },
     {
       "address": "0x41550370",
       "name": "readUbjsonLength",
       "confidence": "средняя",
-      "reason": "Вместо исходного указателя и флага AL возвращён статус. Ошибка конца ввода до тега проходит через default."
+      "reason": "Вместо исходного указателя и флага AL возвращён статус. Ошибка конца ввода до тега проходит через default.",
+      "src": "src/nlohmann/detail/input/ubjson_reader.cpp",
+      "folder": "nlohmann/detail/input"
     },
     {
       "address": "0x41551f60",
       "name": "readUbjsonString",
       "confidence": "средняя",
-      "reason": "Отрицательные длины не приводят к чтению байтов. Вместо динамической строки используется ограниченный буфер."
+      "reason": "Отрицательные длины не приводят к чтению байтов. Вместо динамической строки используется ограниченный буфер.",
+      "src": "src/nlohmann/detail/input/ubjson_reader.cpp",
+      "folder": "nlohmann/detail/input"
     }
   ],
   "ws_client.cpp": [
@@ -1450,7 +1938,99 @@
       "address": "0x41c16ea0",
       "name": "ws_client_send_wrap",
       "confidence": "низкая",
-      "reason": "Два смещения vtable по r2. Назначение второго вызова по имени из отчёта."
+      "reason": "Два смещения vtable по r2. Назначение второго вызова по имени из отчёта.",
+      "src": "src/neverlose/network/ws_client.cpp",
+      "folder": "neverlose/network"
+    }
+  ],
+  "json_callbacks.cpp": [
+    {
+      "address": "0x4157a7f0",
+      "name": "putFilteredSigned",
+      "confidence": "высокая",
+      "reason": "Знаковое 64-битное значение с тегом 5. Общие ветви условного сохранения вынесены в store.",
+      "src": "src/nlohmann/detail/input/json_callbacks.cpp",
+      "folder": "nlohmann/detail/input"
+    },
+    {
+      "address": "0x4157acb0",
+      "name": "putFilteredBoolean",
+      "confidence": "высокая",
+      "reason": "Логическое значение с тегом 4. Показаны ветви текстового парсера.",
+      "src": "src/nlohmann/detail/input/json_callbacks.cpp",
+      "folder": "nlohmann/detail/input"
+    },
+    {
+      "address": "0x4157b880",
+      "name": "putFilteredReal",
+      "confidence": "высокая",
+      "reason": "Число double с тегом 7. Пользовательское изменение значения не моделируется.",
+      "src": "src/nlohmann/detail/input/json_callbacks.cpp",
+      "folder": "nlohmann/detail/input"
+    },
+    {
+      "address": "0x4157d5f0",
+      "name": "putFilteredString",
+      "confidence": "высокая",
+      "reason": "Строка копируется перед событием 5. Освобождение памяти передано объекту C++.",
+      "src": "src/nlohmann/detail/input/json_callbacks.cpp",
+      "folder": "nlohmann/detail/input"
+    },
+    {
+      "address": "0x415868b0",
+      "name": "filterKey",
+      "confidence": "высокая",
+      "reason": "Ключ передаётся обработчику в копии. Вставка использует исходный ключ. Изменяемый ABI не повторён.",
+      "src": "src/nlohmann/detail/input/json_callbacks.cpp",
+      "folder": "nlohmann/detail/input"
+    },
+    {
+      "address": "0x41586e20",
+      "name": "putFilteredContainer",
+      "confidence": "высокая",
+      "reason": "При открытии объекта или массива отдельная проверка значения пропускается. Результат с указателем заменён индексом.",
+      "src": "src/nlohmann/detail/input/json_callbacks.cpp",
+      "folder": "nlohmann/detail/input"
+    },
+    {
+      "address": "0x41587620",
+      "name": "putFilteredUnsigned",
+      "confidence": "высокая",
+      "reason": "Беззнаковое 64-битное значение с тегом 6. Пара результата представлена индексом.",
+      "src": "src/nlohmann/detail/input/json_callbacks.cpp",
+      "folder": "nlohmann/detail/input"
+    },
+    {
+      "address": "0x41587bc0",
+      "name": "initializeFilteredReader",
+      "confidence": "высокая",
+      "reason": "Инициализация приёмника и первого бита. Копирование и владение объектом обратного вызова адаптированы.",
+      "src": "src/nlohmann/detail/input/json_callbacks.cpp",
+      "folder": "nlohmann/detail/input"
+    },
+    {
+      "address": "0x41587e30",
+      "name": "finishFilteredArray",
+      "confidence": "высокая",
+      "reason": "Отклонённый массив удаляется с конца массива-родителя. Если родитель объект, остаётся тег 9.",
+      "src": "src/nlohmann/detail/input/json_callbacks.cpp",
+      "folder": "nlohmann/detail/input"
+    },
+    {
+      "address": "0x4158b3f0",
+      "name": "putFilteredNull",
+      "confidence": "высокая",
+      "reason": "Нулевой тег перед событием 5. Возврат представлен индексом.",
+      "src": "src/nlohmann/detail/input/json_callbacks.cpp",
+      "folder": "nlohmann/detail/input"
+    },
+    {
+      "address": "0x4158fcb0",
+      "name": "releaseFilteredReader",
+      "confidence": "высокая",
+      "reason": "Видна очистка временного значения, объекта вызова и трёх буферов. В модели используются владельцы C++.",
+      "src": "src/nlohmann/detail/input/json_callbacks.cpp",
+      "folder": "nlohmann/detail/input"
     }
   ]
 }

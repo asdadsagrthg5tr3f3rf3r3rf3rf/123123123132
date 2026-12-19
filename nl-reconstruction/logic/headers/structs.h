@@ -76,6 +76,27 @@ struct alignas(4) JsonValue32 {
     uint8_t tag, unknown01[7];
     uint32_t payload[2];
 };
+// 0x41587bc0, 0x415868b0 and 0x4158fcb0. Byte layout in the x86 guest.
+// UNSURE: native callback type, ownership and compiler alignment of the sink.
+struct alignas(4) JsonFilteredSink32 {
+    VA32 root, framesBegin, framesEnd, framesLimit;
+    JsonBits32 keepContainers, keepKeys;
+    VA32 member;
+    uint8_t failed, unknown35[3];
+    uint8_t callbackStorage[0x24];
+    VA32 callback;
+    uint8_t allowExceptions, unknown61[7];
+    JsonValue32 discarded;
+};
+static_assert(offsetof(JsonFilteredSink32,keepContainers)==0x10);
+static_assert(offsetof(JsonFilteredSink32,keepKeys)==0x20);
+static_assert(offsetof(JsonFilteredSink32,member)==0x30);
+static_assert(offsetof(JsonFilteredSink32,failed)==0x34);
+static_assert(offsetof(JsonFilteredSink32,callback)==0x5c);
+static_assert(offsetof(JsonFilteredSink32,allowExceptions)==0x60);
+static_assert(offsetof(JsonFilteredSink32,discarded)==0x68);
+static_assert(sizeof(JsonFilteredSink32)==0x78);
+
 struct alignas(4) JsonBinary32 {
     VA32 begin, end, limit;
     uint32_t unknown0c;

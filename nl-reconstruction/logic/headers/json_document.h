@@ -62,6 +62,7 @@ struct Document {
         return n.kind==Kind::Array && n.elements.size()==n.arrayLimit;
     }
     Id growAndInsert(size_t position,Node value);
+    Id growMovedValue(size_t position,Node value);
     Id growBoolean(size_t position,bool input);
     Id growString(size_t position,std::string_view input);
     Id growUnsigned(size_t position,uint64_t input);
@@ -101,7 +102,7 @@ std::string syntaxMessage(const Lexer& lexer,unsigned actual,unsigned expected,
                           std::string_view context);
 std::string parseError(unsigned code,const Lexer& lexer,std::string_view detail);
 
-// Testable adapter for the unfiltered paths of the original parser.
+// Result shared by the two text reader adapters.
 // No callback ABI, exception unwinding or original allocator is assumed.
 struct Parsed {
     Document document;

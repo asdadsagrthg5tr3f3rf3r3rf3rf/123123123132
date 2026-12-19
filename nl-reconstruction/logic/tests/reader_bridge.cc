@@ -28,8 +28,9 @@ unsigned readLexeme(void* object, uint32_t* stats, char* raw, char* decoded, cha
 }
 
 #include "json_document.h"
+#include "json_callbacks.h"
 #include "structs.h"
-#include "../src/ubjson_reader.cpp"
+#include "../src/nlohmann/detail/input/ubjson_reader.cpp"
 #include <bit>
 using namespace recovered::json_document;
 
@@ -47,7 +48,7 @@ void appendString(std::string& out,std::string_view value) {
 
 // Test representation, independent of the DLL format. Lengths precede payloads.
 // Visit reachable nodes iteratively. Replaced subtrees need not be serialized.
-std::string encode(const Document& doc) {
+std::string encode(const Document& doc,const Node* initial=nullptr) {
     std::string out;
     struct Pending { Id id; const std::string* key; };
     std::vector<Pending> todo{{0,nullptr}};
@@ -55,7 +56,7 @@ std::string encode(const Document& doc) {
         auto [id,key]=todo.back();
         todo.pop_back();
         if (key) appendString(out,*key);
-        const auto& node=doc.nodes.at(id);
+        const auto& node=initial && id==0 ? *initial : doc.nodes.at(id);
         out.push_back(static_cast<char>(node.kind));
         switch (node.kind) {
         case Kind::Null: case Kind::Discarded: break;
@@ -245,4 +246,73 @@ extern "C" void numberText(uint32_t n,unsigned isSigned,char* out) {
     using namespace recovered::json_document::diagnostic;
     std::string text=isSigned ? signedDecimal(int32_t(n)) : unsignedDecimal(n);
     std::memcpy(out,text.c_str(),text.size()+1);
+}
+
+// Event snapshots use the same test encoding as the final document. The
+// callback is synthetic and rejects by ordinal, including keys and containers.
+extern "C" int readFilteredJson(const char* data,size_t n,unsigned flags,
+        const char* decisions,size_t count,uint32_t* stats,char* out,size_t cap) {
+    try {
+        std::string log;
+        size_t ordinal=0;
+        Predicate filter=[&](uint32_t depth,Event event,const Node& value,const Document& doc) {
+            bool keep=ordinal>=count || !decisions[ordinal];
+            ++ordinal;
+            if (!(flags&4)) {
+                appendNumber(log,depth,4);
+                appendNumber(log,unsigned(event),1);
+                appendNumber(log,keep,1);
+                appendString(log,encode(doc,&value));
+            }
+            return keep;
+        };
+        if (flags&8) filter={};
+        auto parsed=readFiltered(std::string_view(data,n),filter,flags&1,flags&2);
+        if (!parsed.document.frames.empty()) return -1;
+        auto tree=encode(parsed.document);
+        if (tree.size()+parsed.message.size()+log.size()>cap) return -2;
+        uint32_t values[]={parsed.errorCode,parsed.expected,parsed.actual,parsed.bytesRead,
+            parsed.line,parsed.column,parsed.diagnostic,uint32_t(tree.size()),
+            uint32_t(parsed.message.size()),uint32_t(log.size()),uint32_t(ordinal)};
+        std::memcpy(stats,values,sizeof(values));
+        std::memcpy(out,tree.data(),tree.size());
+        std::memcpy(out+tree.size(),parsed.message.data(),parsed.message.size());
+        std::memcpy(out+tree.size()+parsed.message.size(),log.data(),log.size());
+        return 0;
+    } catch (...) { return -3; }
+}
+
+// Reproduce the root, extrema, links and colors after removing the requested
+// keys. One-based indices remain stable. Zero is the black sentinel.
+extern "C" int inspectRemoval(const uint32_t* keys,unsigned count,
+                              const uint32_t* remove,unsigned drops,uint32_t* out) {
+    try {
+        Document doc;
+        doc.putContainer(Kind::Object);
+        doc.frames.push_back(0);
+        auto keyOf=[](uint32_t value) {
+            std::string key;
+            for (int i=3;i>=0;--i) key.push_back(char((value>>(8*i))&255));
+            return key;
+        };
+        for (unsigned i=0;i<count;++i) {
+            const auto [id,fresh]=doc.findOrInsert(keyOf(keys[i]));
+            if (!fresh || id!=i+1) return -1;
+        }
+        auto& tree=doc.nodes[0].members;
+        for (unsigned i=0;i<drops;++i) {
+            Id index=tree.locate(keyOf(remove[i])).equal;
+            if (!index) return -2;
+            auto next=tree.eraseMember(index);
+            *out++=uint32_t(next);
+            if (tree.size()!=count-i-1) return -3;
+        }
+        for (const auto& link : tree.links) {
+            *out++=uint32_t(link.left);
+            *out++=uint32_t(link.parent);
+            *out++=uint32_t(link.right);
+            *out++=uint32_t(link.black);
+        }
+        return 0;
+    } catch (...) { return -4; }
 }

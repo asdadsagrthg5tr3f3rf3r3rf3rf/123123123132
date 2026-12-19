@@ -5,7 +5,7 @@
     "status": "partial",
     "source": "Ghidra L11836–11934",
     "note": "Смещения даны в байтах. Состав копии, владение и точные параметры callback неизвестны.",
-    "src": "src/async_callbacks.cpp",
+    "src": "src/websocketpp/transport/asio/async_callbacks.cpp",
     "line": 7,
     "listing": "evidence/async_callbacks.md",
     "ghidra": {
@@ -55,7 +55,9 @@
       "0x4200c9a0"
     ],
     "callers": [],
-    "confidence": "средняя"
+    "confidence": "средняя",
+    "folder": "websocketpp/transport/asio",
+    "ida_function_start": true
   },
   "0x41bf7d50": {
     "name": "notifyWhenIdle",
@@ -63,7 +65,7 @@
     "status": "partial",
     "source": "Ghidra L21683–21745",
     "note": "Наблюдается последовательность LOCK. Точные имена внешних вызовов неизвестны.",
-    "src": "src/async_callbacks.cpp",
+    "src": "src/websocketpp/transport/asio/async_callbacks.cpp",
     "line": 26,
     "listing": "evidence/async_callbacks.md",
     "ghidra": {
@@ -108,7 +110,9 @@
       "0x4200a118"
     ],
     "callers": [],
-    "confidence": "средняя"
+    "confidence": "средняя",
+    "folder": "websocketpp/transport/asio",
+    "ida_function_start": true
   },
   "0x41bfa0b0": {
     "name": "initializeContext",
@@ -116,7 +120,7 @@
     "status": "partial",
     "source": "Ghidra L8226–8418",
     "note": "Восстановлен вход и три варианта с ошибкой. Назначение TLS по ярлыку эмуляции.",
-    "src": "src/async_callbacks.cpp",
+    "src": "src/websocketpp/transport/asio/async_callbacks.cpp",
     "line": 39,
     "listing": "evidence/async_callbacks.md",
     "ghidra": {
@@ -198,7 +202,9 @@
       "0x4200a118"
     ],
     "callers": [],
-    "confidence": "средняя"
+    "confidence": "средняя",
+    "folder": "websocketpp/transport/asio",
+    "ida_function_start": true
   },
   "0x41bfaad0": {
     "name": "onIdle",
@@ -206,7 +212,7 @@
     "status": "partial",
     "source": "Ghidra L16130–16231",
     "note": "Показана ветвь нулевого счётчика. Назначение полного цикла не доказано.",
-    "src": "src/async_callbacks.cpp",
+    "src": "src/websocketpp/transport/asio/async_callbacks.cpp",
     "line": 51,
     "listing": "evidence/async_callbacks.md",
     "ghidra": {
@@ -260,7 +266,10 @@
       "0x4200a118"
     ],
     "callers": [],
-    "confidence": "средняя"
+    "confidence": "средняя",
+    "folder": "websocketpp/transport/asio",
+    "ida_alias": "websocketpp::transport::asio::endpoint::run",
+    "ida_function_start": true
   },
   "0x41bfad20": {
     "name": "dispatchAlternateMessage",
@@ -268,7 +277,7 @@
     "status": "partial",
     "source": "Ghidra L9369–9462",
     "note": "Смещения даны в байтах. Состав копии, владение и точные параметры callback неизвестны.",
-    "src": "src/async_callbacks.cpp",
+    "src": "src/websocketpp/transport/asio/async_callbacks.cpp",
     "line": 66,
     "listing": "evidence/async_callbacks.md",
     "ghidra": {
@@ -318,7 +327,9 @@
       "0x4200c9a0"
     ],
     "callers": [],
-    "confidence": "средняя"
+    "confidence": "средняя",
+    "folder": "websocketpp/transport/asio",
+    "ida_function_start": true
   },
   "0x41c30d70": {
     "name": "dispatchEmbeddedMessage",
@@ -326,7 +337,7 @@
     "status": "partial",
     "source": "Ghidra L22412–22508",
     "note": "Смещения даны в байтах. Состав копии, владение и точные параметры callback неизвестны.",
-    "src": "src/async_callbacks.cpp",
+    "src": "src/websocketpp/transport/asio/async_callbacks.cpp",
     "line": 85,
     "listing": "evidence/async_callbacks.md",
     "ghidra": {
@@ -376,7 +387,9 @@
       "0x4200c9a0"
     ],
     "callers": [],
-    "confidence": "средняя"
+    "confidence": "средняя",
+    "folder": "websocketpp/transport/asio",
+    "ida_function_start": true
   },
   "0x41bc78e0": {
     "name": "GetSerial",
@@ -384,13 +397,16 @@
     "status": "vmp-by-trace",
     "source": "r2 / SDK / traces",
     "note": "Видна модель метода SDK. Наблюдения из эмулятора не раскрывают нативную реализацию.",
-    "src": "src/auth_serial.cpp",
+    "src": "src/neverlose/network/auth_serial.cpp",
     "line": 7,
     "listing": "evidence/auth_serial.md",
     "ghidra": null,
     "callees": [],
     "callers": [],
-    "confidence": "низкая"
+    "confidence": "низкая",
+    "folder": "neverlose/network",
+    "ida_alias": "Requester::GetSerial",
+    "ida_function_start": true
   },
   "0x41e68320": {
     "name": "requireParameter",
@@ -398,7 +414,7 @@
     "status": "partial",
     "source": "Ghidra L20865–20903",
     "note": "Тип обязательного параметра определяется дескриптором.",
-    "src": "src/base_encoding.cpp",
+    "src": "src/cryptopp/base_encoding.cpp",
     "line": 7,
     "listing": "evidence/base_encoding.md",
     "ghidra": {
@@ -458,7 +474,9 @@
       "0x41e683f0",
       "0x41e687a0"
     ],
-    "confidence": "средняя"
+    "confidence": "средняя",
+    "folder": "cryptopp",
+    "ida_function_start": true
   },
   "0x41e683f0": {
     "name": "configureBaseEncoder",
@@ -466,7 +484,7 @@
     "status": "partial",
     "source": "Ghidra L8732–8810",
     "note": "Выделены проверка параметров и вычисление размеров. Выделение буфера FUN_41e51350 и исключения библиотеки не воспроизведены.",
-    "src": "src/base_encoding.cpp",
+    "src": "src/cryptopp/base_encoding.cpp",
     "line": 16,
     "listing": "evidence/base_encoding.md",
     "ghidra": {
@@ -546,7 +564,9 @@
       "0x4200a118"
     ],
     "callers": [],
-    "confidence": "средняя"
+    "confidence": "средняя",
+    "folder": "cryptopp",
+    "ida_function_start": true
   },
   "0x41e687a0": {
     "name": "configureBaseDecoder",
@@ -554,7 +574,7 @@
     "status": "partial",
     "source": "Ghidra L9289–9363",
     "note": "Выделены проверка параметров и вычисление размеров. Выделение буфера FUN_41e51350 и исключения библиотеки не воспроизведены.",
-    "src": "src/base_encoding.cpp",
+    "src": "src/cryptopp/base_encoding.cpp",
     "line": 33,
     "listing": "evidence/base_encoding.md",
     "ghidra": {
@@ -637,7 +657,9 @@
       "0x4200a118"
     ],
     "callers": [],
-    "confidence": "средняя"
+    "confidence": "средняя",
+    "folder": "cryptopp",
+    "ida_function_start": true
   },
   "0x41e68ab0": {
     "name": "configureGrouping",
@@ -645,7 +667,7 @@
     "status": "partial",
     "source": "Ghidra L12085–12253",
     "note": "Смена размера и очистка старых байтов свернуты в replaceBuffer. Условия обязательности полей см. в листинге.",
-    "src": "src/base_encoding.cpp",
+    "src": "src/cryptopp/base_encoding.cpp",
     "line": 47,
     "listing": "evidence/base_encoding.md",
     "ghidra": {
@@ -722,7 +744,9 @@
       "0x4200c9a0"
     ],
     "callers": [],
-    "confidence": "средняя"
+    "confidence": "средняя",
+    "folder": "cryptopp",
+    "ida_function_start": true
   },
   "0x415432e0": {
     "name": "readBsonBinary",
@@ -730,7 +754,7 @@
     "status": "partial",
     "source": "nl.bin · x86 0x415432e0–0x415435d6",
     "note": "Упрощена разметка объекта. При EOF обработчик ошибок может бросить исключение.",
-    "src": "src/binary_json.cpp",
+    "src": "src/nlohmann/detail/input/binary_json.cpp",
     "line": 9,
     "listing": "evidence/binary_json.md",
     "ghidra": null,
@@ -750,7 +774,9 @@
     "callers": [
       "0x415476f0"
     ],
-    "confidence": "средняя"
+    "confidence": "средняя",
+    "folder": "nlohmann/detail/input",
+    "ida_function_start": true
   },
   "0x41546e50": {
     "name": "readPackedString",
@@ -758,7 +784,7 @@
     "status": "partial",
     "source": "Ghidra L7979–8220",
     "note": "MessagePack предполагается по fixstr и str8/16/32. Общая модель чтения приведена в headers/string_reader.h.",
-    "src": "src/binary_json.cpp",
+    "src": "src/nlohmann/detail/input/binary_json.cpp",
     "line": 21,
     "listing": "evidence/binary_json.md",
     "ghidra": {
@@ -852,7 +878,9 @@
       "0x42028cef"
     ],
     "callers": [],
-    "confidence": "средняя"
+    "confidence": "средняя",
+    "folder": "nlohmann/detail/input",
+    "ida_function_start": true
   },
   "0x415476f0": {
     "name": "dispatchBsonRecord",
@@ -860,7 +888,7 @@
     "status": "partial",
     "source": "Ghidra L16377–16737",
     "note": "Для массивов и вложенных документов оставлены адаптеры. Ветвь bool трактует EOF как ненулевое значение.",
-    "src": "src/binary_json.cpp",
+    "src": "src/nlohmann/detail/input/binary_json.cpp",
     "line": 35,
     "listing": "evidence/binary_json.md",
     "ghidra": {
@@ -983,7 +1011,9 @@
       "0x42028cef"
     ],
     "callers": [],
-    "confidence": "средняя"
+    "confidence": "средняя",
+    "folder": "nlohmann/detail/input",
+    "ida_function_start": true
   },
   "0x41548100": {
     "name": "readBsonString",
@@ -991,7 +1021,7 @@
     "status": "partial",
     "source": "nl.bin · x86 0x41548100–0x415483f6",
     "note": "Аллокатор и исключения заменены ограниченным буфером и статусом.",
-    "src": "src/binary_json.cpp",
+    "src": "src/nlohmann/detail/input/binary_json.cpp",
     "line": 79,
     "listing": "evidence/binary_json.md",
     "ghidra": null,
@@ -1011,7 +1041,9 @@
     "callers": [
       "0x415476f0"
     ],
-    "confidence": "средняя"
+    "confidence": "средняя",
+    "folder": "nlohmann/detail/input",
+    "ida_function_start": true
   },
   "0x41543190": {
     "name": "readDword",
@@ -1019,7 +1051,7 @@
     "status": "restored",
     "source": "nl.bin · x86 0x41543190–0x415432dd",
     "note": "Чтение и изменение состояния проверены по x86. Внешняя диагностика и исходный прототип адаптированы.",
-    "src": "src/binary_numbers.cpp",
+    "src": "src/nlohmann/detail/input/binary_numbers.cpp",
     "line": 8,
     "listing": "evidence/binary_numbers.md",
     "ghidra": null,
@@ -1035,7 +1067,9 @@
       "0x41550370",
       "0x41551f60"
     ],
-    "confidence": "высокая"
+    "confidence": "высокая",
+    "folder": "nlohmann/detail/input",
+    "ida_function_start": true
   },
   "0x415435e0": {
     "name": "readByte",
@@ -1043,7 +1077,7 @@
     "status": "restored",
     "source": "nl.bin · x86 0x415435e0–0x4154361f",
     "note": "Чтение и изменение состояния проверены по x86. Внешняя диагностика и исходный прототип адаптированы.",
-    "src": "src/binary_numbers.cpp",
+    "src": "src/nlohmann/detail/input/binary_numbers.cpp",
     "line": 20,
     "listing": "evidence/binary_numbers.md",
     "ghidra": null,
@@ -1053,7 +1087,9 @@
     "callers": [
       "0x415492e0"
     ],
-    "confidence": "высокая"
+    "confidence": "высокая",
+    "folder": "nlohmann/detail/input",
+    "ida_function_start": true
   },
   "0x41544190": {
     "name": "readBsonDword",
@@ -1061,7 +1097,7 @@
     "status": "restored",
     "source": "nl.bin · x86 0x41544190–0x415442e5",
     "note": "Чтение и изменение состояния проверены по x86. Внешняя диагностика и исходный прототип адаптированы.",
-    "src": "src/binary_numbers.cpp",
+    "src": "src/nlohmann/detail/input/binary_numbers.cpp",
     "line": 32,
     "listing": "evidence/binary_numbers.md",
     "ghidra": null,
@@ -1071,7 +1107,9 @@
     "callers": [
       "0x415476f0"
     ],
-    "confidence": "высокая"
+    "confidence": "высокая",
+    "folder": "nlohmann/detail/input",
+    "ida_function_start": true
   },
   "0x415442f0": {
     "name": "readQword",
@@ -1079,7 +1117,7 @@
     "status": "restored",
     "source": "nl.bin · x86 0x415442f0–0x4154439b",
     "note": "Чтение и изменение состояния проверены по x86. Внешняя диагностика и исходный прототип адаптированы.",
-    "src": "src/binary_numbers.cpp",
+    "src": "src/nlohmann/detail/input/binary_numbers.cpp",
     "line": 44,
     "listing": "evidence/binary_numbers.md",
     "ghidra": null,
@@ -1090,7 +1128,9 @@
     "callers": [
       "0x415492e0"
     ],
-    "confidence": "высокая"
+    "confidence": "высокая",
+    "folder": "nlohmann/detail/input",
+    "ida_function_start": true
   },
   "0x41545260": {
     "name": "readWord",
@@ -1098,7 +1138,7 @@
     "status": "restored",
     "source": "nl.bin · x86 0x41545260–0x415452fb",
     "note": "Чтение и изменение состояния проверены по x86. Внешняя диагностика и исходный прототип адаптированы.",
-    "src": "src/binary_numbers.cpp",
+    "src": "src/nlohmann/detail/input/binary_numbers.cpp",
     "line": 56,
     "listing": "evidence/binary_numbers.md",
     "ghidra": null,
@@ -1108,7 +1148,9 @@
     "callers": [
       "0x415492e0"
     ],
-    "confidence": "высокая"
+    "confidence": "высокая",
+    "folder": "nlohmann/detail/input",
+    "ida_function_start": true
   },
   "0x41545300": {
     "name": "halfMagnitude",
@@ -1116,7 +1158,7 @@
     "status": "restored",
     "source": "nl.bin · x86 0x41545300–0x4154535f",
     "note": "Знак накладывает вызывающая процедура. Имя функции масштабирования предполагается по поведению.",
-    "src": "src/binary_numbers.cpp",
+    "src": "src/nlohmann/detail/input/binary_numbers.cpp",
     "line": 68,
     "listing": "evidence/binary_numbers.md",
     "ghidra": null,
@@ -1126,7 +1168,9 @@
     "callers": [
       "0x415492e0"
     ],
-    "confidence": "высокая"
+    "confidence": "высокая",
+    "folder": "nlohmann/detail/input",
+    "ida_function_start": true
   },
   "0x41551310": {
     "name": "checkInput",
@@ -1134,7 +1178,7 @@
     "status": "partial",
     "source": "nl.bin · x86 0x41551310–0x415514d3",
     "note": "Обработчик исключений заменён функцией обратного вызова.",
-    "src": "src/binary_numbers.cpp",
+    "src": "src/nlohmann/detail/input/binary_numbers.cpp",
     "line": 86,
     "listing": "evidence/binary_numbers.md",
     "ghidra": null,
@@ -1164,7 +1208,9 @@
       "0x41550370",
       "0x41551f60"
     ],
-    "confidence": "средняя"
+    "confidence": "средняя",
+    "folder": "nlohmann/detail/input",
+    "ida_function_start": true
   },
   "0x41bce350": {
     "name": "leaseTailBuffer",
@@ -1172,7 +1218,7 @@
     "status": "partial",
     "source": "Ghidra L18589–18689",
     "note": "tryCache сворачивает выбор двух указателей и обновление байта вместимости. Размеры считаются в x86.",
-    "src": "src/buffer_allocation.cpp",
+    "src": "src/runtime/buffer_allocation.cpp",
     "line": 7,
     "listing": "evidence/buffer_allocation.md",
     "ghidra": {
@@ -1219,7 +1265,9 @@
       "0x4200a118"
     ],
     "callers": [],
-    "confidence": "средняя"
+    "confidence": "средняя",
+    "folder": "runtime",
+    "ida_function_start": true
   },
   "0x41beed60": {
     "name": "leaseMiddleBuffer",
@@ -1227,7 +1275,7 @@
     "status": "partial",
     "source": "Ghidra L12460–12560",
     "note": "tryCache сворачивает выбор двух указателей и обновление байта вместимости. Размеры считаются в x86.",
-    "src": "src/buffer_allocation.cpp",
+    "src": "src/runtime/buffer_allocation.cpp",
     "line": 26,
     "listing": "evidence/buffer_allocation.md",
     "ghidra": {
@@ -1274,7 +1322,9 @@
       "0x4200a118"
     ],
     "callers": [],
-    "confidence": "средняя"
+    "confidence": "средняя",
+    "folder": "runtime",
+    "ida_function_start": true
   },
   "0x41bf6920": {
     "name": "leaseFrontBuffer",
@@ -1282,7 +1332,7 @@
     "status": "partial",
     "source": "Ghidra L22009–22108",
     "note": "tryCache сворачивает выбор двух указателей и обновление байта вместимости. Размеры считаются в x86.",
-    "src": "src/buffer_allocation.cpp",
+    "src": "src/runtime/buffer_allocation.cpp",
     "line": 45,
     "listing": "evidence/buffer_allocation.md",
     "ghidra": {
@@ -1329,7 +1379,9 @@
       "0x4200a118"
     ],
     "callers": [],
-    "confidence": "средняя"
+    "confidence": "средняя",
+    "folder": "runtime",
+    "ida_function_start": true
   },
   "0x41e5bae0": {
     "name": "retryAlignedAllocation",
@@ -1337,7 +1389,7 @@
     "status": "partial",
     "source": "Ghidra L13954–13975",
     "note": "Ghidra указывает void, но вызывающий код читает результат. Возврат указателя предположителен.",
-    "src": "src/buffer_allocation.cpp",
+    "src": "src/runtime/buffer_allocation.cpp",
     "line": 64,
     "listing": "evidence/buffer_allocation.md",
     "ghidra": {
@@ -1381,7 +1433,9 @@
       "0x4200a118"
     ],
     "callers": [],
-    "confidence": "средняя"
+    "confidence": "средняя",
+    "folder": "runtime",
+    "ida_function_start": true
   },
   "0x41e5bb70": {
     "name": "retryAllocation",
@@ -1389,7 +1443,7 @@
     "status": "partial",
     "source": "Ghidra L17038–17059",
     "note": "Ghidra указывает void, но вызывающий код читает результат. Возврат указателя предположителен.",
-    "src": "src/buffer_allocation.cpp",
+    "src": "src/runtime/buffer_allocation.cpp",
     "line": 78,
     "listing": "evidence/buffer_allocation.md",
     "ghidra": {
@@ -1445,7 +1499,9 @@
       "0x41e57580",
       "0x41e68ab0"
     ],
-    "confidence": "средняя"
+    "confidence": "средняя",
+    "folder": "runtime",
+    "ida_function_start": true
   },
   "0x41e55410": {
     "name": "configureFilterSizes",
@@ -1453,7 +1509,7 @@
     "status": "partial",
     "source": "Ghidra L16955–16987",
     "note": "Модель конфигурации буфера. Связь со сторонней библиотекой не подтверждена.",
-    "src": "src/buffered_filter.cpp",
+    "src": "src/cryptopp/buffered_filter.cpp",
     "line": 7,
     "listing": "evidence/buffered_filter.md",
     "ghidra": {
@@ -1510,7 +1566,9 @@
     "callers": [
       "0x41e55d10"
     ],
-    "confidence": "средняя"
+    "confidence": "средняя",
+    "folder": "cryptopp",
+    "ida_function_start": true
   },
   "0x41e554d0": {
     "name": "flushBlockingFilter",
@@ -1518,7 +1576,7 @@
     "status": "partial",
     "source": "Ghidra L7858–7890",
     "note": "Интерпретация флагов предварительная. Значимым может быть только младший байт.",
-    "src": "src/buffered_filter.cpp",
+    "src": "src/cryptopp/buffered_filter.cpp",
     "line": 18,
     "listing": "evidence/buffered_filter.md",
     "ghidra": {
@@ -1571,7 +1629,9 @@
       "0x4200a118"
     ],
     "callers": [],
-    "confidence": "средняя"
+    "confidence": "средняя",
+    "folder": "cryptopp",
+    "ida_function_start": true
   },
   "0x41e556a0": {
     "name": "feedBufferedFilter",
@@ -1579,7 +1639,7 @@
     "status": "partial",
     "source": "Ghidra L17522–17773",
     "note": "Ветви кольцевого буфера и финализации объединены в операции модели.",
-    "src": "src/buffered_filter.cpp",
+    "src": "src/cryptopp/buffered_filter.cpp",
     "line": 27,
     "listing": "evidence/buffered_filter.md",
     "ghidra": {
@@ -1651,7 +1711,10 @@
       "0x4200c9a0"
     ],
     "callers": [],
-    "confidence": "средняя"
+    "confidence": "средняя",
+    "folder": "cryptopp",
+    "ida_alias": "cryptopp::FilterWithBufferedInput::PutMaybeModifiable",
+    "ida_function_start": true
   },
   "0x41e55d10": {
     "name": "initializeStreamFilter",
@@ -1659,7 +1722,7 @@
     "status": "partial",
     "source": "Ghidra L11999–12079",
     "note": "Представлена инициализация до выбора схемы дополнения.",
-    "src": "src/buffered_filter.cpp",
+    "src": "src/cryptopp/buffered_filter.cpp",
     "line": 41,
     "listing": "evidence/buffered_filter.md",
     "ghidra": {
@@ -1726,7 +1789,10 @@
       "0x4200a6db"
     ],
     "callers": [],
-    "confidence": "средняя"
+    "confidence": "средняя",
+    "folder": "cryptopp",
+    "ida_alias": "cryptopp::StreamTransformationFilter::StreamTransformationFilter",
+    "ida_function_start": true
   },
   "0x41e55ea0": {
     "name": "chooseBlockPadding",
@@ -1734,7 +1800,7 @@
     "status": "partial",
     "source": "Ghidra L16019–16124",
     "note": "Только выбор схемы. tailSize обозначает результат виртуального вызова +0x28.",
-    "src": "src/buffered_filter.cpp",
+    "src": "src/cryptopp/buffered_filter.cpp",
     "line": 57,
     "listing": "evidence/buffered_filter.md",
     "ghidra": {
@@ -1797,7 +1863,9 @@
       "0x4200a118"
     ],
     "callers": [],
-    "confidence": "средняя"
+    "confidence": "средняя",
+    "folder": "cryptopp",
+    "ida_function_start": true
   },
   "0x41e56220": {
     "name": "processFinalBlock",
@@ -1805,7 +1873,7 @@
     "status": "partial",
     "source": "Ghidra L17100–17328",
     "note": "Модель семейств ветвей. Порядок преобразования и проверки см. в evidence.",
-    "src": "src/buffered_filter.cpp",
+    "src": "src/cryptopp/buffered_filter.cpp",
     "line": 68,
     "listing": "evidence/buffered_filter.md",
     "ghidra": {
@@ -1922,7 +1990,10 @@
       "0x4200c9a0"
     ],
     "callers": [],
-    "confidence": "средняя"
+    "confidence": "средняя",
+    "folder": "cryptopp",
+    "ida_alias": "cryptopp::StreamTransformationFilter::LastPut",
+    "ida_function_start": true
   },
   "0x41e56df0": {
     "name": "constructBufferedFilter",
@@ -1930,7 +2001,7 @@
     "status": "partial",
     "source": "Ghidra L19992–20063",
     "note": "Базовые конструкторы и владение присоединённым объектом сокращены.",
-    "src": "src/buffered_filter.cpp",
+    "src": "src/cryptopp/buffered_filter.cpp",
     "line": 86,
     "listing": "evidence/buffered_filter.md",
     "ghidra": {
@@ -1988,7 +2059,9 @@
       "0x4200a118"
     ],
     "callers": [],
-    "confidence": "средняя"
+    "confidence": "средняя",
+    "folder": "cryptopp",
+    "ida_function_start": true
   },
   "0x415438f0": {
     "name": "readByteString",
@@ -1996,7 +2069,7 @@
     "status": "partial",
     "source": "Ghidra L10061–10391",
     "note": "Точка входа адаптирована. Ёмкость фиксирована. Выделение памяти и исключения не воспроизведены.",
-    "src": "src/cbor_reader.cpp",
+    "src": "src/nlohmann/detail/input/cbor_reader.cpp",
     "line": 8,
     "listing": "evidence/cbor_reader.md",
     "ghidra": {
@@ -2105,7 +2178,9 @@
       "0x415438f0",
       "0x415492e0"
     ],
-    "confidence": "высокая"
+    "confidence": "высокая",
+    "folder": "nlohmann/detail/input",
+    "ida_function_start": true
   },
   "0x415492e0": {
     "name": "dispatchCborValue",
@@ -2113,7 +2188,7 @@
     "status": "partial",
     "source": "Ghidra L20069–20859",
     "note": "Переходы по первому байту сверены с Ghidra. События представлены адаптером. Типы чисел и обработка ошибок восстановлены частично.",
-    "src": "src/cbor_reader.cpp",
+    "src": "src/nlohmann/detail/input/cbor_reader.cpp",
     "line": 16,
     "listing": "evidence/cbor_reader.md",
     "ghidra": {
@@ -2261,7 +2336,9 @@
     "callers": [
       "0x415492e0"
     ],
-    "confidence": "высокая"
+    "confidence": "высокая",
+    "folder": "nlohmann/detail/input",
+    "ida_function_start": true
   },
   "0x4154e190": {
     "name": "readTextString",
@@ -2269,7 +2346,7 @@
     "status": "partial",
     "source": "Ghidra L21301–21657",
     "note": "Точка входа адаптирована. Ёмкость фиксирована. Выделение памяти и исключения не воспроизведены.",
-    "src": "src/cbor_reader.cpp",
+    "src": "src/nlohmann/detail/input/cbor_reader.cpp",
     "line": 73,
     "listing": "evidence/cbor_reader.md",
     "ghidra": {
@@ -2381,7 +2458,9 @@
       "0x415492e0",
       "0x4154e190"
     ],
-    "confidence": "высокая"
+    "confidence": "высокая",
+    "folder": "nlohmann/detail/input",
+    "ida_function_start": true
   },
   "0x41bc0660": {
     "name": "writeFormattedBuffer",
@@ -2389,7 +2468,7 @@
     "status": "partial",
     "source": "Ghidra L24839–24918",
     "note": "Только ветвь после форматирования. Не восстановлен полный возвращаемый тип.",
-    "src": "src/console_output.cpp",
+    "src": "src/runtime/streams/console_output.cpp",
     "line": 7,
     "listing": "evidence/console_output.md",
     "ghidra": {
@@ -2455,7 +2534,10 @@
       "0x42028cef"
     ],
     "callers": [],
-    "confidence": "средняя"
+    "confidence": "средняя",
+    "folder": "runtime/streams",
+    "ida_alias": "log_function",
+    "ida_function_start": true
   },
   "0x41e51cc0": {
     "name": "bindStringSink",
@@ -2463,7 +2545,7 @@
     "status": "partial",
     "source": "Ghidra L17846–17876",
     "note": "Тип строки определяется дескриптором и не восстановлен.",
-    "src": "src/crypto_buffers.cpp",
+    "src": "src/cryptopp/crypto_buffers.cpp",
     "line": 7,
     "listing": "evidence/crypto_buffers.md",
     "ghidra": {
@@ -2517,7 +2599,9 @@
       "0x4200a118"
     ],
     "callers": [],
-    "confidence": "средняя"
+    "confidence": "средняя",
+    "folder": "cryptopp",
+    "ida_function_start": true
   },
   "0x41e51f00": {
     "name": "bindAlternateStringSink",
@@ -2525,7 +2609,7 @@
     "status": "partial",
     "source": "Ghidra L9468–9498",
     "note": "Тип строки определяется дескриптором и не восстановлен.",
-    "src": "src/crypto_buffers.cpp",
+    "src": "src/cryptopp/crypto_buffers.cpp",
     "line": 15,
     "listing": "evidence/crypto_buffers.md",
     "ghidra": {
@@ -2579,7 +2663,9 @@
       "0x4200a118"
     ],
     "callers": [],
-    "confidence": "средняя"
+    "confidence": "средняя",
+    "folder": "cryptopp",
+    "ida_function_start": true
   },
   "0x41e56fe0": {
     "name": "bindArraySink",
@@ -2587,7 +2673,7 @@
     "status": "partial",
     "source": "Ghidra L18815–18850",
     "note": "Тип длины предполагается 32-битным.",
-    "src": "src/crypto_buffers.cpp",
+    "src": "src/cryptopp/crypto_buffers.cpp",
     "line": 23,
     "listing": "evidence/crypto_buffers.md",
     "ghidra": {
@@ -2641,7 +2727,9 @@
       "0x4200a118"
     ],
     "callers": [],
-    "confidence": "средняя"
+    "confidence": "средняя",
+    "folder": "cryptopp",
+    "ida_function_start": true
   },
   "0x41e57200": {
     "name": "bindStringStore",
@@ -2649,7 +2737,7 @@
     "status": "partial",
     "source": "Ghidra L12259–12326",
     "note": "Семантика владения сохранённым указателем не установлена.",
-    "src": "src/crypto_buffers.cpp",
+    "src": "src/cryptopp/crypto_buffers.cpp",
     "line": 33,
     "listing": "evidence/crypto_buffers.md",
     "ghidra": {
@@ -2705,7 +2793,9 @@
       "0x4200a118"
     ],
     "callers": [],
-    "confidence": "средняя"
+    "confidence": "средняя",
+    "folder": "cryptopp",
+    "ida_function_start": true
   },
   "0x41e57580": {
     "name": "resizeAndProcessBuffer",
@@ -2713,7 +2803,7 @@
     "status": "partial",
     "source": "Ghidra L23495–23824",
     "note": "Полная резервная ветвь не установлена. Выбор алгоритма по длине не делается.",
-    "src": "src/crypto_buffers.cpp",
+    "src": "src/cryptopp/crypto_buffers.cpp",
     "line": 45,
     "listing": "evidence/crypto_buffers.md",
     "ghidra": {
@@ -2801,7 +2891,10 @@
       "0x42028cdf"
     ],
     "callers": [],
-    "confidence": "средняя"
+    "confidence": "средняя",
+    "folder": "cryptopp",
+    "ida_alias": "AES_key_expansion",
+    "ida_function_start": true
   },
   "0x41e678c0": {
     "name": "accumulateBlockBytes",
@@ -2809,7 +2902,7 @@
     "status": "partial",
     "source": "Ghidra L15245–15337",
     "note": "Модель ожидает ненулевой размер блока и неизменный результат +0x24. Входные VA не разыменовываются.",
-    "src": "src/crypto_buffers.cpp",
+    "src": "src/cryptopp/crypto_buffers.cpp",
     "line": 70,
     "listing": "evidence/crypto_buffers.md",
     "ghidra": {
@@ -2854,7 +2947,9 @@
       "0x4200c9a0"
     ],
     "callers": [],
-    "confidence": "средняя"
+    "confidence": "средняя",
+    "folder": "cryptopp",
+    "ida_function_start": true
   },
   "0x41e53da0": {
     "name": "forwardSingle",
@@ -2862,7 +2957,7 @@
     "status": "partial",
     "source": "Ghidra L22624–22653",
     "note": "Поле +0x10 интерпретировано как длина имени канала.",
-    "src": "src/crypto_channels.cpp",
+    "src": "src/cryptopp/crypto_channels.cpp",
     "line": 7,
     "listing": "evidence/crypto_channels.md",
     "ghidra": {
@@ -2904,7 +2999,9 @@
       "0x4200a118"
     ],
     "callers": [],
-    "confidence": "средняя"
+    "confidence": "средняя",
+    "folder": "cryptopp",
+    "ida_function_start": true
   },
   "0x41e53e20": {
     "name": "forwardFour",
@@ -2912,7 +3009,7 @@
     "status": "partial",
     "source": "Ghidra L14942–14973",
     "note": "Поле +0x10 интерпретировано как длина имени канала.",
-    "src": "src/crypto_channels.cpp",
+    "src": "src/cryptopp/crypto_channels.cpp",
     "line": 19,
     "listing": "evidence/crypto_channels.md",
     "ghidra": {
@@ -2954,7 +3051,9 @@
       "0x4200a118"
     ],
     "callers": [],
-    "confidence": "средняя"
+    "confidence": "средняя",
+    "folder": "cryptopp",
+    "ida_function_start": true
   },
   "0x41e53ee0": {
     "name": "forwardThree",
@@ -2962,7 +3061,7 @@
     "status": "partial",
     "source": "Ghidra L22249–22279",
     "note": "Поле +0x10 интерпретировано как длина имени канала.",
-    "src": "src/crypto_channels.cpp",
+    "src": "src/cryptopp/crypto_channels.cpp",
     "line": 31,
     "listing": "evidence/crypto_channels.md",
     "ghidra": {
@@ -3004,7 +3103,9 @@
       "0x4200a118"
     ],
     "callers": [],
-    "confidence": "средняя"
+    "confidence": "средняя",
+    "folder": "cryptopp",
+    "ida_function_start": true
   },
   "0x41e53f70": {
     "name": "forwardPair",
@@ -3012,7 +3113,7 @@
     "status": "partial",
     "source": "Ghidra L9760–9789",
     "note": "Поле +0x10 интерпретировано как длина имени канала.",
-    "src": "src/crypto_channels.cpp",
+    "src": "src/cryptopp/crypto_channels.cpp",
     "line": 43,
     "listing": "evidence/crypto_channels.md",
     "ghidra": {
@@ -3054,7 +3155,9 @@
       "0x4200a118"
     ],
     "callers": [],
-    "confidence": "средняя"
+    "confidence": "средняя",
+    "folder": "cryptopp",
+    "ida_function_start": true
   },
   "0x4158e900": {
     "name": "checkFeedbackSize",
@@ -3062,7 +3165,7 @@
     "status": "partial",
     "source": "Ghidra L15213–15239",
     "note": "Текст исключения сокращён. configured соответствует полю +0x14.",
-    "src": "src/crypto_parameters.cpp",
+    "src": "src/cryptopp/crypto_parameters.cpp",
     "line": 7,
     "listing": "evidence/crypto_parameters.md",
     "ghidra": {
@@ -3112,7 +3215,9 @@
       "0x4200a118"
     ],
     "callers": [],
-    "confidence": "средняя"
+    "confidence": "средняя",
+    "folder": "cryptopp",
+    "ida_function_start": true
   },
   "0x41e50eb0": {
     "name": "checkParameterType",
@@ -3120,7 +3225,7 @@
     "status": "partial",
     "source": "Ghidra L17065–17094",
     "note": "Аргументы TypeInfo названы условно.",
-    "src": "src/crypto_parameters.cpp",
+    "src": "src/cryptopp/crypto_parameters.cpp",
     "line": 15,
     "listing": "evidence/crypto_parameters.md",
     "ghidra": {
@@ -3166,7 +3271,9 @@
       "0x4200a118"
     ],
     "callers": [],
-    "confidence": "средняя"
+    "confidence": "средняя",
+    "folder": "cryptopp",
+    "ida_function_start": true
   },
   "0x41e51160": {
     "name": "checkWordCount",
@@ -3174,7 +3281,7 @@
     "status": "partial",
     "source": "Ghidra L15614–15641",
     "note": "Тип исключения заменён диагностикой. Сравнение беззнаковое.",
-    "src": "src/crypto_parameters.cpp",
+    "src": "src/cryptopp/crypto_parameters.cpp",
     "line": 25,
     "listing": "evidence/crypto_parameters.md",
     "ghidra": {
@@ -3224,7 +3331,9 @@
       "0x4200a118"
     ],
     "callers": [],
-    "confidence": "средняя"
+    "confidence": "средняя",
+    "folder": "cryptopp",
+    "ida_function_start": true
   },
   "0x41e527c0": {
     "name": "checkAlgorithmAvailability",
@@ -3232,7 +3341,7 @@
     "status": "partial",
     "source": "Ghidra L17348–17397",
     "note": "Назначение двух проверок по отдельности не установлено.",
-    "src": "src/crypto_parameters.cpp",
+    "src": "src/cryptopp/crypto_parameters.cpp",
     "line": 32,
     "listing": "evidence/crypto_parameters.md",
     "ghidra": {
@@ -3303,7 +3412,10 @@
     "callers": [
       "0x41e56df0"
     ],
-    "confidence": "средняя"
+    "confidence": "средняя",
+    "folder": "cryptopp",
+    "ida_alias": "cryptopp::Algorithm::Algorithm",
+    "ida_function_start": true
   },
   "0x41e528a0": {
     "name": "setKeyIfValid",
@@ -3311,7 +3423,7 @@
     "status": "partial",
     "source": "Ghidra L8964–8997",
     "note": "Интерпретация длины ключа косвенная. Текст исключения формируется отдельно.",
-    "src": "src/crypto_parameters.cpp",
+    "src": "src/cryptopp/crypto_parameters.cpp",
     "line": 43,
     "listing": "evidence/crypto_parameters.md",
     "ghidra": {
@@ -3353,7 +3465,10 @@
       "0x4200a118"
     ],
     "callers": [],
-    "confidence": "средняя"
+    "confidence": "средняя",
+    "folder": "cryptopp",
+    "ida_alias": "cryptopp::SimpleKeyingInterface::SetKey",
+    "ida_function_start": true
   },
   "0x41e52a40": {
     "name": "checkNullIv",
@@ -3361,7 +3476,7 @@
     "status": "partial",
     "source": "Ghidra L19949–19986",
     "note": "Тип исключения и имя виртуального метода неизвестны.",
-    "src": "src/crypto_parameters.cpp",
+    "src": "src/cryptopp/crypto_parameters.cpp",
     "line": 51,
     "listing": "evidence/crypto_parameters.md",
     "ghidra": {
@@ -3412,7 +3527,9 @@
       "0x4200a118"
     ],
     "callers": [],
-    "confidence": "средняя"
+    "confidence": "средняя",
+    "folder": "cryptopp",
+    "ida_function_start": true
   },
   "0x41e52ae0": {
     "name": "resolveIvLength",
@@ -3420,7 +3537,7 @@
     "status": "partial",
     "source": "Ghidra L9065–9153",
     "note": "Выходы виртуальных методов +0x20, +0x24 и +0x28 представлены параметрами.",
-    "src": "src/crypto_parameters.cpp",
+    "src": "src/cryptopp/crypto_parameters.cpp",
     "line": 58,
     "listing": "evidence/crypto_parameters.md",
     "ghidra": {
@@ -3499,7 +3616,9 @@
     "callers": [
       "0x41e52cd0"
     ],
-    "confidence": "средняя"
+    "confidence": "средняя",
+    "folder": "cryptopp",
+    "ida_function_start": true
   },
   "0x41e52cd0": {
     "name": "readIvOption",
@@ -3507,7 +3626,7 @@
     "status": "partial",
     "source": "Ghidra L22285–22406",
     "note": "Получение параметра двумя способами. Владение буфером и длина второго варианта неоднозначны.",
-    "src": "src/crypto_parameters.cpp",
+    "src": "src/cryptopp/crypto_parameters.cpp",
     "line": 68,
     "listing": "evidence/crypto_parameters.md",
     "ghidra": {
@@ -3580,7 +3699,9 @@
       "0x4200a118"
     ],
     "callers": [],
-    "confidence": "средняя"
+    "confidence": "средняя",
+    "folder": "cryptopp",
+    "ida_function_start": true
   },
   "0x41e53090": {
     "name": "transformWithOptionalSpecialBlock",
@@ -3588,7 +3709,7 @@
     "status": "partial",
     "source": "Ghidra L9832–9874",
     "note": "Смысл входного и выходного указателей предположителен.",
-    "src": "src/crypto_parameters.cpp",
+    "src": "src/cryptopp/crypto_parameters.cpp",
     "line": 78,
     "listing": "evidence/crypto_parameters.md",
     "ghidra": {
@@ -3639,7 +3760,9 @@
       "0x4200a118"
     ],
     "callers": [],
-    "confidence": "средняя"
+    "confidence": "средняя",
+    "folder": "cryptopp",
+    "ida_function_start": true
   },
   "0x41e53150": {
     "name": "compareTruncatedDigest",
@@ -3647,7 +3770,7 @@
     "status": "partial",
     "source": "Ghidra L9211–9283",
     "note": "Семантика результата сравнения и свойства времени исполнения не установлены.",
-    "src": "src/crypto_parameters.cpp",
+    "src": "src/cryptopp/crypto_parameters.cpp",
     "line": 90,
     "listing": "evidence/crypto_parameters.md",
     "ghidra": {
@@ -3722,7 +3845,9 @@
       "0x4200a118"
     ],
     "callers": [],
-    "confidence": "средняя"
+    "confidence": "средняя",
+    "folder": "cryptopp",
+    "ida_function_start": true
   },
   "0x41e532e0": {
     "name": "validateDigestLength",
@@ -3730,7 +3855,7 @@
     "status": "partial",
     "source": "Ghidra L22571–22618",
     "note": "Размер возвращается через vtable +0x20. Тип исключения упрощён.",
-    "src": "src/crypto_parameters.cpp",
+    "src": "src/cryptopp/crypto_parameters.cpp",
     "line": 104,
     "listing": "evidence/crypto_parameters.md",
     "ghidra": {
@@ -3798,7 +3923,9 @@
       "0x4200a118"
     ],
     "callers": [],
-    "confidence": "средняя"
+    "confidence": "средняя",
+    "folder": "cryptopp",
+    "ida_function_start": true
   },
   "0x412a0a00": {
     "name": "entry_point",
@@ -3806,13 +3933,16 @@
     "status": "partial",
     "source": "r2 / SDK / traces",
     "note": "Два вызова по r2. Назначение точки входа не установлено.",
-    "src": "src/entry_point.cpp",
+    "src": "src/neverlose/entry_point.cpp",
     "line": 7,
     "listing": "evidence/entry_point.md",
     "ghidra": null,
     "callees": [],
     "callers": [],
-    "confidence": "низкая"
+    "confidence": "низкая",
+    "folder": "neverlose",
+    "ida_alias": "EntryPoint",
+    "ida_function_start": true
   },
   "0x41e59da0": {
     "name": "processSingleBlock",
@@ -3820,7 +3950,7 @@
     "status": "partial",
     "source": "Ghidra L24256–24268",
     "note": "Подтверждена SHA-NI ветвь. Резервный обработчик не проверен.",
-    "src": "src/hash_blocks.cpp",
+    "src": "src/cryptopp/hash_blocks.cpp",
     "line": 7,
     "listing": "evidence/hash_blocks.md",
     "ghidra": {
@@ -3865,7 +3995,9 @@
       "0x41ebb510"
     ],
     "callers": [],
-    "confidence": "высокая"
+    "confidence": "высокая",
+    "folder": "cryptopp",
+    "ida_function_start": true
   },
   "0x41e59e00": {
     "name": "processFullBlocks",
@@ -3873,7 +4005,7 @@
     "status": "partial",
     "source": "Ghidra L24274–24308",
     "note": "Резервная ветвь do-while подразумевает минимум один полный блок. Предусловие неизвестно.",
-    "src": "src/hash_blocks.cpp",
+    "src": "src/cryptopp/hash_blocks.cpp",
     "line": 17,
     "listing": "evidence/hash_blocks.md",
     "ghidra": {
@@ -3924,7 +4056,9 @@
       "0x41ebb510"
     ],
     "callers": [],
-    "confidence": "высокая"
+    "confidence": "высокая",
+    "folder": "cryptopp",
+    "ida_function_start": true
   },
   "0x41e5c280": {
     "name": "readBigEndianInteger",
@@ -3932,7 +4066,7 @@
     "status": "partial",
     "source": "Ghidra L7896–7973",
     "note": "Вызовы +0x54 и +0x4c возвращают байт через выходной параметр. Здесь байт показан результатом.",
-    "src": "src/integer_input.cpp",
+    "src": "src/cryptopp/integer_input.cpp",
     "line": 7,
     "listing": "evidence/integer_input.md",
     "ghidra": {
@@ -3991,7 +4125,9 @@
       "0x4200a118"
     ],
     "callers": [],
-    "confidence": "средняя"
+    "confidence": "средняя",
+    "folder": "cryptopp",
+    "ida_function_start": true
   },
   "0x415466a0": {
     "name": "startArray",
@@ -3999,8 +4135,8 @@
     "status": "partial",
     "source": "Ghidra L12566–12614",
     "note": "Расположение стека установлено. Условия пропуска отфильтрованных значений сокращены.",
-    "src": "src/json_events.cpp",
-    "line": 7,
+    "src": "src/nlohmann/detail/input/json_events.cpp",
+    "line": 8,
     "listing": "evidence/json_events.md",
     "ghidra": {
       "name": "FUN_415466a0",
@@ -4058,7 +4194,9 @@
       "0x4200a118"
     ],
     "callers": [],
-    "confidence": "средняя"
+    "confidence": "средняя",
+    "folder": "nlohmann/detail/input",
+    "ida_function_start": true
   },
   "0x41549290": {
     "name": "failRead",
@@ -4066,8 +4204,8 @@
     "status": "partial",
     "source": "Ghidra L15591–15608",
     "note": "Тип исключения не подменён типом из STL. rethrowConstructed обозначает вызов __CxxThrowException_8.",
-    "src": "src/json_events.cpp",
-    "line": 23,
+    "src": "src/nlohmann/detail/input/json_events.cpp",
+    "line": 24,
     "listing": "evidence/json_events.md",
     "ghidra": {
       "name": "FUN_41549290",
@@ -4121,7 +4259,9 @@
       "0x41551310",
       "0x4158d780"
     ],
-    "confidence": "средняя"
+    "confidence": "средняя",
+    "folder": "nlohmann/detail/input",
+    "ida_function_start": true
   },
   "0x41551c30": {
     "name": "startObject",
@@ -4129,8 +4269,8 @@
     "status": "partial",
     "source": "Ghidra L10822–10870",
     "note": "Расположение стека установлено. Условия пропуска отфильтрованных значений сокращены.",
-    "src": "src/json_events.cpp",
-    "line": 33,
+    "src": "src/nlohmann/detail/input/json_events.cpp",
+    "line": 34,
     "listing": "evidence/json_events.md",
     "ghidra": {
       "name": "FUN_41551c30",
@@ -4188,16 +4328,18 @@
       "0x4200a118"
     ],
     "callers": [],
-    "confidence": "средняя"
+    "confidence": "средняя",
+    "folder": "nlohmann/detail/input",
+    "ida_function_start": true
   },
   "0x41578b50": {
     "name": "startFilteredObject",
     "module": "json_events",
     "status": "partial",
     "source": "Ghidra L16887–16949",
-    "note": "Расположение стека установлено. Условия пропуска отфильтрованных значений сокращены.",
-    "src": "src/json_events.cpp",
-    "line": 49,
+    "note": "Событие 0 и сохранение решения до вставки объекта. Проверен текстовый путь с неизвестной длиной, исключения упрощены.",
+    "src": "src/nlohmann/detail/input/json_events.cpp",
+    "line": 54,
     "listing": "evidence/json_events.md",
     "ghidra": {
       "name": "FUN_41578b50",
@@ -4256,6 +4398,7 @@
     "callees": [
       "0x412bc730",
       "0x412c58d0",
+      "0x412ce5f0",
       "0x412f0f50",
       "0x41433570",
       "0x4157a6e0",
@@ -4266,15 +4409,17 @@
     "callers": [
       "0x41577af0"
     ],
-    "confidence": "средняя"
+    "confidence": "высокая",
+    "folder": "nlohmann/detail/input",
+    "ida_function_start": true
   },
   "0x415856d0": {
     "name": "finishFilteredObject",
     "module": "json_events",
     "status": "partial",
     "source": "Ghidra L14754–14936",
-    "note": "Условия удаления отброшенного узла сокращены.",
-    "src": "src/json_events.cpp",
+    "note": "Событие 1 при живом кадре. После снятия кадра у родителя удаляется только первый элемент с тегом 9.",
+    "src": "src/nlohmann/detail/input/json_events.cpp",
     "line": 67,
     "listing": "evidence/json_events.md",
     "ghidra": {
@@ -4335,27 +4480,31 @@
     },
     "callees": [
       "0x412c18b0",
+      "0x412ce5f0",
       "0x4130ed20",
       "0x413174e0",
       "0x4131bff0",
       "0x41585d40",
       "0x41587170",
       "0x41da8dac",
-      "0x4200a118"
+      "0x4200a118",
+      "0x4200a225"
     ],
     "callers": [
       "0x41577af0"
     ],
-    "confidence": "средняя"
+    "confidence": "высокая",
+    "folder": "nlohmann/detail/input",
+    "ida_function_start": true
   },
   "0x41585bb0": {
     "name": "startFilteredArray",
     "module": "json_events",
     "status": "partial",
     "source": "Ghidra L23427–23489",
-    "note": "Расположение стека установлено. Условия пропуска отфильтрованных значений сокращены.",
-    "src": "src/json_events.cpp",
-    "line": 80,
+    "note": "Событие 2 и сохранение решения до вставки массива. Проверен текстовый путь с неизвестной длиной, исключения упрощены.",
+    "src": "src/nlohmann/detail/input/json_events.cpp",
+    "line": 99,
     "listing": "evidence/json_events.md",
     "ghidra": {
       "name": "FUN_41585bb0",
@@ -4414,6 +4563,7 @@
     "callees": [
       "0x412bc730",
       "0x412c58d0",
+      "0x412ce5f0",
       "0x412f0f50",
       "0x41433570",
       "0x4157a6e0",
@@ -4424,7 +4574,9 @@
     "callers": [
       "0x41577af0"
     ],
-    "confidence": "средняя"
+    "confidence": "высокая",
+    "folder": "nlohmann/detail/input",
+    "ida_function_start": true
   },
   "0x4158b020": {
     "name": "failFilteredParse",
@@ -4432,8 +4584,8 @@
     "status": "partial",
     "source": "Ghidra L18792–18809",
     "note": "Тип исключения не подменён типом из STL. rethrowConstructed обозначает вызов __CxxThrowException_8.",
-    "src": "src/json_events.cpp",
-    "line": 98,
+    "src": "src/nlohmann/detail/input/json_events.cpp",
+    "line": 115,
     "listing": "evidence/json_events.md",
     "ghidra": {
       "name": "FUN_4158b020",
@@ -4473,12 +4625,15 @@
     },
     "callees": [
       "0x412d0830",
+      "0x41da7c5c",
       "0x4200a118"
     ],
     "callers": [
       "0x41577af0"
     ],
-    "confidence": "средняя"
+    "confidence": "средняя",
+    "folder": "nlohmann/detail/input",
+    "ida_function_start": true
   },
   "0x4158fc50": {
     "name": "failFilteredRead",
@@ -4486,8 +4641,8 @@
     "status": "partial",
     "source": "Ghidra L15190–15207",
     "note": "Тип исключения не подменён типом из STL. rethrowConstructed обозначает вызов __CxxThrowException_8.",
-    "src": "src/json_events.cpp",
-    "line": 108,
+    "src": "src/nlohmann/detail/input/json_events.cpp",
+    "line": 125,
     "listing": "evidence/json_events.md",
     "ghidra": {
       "name": "FUN_4158fc50",
@@ -4527,12 +4682,15 @@
     },
     "callees": [
       "0x41548560",
+      "0x41da7c5c",
       "0x4200a118"
     ],
     "callers": [
       "0x41577af0"
     ],
-    "confidence": "средняя"
+    "confidence": "средняя",
+    "folder": "nlohmann/detail/input",
+    "ida_function_start": true
   },
   "0x4158fe10": {
     "name": "failParse",
@@ -4540,8 +4698,8 @@
     "status": "partial",
     "source": "Ghidra L14685–14702",
     "note": "Тип исключения не подменён типом из STL. rethrowConstructed обозначает вызов __CxxThrowException_8.",
-    "src": "src/json_events.cpp",
-    "line": 118,
+    "src": "src/nlohmann/detail/input/json_events.cpp",
+    "line": 135,
     "listing": "evidence/json_events.md",
     "ghidra": {
       "name": "FUN_4158fe10",
@@ -4586,7 +4744,9 @@
     "callers": [
       "0x4158d780"
     ],
-    "confidence": "средняя"
+    "confidence": "средняя",
+    "folder": "nlohmann/detail/input",
+    "ida_function_start": true
   },
   "0x412bd370": {
     "name": "checkedValueAddress",
@@ -4594,8 +4754,8 @@
     "status": "partial",
     "source": "Ghidra L9708–9754",
     "note": "Исключение упрощено до текста. Модель VA32 не разыменовывает адреса.",
-    "src": "src/json_iterators.cpp",
-    "line": 7,
+    "src": "src/nlohmann/detail/iterators/json_iterators.cpp",
+    "line": 8,
     "listing": "evidence/json_iterators.md",
     "ghidra": {
       "name": "FUN_412bd370",
@@ -4661,16 +4821,18 @@
       "0x41616c00",
       "0x41ab9330"
     ],
-    "confidence": "средняя"
+    "confidence": "средняя",
+    "folder": "nlohmann/detail/iterators",
+    "ida_function_start": true
   },
   "0x41585d40": {
     "name": "eraseIterator",
     "module": "json_iterators",
     "status": "partial",
     "source": "Ghidra L19483–19630",
-    "note": "Возвращаемый итератор представлен объектом. Различия освобождения строки и бинарного буфера см. в листинге.",
-    "src": "src/json_iterators.cpp",
-    "line": 17,
+    "note": "Подтверждены две ветви удаления в связанных контейнерах. Путь ошибок итератора и владение памятью показаны частично.",
+    "src": "src/nlohmann/detail/iterators/json_iterators.cpp",
+    "line": 18,
     "listing": "evidence/json_iterators.md",
     "ghidra": {
       "name": "FUN_41585d40",
@@ -4756,6 +4918,7 @@
     "callees": [
       "0x412abcd0",
       "0x412c18b0",
+      "0x412ce5f0",
       "0x412fff10",
       "0x4130ed20",
       "0x41313f00",
@@ -4764,12 +4927,15 @@
       "0x415864f0",
       "0x41da7be5",
       "0x4200a118",
+      "0x4200a225",
       "0x42028cef"
     ],
     "callers": [
       "0x415856d0"
     ],
-    "confidence": "средняя"
+    "confidence": "высокая",
+    "folder": "nlohmann/detail/iterators",
+    "ida_function_start": true
   },
   "0x41ac3270": {
     "name": "positionValueAddress",
@@ -4777,8 +4943,8 @@
     "status": "partial",
     "source": "Ghidra L23388–23421",
     "note": "Исключение упрощено до текста. Модель VA32 не разыменовывает адреса.",
-    "src": "src/json_iterators.cpp",
-    "line": 39,
+    "src": "src/nlohmann/detail/iterators/json_iterators.cpp",
+    "line": 40,
     "listing": "evidence/json_iterators.md",
     "ghidra": {
       "name": "FUN_41ac3270",
@@ -4831,7 +4997,9 @@
     "callers": [
       "0x41ab9330"
     ],
-    "confidence": "средняя"
+    "confidence": "средняя",
+    "folder": "nlohmann/detail/iterators",
+    "ida_function_start": true
   },
   "0x41af4190": {
     "name": "equalPositions",
@@ -4839,8 +5007,8 @@
     "status": "partial",
     "source": "Ghidra L22528–22565",
     "note": "tag считывался из общего владельца. Текст исключения упрощён.",
-    "src": "src/json_iterators.cpp",
-    "line": 49,
+    "src": "src/nlohmann/detail/iterators/json_iterators.cpp",
+    "line": 50,
     "listing": "evidence/json_iterators.md",
     "ghidra": {
       "name": "FUN_41af4190",
@@ -4893,7 +5061,9 @@
     "callers": [
       "0x41ab9330"
     ],
-    "confidence": "средняя"
+    "confidence": "средняя",
+    "folder": "nlohmann/detail/iterators",
+    "ida_function_start": true
   },
   "0x41434170": {
     "name": "escapeUtf8",
@@ -4901,7 +5071,7 @@
     "status": "partial",
     "source": "Ghidra L19636–19943",
     "note": "Реализованы режимы 0, 1 и 2. Исключения и запись байтов используют адаптированный интерфейс.",
-    "src": "src/json_text.cpp",
+    "src": "src/nlohmann/detail/output/json_text.cpp",
     "line": 7,
     "listing": "evidence/json_text.md",
     "ghidra": {
@@ -4991,7 +5161,9 @@
       "0x4200a118"
     ],
     "callers": [],
-    "confidence": "высокая"
+    "confidence": "высокая",
+    "folder": "nlohmann/detail/output",
+    "ida_function_start": true
   },
   "0x41548ea0": {
     "name": "scanNumberToken",
@@ -4999,7 +5171,7 @@
     "status": "partial",
     "source": "nl.bin · x86 0x41548ea0–0x41548fc9",
     "note": "Ветви лексера и обработчики проверены по x86. Буферы, преобразование чисел и исключения адаптированы.",
-    "src": "src/json_token_parser.cpp",
+    "src": "src/nlohmann/detail/input/json_token_parser.cpp",
     "line": 8,
     "listing": "evidence/json_token_parser.md",
     "ghidra": null,
@@ -5015,15 +5187,17 @@
     "callers": [
       "0x4154bcd0"
     ],
-    "confidence": "высокая"
+    "confidence": "высокая",
+    "folder": "nlohmann/detail/input",
+    "ida_function_start": true
   },
   "0x41577af0": {
     "name": "dispatchParserTokens",
     "module": "json_token_parser",
     "status": "partial",
     "source": "Ghidra L22773–23181",
-    "note": "Фильтрующий обработчик представлен событиями. Выделение памяти и возвраты обработчиков адаптированы.",
-    "src": "src/json_token_parser.cpp",
+    "note": "Подтверждены последовательность событий, отбор значений и ошибки для неизменяющего фильтра. Произвольный код обработчика неизвестен.",
+    "src": "src/nlohmann/detail/input/json_token_parser.cpp",
     "line": 17,
     "listing": "evidence/json_token_parser.md",
     "ghidra": {
@@ -5147,6 +5321,7 @@
       "function_pointers": []
     },
     "callees": [
+      "0x412a25c0",
       "0x412c58d0",
       "0x412ce5f0",
       "0x41309010",
@@ -5174,20 +5349,24 @@
       "0x4158fc50",
       "0x41da7be5",
       "0x4200a118",
+      "0x4200ace5",
+      "0x42026cac",
       "0x42028cef"
     ],
     "callers": [
       "0x4157b040"
     ],
-    "confidence": "средняя"
+    "confidence": "высокая",
+    "folder": "nlohmann/detail/input",
+    "ida_function_start": true
   },
   "0x4157b040": {
     "name": "parseWithTrailingCheck",
     "module": "json_token_parser",
     "status": "partial",
     "source": "Ghidra L15647–16013",
-    "note": "Запись тега 9 подтверждена по 0x4157b505. Модель отдельно сохраняет первую ошибку. Ветвь с фильтром неполна.",
-    "src": "src/json_token_parser.cpp",
+    "note": "Проверены ветвь с фильтром и замена тега 9 на 0 при успешном разборе. Модель сохраняет первую ошибку.",
+    "src": "src/nlohmann/detail/input/json_token_parser.cpp",
     "line": 28,
     "listing": "evidence/json_token_parser.md",
     "ghidra": {
@@ -5278,7 +5457,9 @@
       "0x42028cef"
     ],
     "callers": [],
-    "confidence": "высокая"
+    "confidence": "высокая",
+    "folder": "nlohmann/detail/input",
+    "ida_function_start": true
   },
   "0x4157bc60": {
     "name": "scanParserToken",
@@ -5286,7 +5467,7 @@
     "status": "partial",
     "source": "nl.bin · x86 0x4157bc60–0x4157bd89",
     "note": "Ветви лексера и обработчики проверены по x86. Буферы, преобразование чисел и исключения адаптированы.",
-    "src": "src/json_token_parser.cpp",
+    "src": "src/nlohmann/detail/input/json_token_parser.cpp",
     "line": 47,
     "listing": "evidence/json_token_parser.md",
     "ghidra": null,
@@ -5304,7 +5485,9 @@
       "0x4157b040",
       "0x4158d780"
     ],
-    "confidence": "высокая"
+    "confidence": "высокая",
+    "folder": "nlohmann/detail/input",
+    "ida_function_start": true
   },
   "0x4158d780": {
     "name": "dispatchReaderTokens",
@@ -5312,7 +5495,7 @@
     "status": "partial",
     "source": "Ghidra L10397–10816",
     "note": "Разбор, дерево и первая ошибка проверены по x86. Типы хоста заменяют память гостя и исключения.",
-    "src": "src/json_token_parser.cpp",
+    "src": "src/nlohmann/detail/input/json_token_parser.cpp",
     "line": 56,
     "listing": "evidence/json_token_parser.md",
     "ghidra": {
@@ -5466,7 +5649,9 @@
     "callers": [
       "0x4157b040"
     ],
-    "confidence": "высокая"
+    "confidence": "высокая",
+    "folder": "nlohmann/detail/input",
+    "ida_function_start": true
   },
   "0x412a5610": {
     "name": "mergeObjectRange",
@@ -5474,7 +5659,7 @@
     "status": "partial",
     "source": "Ghidra L21751–22003",
     "note": "Значение поля при конфликте ключей и рекурсивное слияние не установлены.",
-    "src": "src/json_values.cpp",
+    "src": "src/nlohmann/json_values.cpp",
     "line": 7,
     "listing": "evidence/json_values.md",
     "ghidra": {
@@ -5661,7 +5846,9 @@
       "0x4200a118"
     ],
     "callers": [],
-    "confidence": "средняя"
+    "confidence": "средняя",
+    "folder": "nlohmann",
+    "ida_function_start": true
   },
   "0x412a6790": {
     "name": "indexObject",
@@ -5669,7 +5856,7 @@
     "status": "partial",
     "source": "Ghidra L8452–8507",
     "note": "Подтверждена вставка с копированием ключа в 0x41312160. Псевдокод возвращает адрес поля +0x28.",
-    "src": "src/json_values.cpp",
+    "src": "src/nlohmann/json_values.cpp",
     "line": 19,
     "listing": "evidence/json_values.md",
     "ghidra": {
@@ -5730,7 +5917,9 @@
     "callers": [
       "0x41616c00"
     ],
-    "confidence": "высокая"
+    "confidence": "высокая",
+    "folder": "nlohmann",
+    "ida_function_start": true
   },
   "0x412a9b40": {
     "name": "appendMovedValue",
@@ -5738,7 +5927,7 @@
     "status": "partial",
     "source": "Ghidra L9003–9059",
     "note": "Шаг элемента равен 16. Рост буфера не развёрнут.",
-    "src": "src/json_values.cpp",
+    "src": "src/nlohmann/json_values.cpp",
     "line": 33,
     "listing": "evidence/json_values.md",
     "ghidra": {
@@ -5795,7 +5984,9 @@
       "0x4200a118"
     ],
     "callers": [],
-    "confidence": "средняя"
+    "confidence": "средняя",
+    "folder": "nlohmann",
+    "ida_function_start": true
   },
   "0x412bb6d0": {
     "name": "readUnsigned",
@@ -5803,7 +5994,7 @@
     "status": "partial",
     "source": "Ghidra L14708–14748",
     "note": "Входы представляют альтернативы поля +8. Для double вне диапазона результат не проверен.",
-    "src": "src/json_values.cpp",
+    "src": "src/nlohmann/json_values.cpp",
     "line": 48,
     "listing": "evidence/json_values.md",
     "ghidra": {
@@ -5860,7 +6051,9 @@
     "callers": [
       "0x41319870"
     ],
-    "confidence": "средняя"
+    "confidence": "средняя",
+    "folder": "nlohmann",
+    "ida_function_start": true
   },
   "0x412d31c0": {
     "name": "createFromInitializer",
@@ -5868,7 +6061,7 @@
     "status": "partial",
     "source": "Ghidra L11714–11830",
     "note": "Модель проверки пар. Владение временными элементами не восстановлено.",
-    "src": "src/json_values.cpp",
+    "src": "src/nlohmann/json_values.cpp",
     "line": 61,
     "listing": "evidence/json_values.md",
     "ghidra": {
@@ -5939,7 +6132,9 @@
       "0x4200a118"
     ],
     "callers": [],
-    "confidence": "средняя"
+    "confidence": "средняя",
+    "folder": "nlohmann",
+    "ida_function_start": true
   },
   "0x412d9f70": {
     "name": "readBooleanByte",
@@ -5947,7 +6142,7 @@
     "status": "partial",
     "source": "Ghidra L8551–8584",
     "note": "Выходной байт возвращён по значению. В оригинале запись через указатель.",
-    "src": "src/json_values.cpp",
+    "src": "src/nlohmann/json_values.cpp",
     "line": 73,
     "listing": "evidence/json_values.md",
     "ghidra": {
@@ -6001,7 +6196,9 @@
       "0x4200a118"
     ],
     "callers": [],
-    "confidence": "средняя"
+    "confidence": "средняя",
+    "folder": "nlohmann",
+    "ida_function_start": true
   },
   "0x41319870": {
     "name": "visitOwnedIterators",
@@ -6009,7 +6206,7 @@
     "status": "partial",
     "source": "Ghidra L18215–18488",
     "note": "Показаны начальный вызов и проверка владельцев. Назначение блокировки предположительно.",
-    "src": "src/json_values.cpp",
+    "src": "src/nlohmann/json_values.cpp",
     "line": 81,
     "listing": "evidence/json_values.md",
     "ghidra": {
@@ -6108,7 +6305,9 @@
       "0x42028cef"
     ],
     "callers": [],
-    "confidence": "средняя"
+    "confidence": "средняя",
+    "folder": "nlohmann",
+    "ida_function_start": true
   },
   "0x413caa20": {
     "name": "indexObjectCString",
@@ -6116,7 +6315,7 @@
     "status": "partial",
     "source": "Ghidra L11589–11708",
     "note": "Подтверждена вставка с переносом ключа в 0x413c5050. Псевдокод возвращает адрес поля +0x28.",
-    "src": "src/json_values.cpp",
+    "src": "src/nlohmann/json_values.cpp",
     "line": 91,
     "listing": "evidence/json_values.md",
     "ghidra": {
@@ -6192,7 +6391,10 @@
       "0x413c75c0",
       "0x41616c00"
     ],
-    "confidence": "высокая"
+    "confidence": "высокая",
+    "folder": "nlohmann",
+    "ida_alias": "nlohmann::json::operator[]",
+    "ida_function_start": true
   },
   "0x41531c30": {
     "name": "appendCopiedValue",
@@ -6200,7 +6402,7 @@
     "status": "partial",
     "source": "Ghidra L11940–11993",
     "note": "Шаг элемента равен 16. Рост буфера не развёрнут.",
-    "src": "src/json_values.cpp",
+    "src": "src/nlohmann/json_values.cpp",
     "line": 105,
     "listing": "evidence/json_values.md",
     "ghidra": {
@@ -6260,7 +6462,9 @@
       "0x4200a118"
     ],
     "callers": [],
-    "confidence": "средняя"
+    "confidence": "средняя",
+    "folder": "nlohmann",
+    "ida_function_start": true
   },
   "0x41bc9670": {
     "name": "QueryLuaLibrary",
@@ -6268,13 +6472,16 @@
     "status": "partial",
     "source": "r2 / SDK / traces",
     "note": "Видна модель метода SDK. Наблюдения из эмулятора не раскрывают нативную реализацию.",
-    "src": "src/lua_query.cpp",
+    "src": "src/neverlose/network/lua_query.cpp",
     "line": 7,
     "listing": "evidence/lua_query.md",
     "ghidra": null,
     "callees": [],
     "callers": [],
-    "confidence": "низкая"
+    "confidence": "низкая",
+    "folder": "neverlose/network",
+    "ida_alias": "Requester::GetLuaLib",
+    "ida_function_start": true
   },
   "0x41a3e750": {
     "name": "checkCallbackAndResolve",
@@ -6282,7 +6489,7 @@
     "status": "partial",
     "source": "Ghidra L14979–15164",
     "note": "Начальная проверка типа 6. Связь со стеком Lua вероятна. Жизненный цикл аргументов не восстановлен.",
-    "src": "src/lua_references.cpp",
+    "src": "src/neverlose/lua/lua_references.cpp",
     "line": 7,
     "listing": "evidence/lua_references.md",
     "ghidra": {
@@ -6397,7 +6604,9 @@
       "0x4200a118"
     ],
     "callers": [],
-    "confidence": "средняя"
+    "confidence": "средняя",
+    "folder": "neverlose/lua",
+    "ida_function_start": true
   },
   "0x41a5d960": {
     "name": "checkCallbackAndCopy",
@@ -6405,7 +6614,7 @@
     "status": "partial",
     "source": "Ghidra L9900–10055",
     "note": "Начальная проверка типа 6. Связь со стеком Lua вероятна. Жизненный цикл аргументов не восстановлен.",
-    "src": "src/lua_references.cpp",
+    "src": "src/neverlose/lua/lua_references.cpp",
     "line": 18,
     "listing": "evidence/lua_references.md",
     "ghidra": {
@@ -6517,7 +6726,9 @@
       "0x4200a118"
     ],
     "callers": [],
-    "confidence": "средняя"
+    "confidence": "средняя",
+    "folder": "neverlose/lua",
+    "ida_function_start": true
   },
   "0x41a81bd0": {
     "name": "invokeWithStackTail",
@@ -6525,7 +6736,7 @@
     "status": "partial",
     "source": "Ghidra L10876–10914",
     "note": "Вызов со значением -10000 похож на освобождение ссылки в реестре Lua. Сигнатура не установлена.",
-    "src": "src/lua_references.cpp",
+    "src": "src/neverlose/lua/lua_references.cpp",
     "line": 29,
     "listing": "evidence/lua_references.md",
     "ghidra": {
@@ -6573,7 +6784,9 @@
       "0x4200a118"
     ],
     "callers": [],
-    "confidence": "средняя"
+    "confidence": "средняя",
+    "folder": "neverlose/lua",
+    "ida_function_start": true
   },
   "0x41a82d00": {
     "name": "invokeWithLocalDescriptor",
@@ -6581,7 +6794,7 @@
     "status": "partial",
     "source": "Ghidra L16993–17032",
     "note": "Вызов со значением -10000 похож на освобождение ссылки в реестре Lua. Сигнатура не установлена.",
-    "src": "src/lua_references.cpp",
+    "src": "src/neverlose/lua/lua_references.cpp",
     "line": 41,
     "listing": "evidence/lua_references.md",
     "ghidra": {
@@ -6629,7 +6842,9 @@
       "0x4200a118"
     ],
     "callers": [],
-    "confidence": "средняя"
+    "confidence": "средняя",
+    "folder": "neverlose/lua",
+    "ida_function_start": true
   },
   "0x41a88b80": {
     "name": "checkReferenceRange",
@@ -6637,7 +6852,7 @@
     "status": "partial",
     "source": "Ghidra L21042–21295",
     "note": "Только проверка диапазона и выбор хранения аргумента.",
-    "src": "src/lua_references.cpp",
+    "src": "src/neverlose/lua/lua_references.cpp",
     "line": 54,
     "listing": "evidence/lua_references.md",
     "ghidra": {
@@ -6790,7 +7005,9 @@
       "0x420333f1"
     ],
     "callers": [],
-    "confidence": "средняя"
+    "confidence": "средняя",
+    "folder": "neverlose/lua",
+    "ida_function_start": true
   },
   "0x41aa60c0": {
     "name": "invokeWithStackCheck",
@@ -6798,7 +7015,7 @@
     "status": "partial",
     "source": "Ghidra L18494–18583",
     "note": "Аргументы финального вызова частично известны.",
-    "src": "src/lua_references.cpp",
+    "src": "src/neverlose/lua/lua_references.cpp",
     "line": 64,
     "listing": "evidence/lua_references.md",
     "ghidra": {
@@ -6873,7 +7090,9 @@
       "0x4200a118"
     ],
     "callers": [],
-    "confidence": "средняя"
+    "confidence": "средняя",
+    "folder": "neverlose/lua",
+    "ida_function_start": true
   },
   "0x41ab9330": {
     "name": "visitJsonReference",
@@ -6881,7 +7100,7 @@
     "status": "partial",
     "source": "Ghidra L12620–13948",
     "note": "Фрагмент одной ветви. Полный порядок обхода JSON и переходы между ветвями не установлены.",
-    "src": "src/lua_references.cpp",
+    "src": "src/neverlose/lua/lua_references.cpp",
     "line": 74,
     "listing": "evidence/lua_references.md",
     "ghidra": {
@@ -7182,7 +7401,9 @@
     "callers": [
       "0x41ac9110"
     ],
-    "confidence": "средняя"
+    "confidence": "средняя",
+    "folder": "neverlose/lua",
+    "ida_function_start": true
   },
   "0x41abf6b0": {
     "name": "invokeAlternateTail",
@@ -7190,7 +7411,7 @@
     "status": "partial",
     "source": "Ghidra L16319–16357",
     "note": "Вызов со значением -10000 похож на освобождение ссылки в реестре Lua. Сигнатура не установлена.",
-    "src": "src/lua_references.cpp",
+    "src": "src/neverlose/lua/lua_references.cpp",
     "line": 84,
     "listing": "evidence/lua_references.md",
     "ghidra": {
@@ -7238,7 +7459,9 @@
       "0x4200a118"
     ],
     "callers": [],
-    "confidence": "средняя"
+    "confidence": "средняя",
+    "folder": "neverlose/lua",
+    "ida_function_start": true
   },
   "0x41ac9110": {
     "name": "copyOrResolveReference",
@@ -7246,7 +7469,7 @@
     "status": "partial",
     "source": "Ghidra L8816–8958",
     "note": "Фрагмент ветвления. Назначение результирующего объекта не доказано.",
-    "src": "src/lua_references.cpp",
+    "src": "src/neverlose/lua/lua_references.cpp",
     "line": 96,
     "listing": "evidence/lua_references.md",
     "ghidra": {
@@ -7322,7 +7545,9 @@
       "0x42028cef"
     ],
     "callers": [],
-    "confidence": "средняя"
+    "confidence": "средняя",
+    "folder": "neverlose/lua",
+    "ida_function_start": true
   },
   "0x41ae8b60": {
     "name": "prepareStackReference",
@@ -7330,7 +7555,7 @@
     "status": "partial",
     "source": "Ghidra L8626–8726",
     "note": "Смысл 21 как запаса стека предположителен.",
-    "src": "src/lua_references.cpp",
+    "src": "src/neverlose/lua/lua_references.cpp",
     "line": 109,
     "listing": "evidence/lua_references.md",
     "ghidra": {
@@ -7408,7 +7633,9 @@
       "0x4200a118"
     ],
     "callers": [],
-    "confidence": "средняя"
+    "confidence": "средняя",
+    "folder": "neverlose/lua",
+    "ida_function_start": true
   },
   "0x41af0d50": {
     "name": "checkCallbackAndPush",
@@ -7416,7 +7643,7 @@
     "status": "partial",
     "source": "Ghidra L13981–14281",
     "note": "Начальная проверка типа 6. Связь со стеком Lua вероятна. Жизненный цикл аргументов не восстановлен.",
-    "src": "src/lua_references.cpp",
+    "src": "src/neverlose/lua/lua_references.cpp",
     "line": 119,
     "listing": "evidence/lua_references.md",
     "ghidra": {
@@ -7568,7 +7795,9 @@
     "callers": [
       "0x41af0d50"
     ],
-    "confidence": "средняя"
+    "confidence": "средняя",
+    "folder": "neverlose/lua",
+    "ida_function_start": true
   },
   "0x41b57450": {
     "name": "resolveRegistryReference",
@@ -7576,7 +7805,7 @@
     "status": "partial",
     "source": "Ghidra L24068–24241",
     "note": "Показаны начальный доступ и конечное индексирование. Промежуточное преобразование не воспроизведено.",
-    "src": "src/lua_references.cpp",
+    "src": "src/neverlose/lua/lua_references.cpp",
     "line": 130,
     "listing": "evidence/lua_references.md",
     "ghidra": {
@@ -7731,7 +7960,9 @@
       "0x41ae8b60",
       "0x41af0d50"
     ],
-    "confidence": "средняя"
+    "confidence": "средняя",
+    "folder": "neverlose/lua",
+    "ida_function_start": true
   },
   "0x41b62510": {
     "name": "formatStackDiagnostic",
@@ -7739,7 +7970,7 @@
     "status": "partial",
     "source": "Ghidra L9623–9702",
     "note": "Роль функции установлена по форматированию и вызывающим ветвям. Выход не восстановлен.",
-    "src": "src/lua_references.cpp",
+    "src": "src/neverlose/lua/lua_references.cpp",
     "line": 141,
     "listing": "evidence/lua_references.md",
     "ghidra": {
@@ -7829,7 +8060,9 @@
       "0x41a88b80",
       "0x41af0d50"
     ],
-    "confidence": "средняя"
+    "confidence": "средняя",
+    "folder": "neverlose/lua",
+    "ida_function_start": true
   },
   "0x413c75c0": {
     "name": "readRequestorTable",
@@ -7837,7 +8070,7 @@
     "status": "partial",
     "source": "Ghidra L92–1977",
     "note": "В Ghidra видны записи в стек перед вызовом. Тип и количество аргументов не установлены. CRC выделен отдельно.",
-    "src": "src/render_targets.cpp",
+    "src": "src/neverlose/render_targets.cpp",
     "line": 7,
     "listing": "evidence/render_targets.md",
     "ghidra": {
@@ -8831,7 +9064,9 @@
       "0x42028cef"
     ],
     "callers": [],
-    "confidence": "низкая"
+    "confidence": "низкая",
+    "folder": "neverlose",
+    "ida_function_start": false
   },
   "0x41bc9450": {
     "name": "Requestor_Instance",
@@ -8839,7 +9074,7 @@
     "status": "partial",
     "source": "Ghidra L24804–24826",
     "note": "Граница медленной ветви уточнена по r2. Вспомогательные вызовы и смысл TLS не подтверждены.",
-    "src": "src/requestor.cpp",
+    "src": "src/neverlose/network/requestor.cpp",
     "line": 7,
     "listing": "evidence/requestor.md",
     "ghidra": {
@@ -9178,7 +9413,10 @@
       "0x41bc5690",
       "0x41bc6c10"
     ],
-    "confidence": "средняя"
+    "confidence": "средняя",
+    "folder": "neverlose/network",
+    "ida_alias": "Requester::GetInstance",
+    "ida_function_start": true
   },
   "0x415e96c0": {
     "name": "prepareTemporaryArgument",
@@ -9186,7 +9424,7 @@
     "status": "partial",
     "source": "Ghidra L1983–4198",
     "note": "Один из пяти участков. В теле 63 ссылки на запись C-строк. Виртуальный вызов по индексу 4 не доказывает, что сработала QueryLuaLibrary.",
-    "src": "src/requestor_arguments.cpp",
+    "src": "src/neverlose/network/requestor_arguments.cpp",
     "line": 7,
     "listing": "evidence/requestor_arguments.md",
     "ghidra": {
@@ -10914,7 +11152,10 @@
       "0x42028cef"
     ],
     "callers": [],
-    "confidence": "низкая"
+    "confidence": "низкая",
+    "folder": "neverlose/network",
+    "ida_alias": "CrashMessage",
+    "ida_function_start": true
   },
   "0x41616c00": {
     "name": "dispatchTemporaryPair",
@@ -10922,7 +11163,7 @@
     "status": "partial",
     "source": "Ghidra L4204–7339",
     "note": "Аргументы на стеке не согласуются с fn3 SDK. Не доказано, что это рендеринг.",
-    "src": "src/requestor_arguments.cpp",
+    "src": "src/neverlose/network/requestor_arguments.cpp",
     "line": 18,
     "listing": "evidence/requestor_arguments.md",
     "ghidra": {
@@ -11806,7 +12047,10 @@
       "0x42b504e5"
     ],
     "callers": [],
-    "confidence": "низкая"
+    "confidence": "низкая",
+    "folder": "neverlose/network",
+    "ida_alias": "crc_check2?",
+    "ida_function_start": true
   },
   "0x41bc98e0": {
     "name": "MakeRequest",
@@ -11814,13 +12058,16 @@
     "status": "vmp-by-trace",
     "source": "r2 / SDK / traces",
     "note": "Видна модель метода SDK. Наблюдения из эмулятора не раскрывают нативную реализацию.",
-    "src": "src/requestor_send.cpp",
+    "src": "src/neverlose/network/requestor_send.cpp",
     "line": 7,
     "listing": "evidence/requestor_send.md",
     "ghidra": null,
     "callees": [],
     "callers": [],
-    "confidence": "низкая"
+    "confidence": "низкая",
+    "folder": "neverlose/network",
+    "ida_alias": "Requester::MakeRequest",
+    "ida_function_start": true
   },
   "0x412a24c0": {
     "name": "throwArrayLength",
@@ -11828,7 +12075,7 @@
     "status": "partial",
     "source": "Ghidra L9880–9894",
     "note": "Три слова объекта воспроизведены по стеку. Имя класса по одной таблице не доказано.",
-    "src": "src/runtime_exceptions.cpp",
+    "src": "src/runtime/runtime_exceptions.cpp",
     "line": 7,
     "listing": "evidence/runtime_exceptions.md",
     "ghidra": {
@@ -11876,6 +12123,7 @@
       "0x412f0f50",
       "0x41312570",
       "0x4131a060",
+      "0x4132a4a0",
       "0x41524f10",
       "0x41543630",
       "0x415463a0",
@@ -11886,7 +12134,10 @@
       "0x41551970",
       "0x41554480"
     ],
-    "confidence": "средняя"
+    "confidence": "средняя",
+    "folder": "runtime",
+    "ida_alias": "throw_bad_array_new_length",
+    "ida_function_start": true
   },
   "0x413be780": {
     "name": "throwBadCast",
@@ -11894,7 +12145,7 @@
     "status": "partial",
     "source": "Ghidra L8531–8545",
     "note": "Три слова объекта воспроизведены по стеку. Имя класса по одной таблице не доказано.",
-    "src": "src/runtime_exceptions.cpp",
+    "src": "src/runtime/runtime_exceptions.cpp",
     "line": 15,
     "listing": "evidence/runtime_exceptions.md",
     "ghidra": {
@@ -11938,7 +12189,9 @@
       "0x4200a118"
     ],
     "callers": [],
-    "confidence": "средняя"
+    "confidence": "средняя",
+    "folder": "runtime",
+    "ida_function_start": true
   },
   "0x414965b0": {
     "name": "throwEmptyObject",
@@ -11946,7 +12199,7 @@
     "status": "partial",
     "source": "Ghidra L21663–21677",
     "note": "Три слова объекта воспроизведены по стеку. Имя класса по одной таблице не доказано.",
-    "src": "src/runtime_exceptions.cpp",
+    "src": "src/runtime/runtime_exceptions.cpp",
     "line": 23,
     "listing": "evidence/runtime_exceptions.md",
     "ghidra": {
@@ -11985,7 +12238,9 @@
       "0x4200a118"
     ],
     "callers": [],
-    "confidence": "средняя"
+    "confidence": "средняя",
+    "folder": "runtime",
+    "ida_function_start": true
   },
   "0x41b65350": {
     "name": "copyGlobalOrRethrow",
@@ -11993,7 +12248,7 @@
     "status": "partial",
     "source": "Ghidra L19381–19395",
     "note": "Нулевые параметры похожи на повторный выброс MSVC.",
-    "src": "src/runtime_exceptions.cpp",
+    "src": "src/runtime/runtime_exceptions.cpp",
     "line": 31,
     "listing": "evidence/runtime_exceptions.md",
     "ghidra": {
@@ -12032,7 +12287,9 @@
       "0x4200a118"
     ],
     "callers": [],
-    "confidence": "средняя"
+    "confidence": "средняя",
+    "folder": "runtime",
+    "ida_function_start": true
   },
   "0x41bd6bc0": {
     "name": "throwEmptyCallback",
@@ -12040,7 +12297,7 @@
     "status": "partial",
     "source": "Ghidra L15170–15184",
     "note": "Три слова объекта воспроизведены по стеку. Имя класса по одной таблице не доказано.",
-    "src": "src/runtime_exceptions.cpp",
+    "src": "src/runtime/runtime_exceptions.cpp",
     "line": 40,
     "listing": "evidence/runtime_exceptions.md",
     "ghidra": {
@@ -12079,7 +12336,9 @@
       "0x4200a118"
     ],
     "callers": [],
-    "confidence": "средняя"
+    "confidence": "средняя",
+    "folder": "runtime",
+    "ida_function_start": true
   },
   "0x41da8afc": {
     "name": "throwIndexedSystemError",
@@ -12087,7 +12346,7 @@
     "status": "partial",
     "source": "Ghidra L8513–8525",
     "note": "Тип кода ошибки и размер таблиц не подтверждены.",
-    "src": "src/runtime_exceptions.cpp",
+    "src": "src/runtime/runtime_exceptions.cpp",
     "line": 48,
     "listing": "evidence/runtime_exceptions.md",
     "ghidra": {
@@ -12140,7 +12399,10 @@
       "0x415bb670",
       "0x41616c00"
     ],
-    "confidence": "средняя"
+    "confidence": "средняя",
+    "folder": "runtime",
+    "ida_alias": "throw_num_error",
+    "ida_function_start": true
   },
   "0x41da8cb0": {
     "name": "throwAllocationFailure",
@@ -12148,7 +12410,7 @@
     "status": "partial",
     "source": "Ghidra L22514–22522",
     "note": "Имя обозначает вид построения исключения. Точный тип требует RTTI. Нумерация по порядку в отчёте.",
-    "src": "src/runtime_exceptions.cpp",
+    "src": "src/runtime/runtime_exceptions.cpp",
     "line": 58,
     "listing": "evidence/runtime_exceptions.md",
     "ghidra": {
@@ -12190,7 +12452,10 @@
       "0x4200a118"
     ],
     "callers": [],
-    "confidence": "средняя"
+    "confidence": "средняя",
+    "folder": "runtime",
+    "ida_alias": "throw_bad_allocation",
+    "ida_function_start": true
   },
   "0x41da8ccd": {
     "name": "throwFirstMessageError",
@@ -12198,7 +12463,7 @@
     "status": "partial",
     "source": "Ghidra L8438–8446",
     "note": "Имя обозначает вид построения исключения. Точный тип требует RTTI. Нумерация по порядку в отчёте.",
-    "src": "src/runtime_exceptions.cpp",
+    "src": "src/runtime/runtime_exceptions.cpp",
     "line": 66,
     "listing": "evidence/runtime_exceptions.md",
     "ghidra": {
@@ -12240,7 +12505,9 @@
       "0x4200a118"
     ],
     "callers": [],
-    "confidence": "средняя"
+    "confidence": "средняя",
+    "folder": "runtime",
+    "ida_function_start": true
   },
   "0x41da8ced": {
     "name": "throwSecondMessageError",
@@ -12248,7 +12515,7 @@
     "status": "partial",
     "source": "Ghidra L8424–8432",
     "note": "Имя обозначает вид построения исключения. Точный тип требует RTTI. Нумерация по порядку в отчёте.",
-    "src": "src/runtime_exceptions.cpp",
+    "src": "src/runtime/runtime_exceptions.cpp",
     "line": 74,
     "listing": "evidence/runtime_exceptions.md",
     "ghidra": {
@@ -12294,7 +12561,10 @@
       "0x412cbf50",
       "0x41517ff0"
     ],
-    "confidence": "средняя"
+    "confidence": "средняя",
+    "folder": "runtime",
+    "ida_alias": "throw_msg0",
+    "ida_function_start": true
   },
   "0x41da8d0d": {
     "name": "throwThirdMessageError",
@@ -12302,7 +12572,7 @@
     "status": "partial",
     "source": "Ghidra L9795–9803",
     "note": "Имя обозначает вид построения исключения. Точный тип требует RTTI. Нумерация по порядку в отчёте.",
-    "src": "src/runtime_exceptions.cpp",
+    "src": "src/runtime/runtime_exceptions.cpp",
     "line": 82,
     "listing": "evidence/runtime_exceptions.md",
     "ghidra": {
@@ -12344,7 +12614,10 @@
       "0x4200a118"
     ],
     "callers": [],
-    "confidence": "средняя"
+    "confidence": "средняя",
+    "folder": "runtime",
+    "ida_alias": "throw_msg",
+    "ida_function_start": true
   },
   "0x41da8d2d": {
     "name": "throwCustomMessageError",
@@ -12352,7 +12625,7 @@
     "status": "partial",
     "source": "Ghidra L16363–16371",
     "note": "Имя обозначает вид построения исключения. Точный тип требует RTTI. Нумерация по порядку в отчёте.",
-    "src": "src/runtime_exceptions.cpp",
+    "src": "src/runtime/runtime_exceptions.cpp",
     "line": 90,
     "listing": "evidence/runtime_exceptions.md",
     "ghidra": {
@@ -12394,7 +12667,9 @@
       "0x4200a118"
     ],
     "callers": [],
-    "confidence": "средняя"
+    "confidence": "средняя",
+    "folder": "runtime",
+    "ida_function_start": true
   },
   "0x41da8dac": {
     "name": "throwMissingCallable",
@@ -12402,7 +12677,7 @@
     "status": "partial",
     "source": "Ghidra L16873–16881",
     "note": "Имя обозначает вид построения исключения. Точный тип требует RTTI. Нумерация по порядку в отчёте.",
-    "src": "src/runtime_exceptions.cpp",
+    "src": "src/runtime/runtime_exceptions.cpp",
     "line": 98,
     "listing": "evidence/runtime_exceptions.md",
     "ghidra": {
@@ -12449,10 +12724,21 @@
     ],
     "callers": [
       "0x41578b50",
+      "0x4157a7f0",
+      "0x4157acb0",
+      "0x4157b880",
+      "0x4157d5f0",
       "0x415856d0",
-      "0x41585bb0"
+      "0x41585bb0",
+      "0x415868b0",
+      "0x41586e20",
+      "0x41587620",
+      "0x41587e30",
+      "0x4158b3f0"
     ],
-    "confidence": "средняя"
+    "confidence": "средняя",
+    "folder": "runtime",
+    "ida_function_start": true
   },
   "0x41da8e77": {
     "name": "throwRegexError",
@@ -12460,7 +12746,7 @@
     "status": "partial",
     "source": "Ghidra L17334–17342",
     "note": "Имя обозначает вид построения исключения. Точный тип требует RTTI. Нумерация по порядку в отчёте.",
-    "src": "src/runtime_exceptions.cpp",
+    "src": "src/runtime/runtime_exceptions.cpp",
     "line": 106,
     "listing": "evidence/runtime_exceptions.md",
     "ghidra": {
@@ -12500,7 +12786,9 @@
       "0x4200a118"
     ],
     "callers": [],
-    "confidence": "средняя"
+    "confidence": "средняя",
+    "folder": "runtime",
+    "ida_function_start": true
   },
   "0x41da9213": {
     "name": "copyAndRaiseException",
@@ -12508,7 +12796,7 @@
     "status": "partial",
     "source": "Ghidra L17779–17840",
     "note": "Модель повторного выброса. Работа со стеком и временем жизни сокращена.",
-    "src": "src/runtime_exceptions.cpp",
+    "src": "src/runtime/runtime_exceptions.cpp",
     "line": 114,
     "listing": "evidence/runtime_exceptions.md",
     "ghidra": {
@@ -12552,7 +12840,9 @@
       "0x4202f699"
     ],
     "callers": [],
-    "confidence": "средняя"
+    "confidence": "средняя",
+    "folder": "runtime",
+    "ida_function_start": true
   },
   "0x41dcd210": {
     "name": "routeRuntimeDiagnostic",
@@ -12560,7 +12850,7 @@
     "status": "partial",
     "source": "Ghidra L24015–24062",
     "note": "Пара косвенных вызовов похожа на вход и выход из блокировки.",
-    "src": "src/runtime_exceptions.cpp",
+    "src": "src/runtime/runtime_exceptions.cpp",
     "line": 129,
     "listing": "evidence/runtime_exceptions.md",
     "ghidra": {
@@ -12607,7 +12897,9 @@
       "0x4200a118"
     ],
     "callers": [],
-    "confidence": "средняя"
+    "confidence": "средняя",
+    "folder": "runtime",
+    "ida_function_start": true
   },
   "0x41e024ec": {
     "name": "throwArrayLengthFromHelper",
@@ -12615,7 +12907,7 @@
     "status": "partial",
     "source": "Ghidra L21028–21036",
     "note": "Имя обозначает вид построения исключения. Точный тип требует RTTI. Нумерация по порядку в отчёте.",
-    "src": "src/runtime_exceptions.cpp",
+    "src": "src/runtime/runtime_exceptions.cpp",
     "line": 147,
     "listing": "evidence/runtime_exceptions.md",
     "ghidra": {
@@ -12657,7 +12949,10 @@
       "0x4200a118"
     ],
     "callers": [],
-    "confidence": "средняя"
+    "confidence": "средняя",
+    "folder": "runtime",
+    "ida_alias": "throw_bad_array_new_len",
+    "ida_function_start": true
   },
   "0x41e52010": {
     "name": "throwLibraryError",
@@ -12665,7 +12960,7 @@
     "status": "partial",
     "source": "Ghidra L22233–22243",
     "note": "Имя обозначает вид построения исключения. Точный тип требует RTTI. Нумерация по порядку в отчёте.",
-    "src": "src/runtime_exceptions.cpp",
+    "src": "src/runtime/runtime_exceptions.cpp",
     "line": 155,
     "listing": "evidence/runtime_exceptions.md",
     "ghidra": {
@@ -12707,7 +13002,9 @@
       "0x4200a118"
     ],
     "callers": [],
-    "confidence": "средняя"
+    "confidence": "средняя",
+    "folder": "runtime",
+    "ida_function_start": true
   },
   "0x41f70f90": {
     "name": "throwComError",
@@ -12715,7 +13012,7 @@
     "status": "partial",
     "source": "Ghidra L15577–15585",
     "note": "Имя обозначает вид построения исключения. Точный тип требует RTTI. Нумерация по порядку в отчёте.",
-    "src": "src/runtime_exceptions.cpp",
+    "src": "src/runtime/runtime_exceptions.cpp",
     "line": 163,
     "listing": "evidence/runtime_exceptions.md",
     "ghidra": {
@@ -12755,7 +13052,9 @@
       "0x4200a118"
     ],
     "callers": [],
-    "confidence": "средняя"
+    "confidence": "средняя",
+    "folder": "runtime",
+    "ida_function_start": true
   },
   "0x4200a118": {
     "name": "raiseCppExceptionTail",
@@ -12763,7 +13062,7 @@
     "status": "partial",
     "source": "r2 / SDK / traces",
     "note": "Финальный вызов. Более ранняя ветвь способна заменить метаданные.",
-    "src": "src/runtime_exceptions.cpp",
+    "src": "src/runtime/runtime_exceptions.cpp",
     "line": 171,
     "listing": "evidence/runtime_exceptions.md",
     "ghidra": null,
@@ -12904,7 +13203,10 @@
       "0x42035c07",
       "0x42035fb6"
     ],
-    "confidence": "средняя"
+    "confidence": "средняя",
+    "folder": "runtime",
+    "ida_alias": "_CxxThrowException",
+    "ida_function_start": true
   },
   "0x4200a6db": {
     "name": "adjustDynamicCast",
@@ -12912,7 +13214,7 @@
     "status": "partial",
     "source": "Ghidra L9159–9205",
     "note": "Смысл флагов выведен по MSVC RTTI. Вспомогательные обходы классов не декомпилированы.",
-    "src": "src/runtime_exceptions.cpp",
+    "src": "src/runtime/runtime_exceptions.cpp",
     "line": 181,
     "listing": "evidence/runtime_exceptions.md",
     "ghidra": {
@@ -12977,7 +13279,10 @@
       "0x41ab9330",
       "0x41e55d10"
     ],
-    "confidence": "средняя"
+    "confidence": "средняя",
+    "folder": "runtime",
+    "ida_alias": "dynamic_cast",
+    "ida_function_start": true
   },
   "0x42035c07": {
     "name": "recordThreadException",
@@ -12985,7 +13290,7 @@
     "status": "partial",
     "source": "Ghidra L9809–9826",
     "note": "Обе ветви не возвращаются по Ghidra. Данные CRT см. в листинге.",
-    "src": "src/runtime_exceptions.cpp",
+    "src": "src/runtime/runtime_exceptions.cpp",
     "line": 196,
     "listing": "evidence/runtime_exceptions.md",
     "ghidra": {
@@ -13035,7 +13340,9 @@
     "callers": [
       "0x42035fb6"
     ],
-    "confidence": "средняя"
+    "confidence": "средняя",
+    "folder": "runtime",
+    "ida_function_start": true
   },
   "0x42035fb6": {
     "name": "dispatchExceptionState",
@@ -13043,7 +13350,7 @@
     "status": "partial",
     "source": "Ghidra L11395–11583",
     "note": "Сводка разбора исключений. Не воспроизводит поиск обработчиков и раскрутку стека.",
-    "src": "src/runtime_exceptions.cpp",
+    "src": "src/runtime/runtime_exceptions.cpp",
     "line": 206,
     "listing": "evidence/runtime_exceptions.md",
     "ghidra": {
@@ -13113,7 +13420,9 @@
       "0x420363db"
     ],
     "callers": [],
-    "confidence": "средняя"
+    "confidence": "средняя",
+    "folder": "runtime",
+    "ida_function_start": true
   },
   "0x412a3310": {
     "name": "parseHexAndWildcards",
@@ -13121,7 +13430,7 @@
     "status": "partial",
     "source": "Ghidra L24691–24791",
     "note": "Фрагмент разбора текста. Конечный потребитель и его результат не моделируются.",
-    "src": "src/runtime_storage.cpp",
+    "src": "src/runtime/runtime_storage.cpp",
     "line": 7,
     "listing": "evidence/runtime_storage.md",
     "ghidra": {
@@ -13179,7 +13488,10 @@
       "0x4202c9c4"
     ],
     "callers": [],
-    "confidence": "средняя"
+    "confidence": "средняя",
+    "folder": "runtime",
+    "ida_alias": "FindPattern",
+    "ida_function_start": true
   },
   "0x41391230": {
     "name": "releaseGlobalRange",
@@ -13187,7 +13499,7 @@
     "status": "partial",
     "source": "Ghidra L24650–24685",
     "note": "Расчёт размера и проверка метаданных аллокатора свернуты.",
-    "src": "src/runtime_storage.cpp",
+    "src": "src/runtime/runtime_storage.cpp",
     "line": 22,
     "listing": "evidence/runtime_storage.md",
     "ghidra": {
@@ -13232,7 +13544,9 @@
       "0x42028cef"
     ],
     "callers": [],
-    "confidence": "средняя"
+    "confidence": "средняя",
+    "folder": "runtime",
+    "ida_function_start": false
   },
   "0x413c7290": {
     "name": "releaseGuardedObject",
@@ -13240,7 +13554,7 @@
     "status": "partial",
     "source": "Ghidra L8590–8620",
     "note": "Тип флагов неизвестен. Вызов по нулевому смещению может быть деструктором.",
-    "src": "src/runtime_storage.cpp",
+    "src": "src/runtime/runtime_storage.cpp",
     "line": 34,
     "listing": "evidence/runtime_storage.md",
     "ghidra": {
@@ -13282,7 +13596,9 @@
       "0x4200a118"
     ],
     "callers": [],
-    "confidence": "средняя"
+    "confidence": "средняя",
+    "folder": "runtime",
+    "ida_function_start": true
   },
   "0x415bb670": {
     "name": "initializeAndDispatch",
@@ -13290,7 +13606,7 @@
     "status": "partial",
     "source": "Ghidra L24325–24644",
     "note": "Фрагмент общей инициализации. Назначение диспетчера не доказано.",
-    "src": "src/runtime_storage.cpp",
+    "src": "src/runtime/runtime_storage.cpp",
     "line": 46,
     "listing": "evidence/runtime_storage.md",
     "ghidra": {
@@ -13403,7 +13719,9 @@
       "0x42028cef"
     ],
     "callers": [],
-    "confidence": "средняя"
+    "confidence": "средняя",
+    "folder": "runtime",
+    "ida_function_start": true
   },
   "0x41da0ba0": {
     "name": "mem_dispatcher",
@@ -13411,7 +13729,7 @@
     "status": "partial",
     "source": "r2 / SDK / traces",
     "note": "Ghidra L39254 в логе сообщает об ошибке pcode. В r2 нет тела.",
-    "src": "src/runtime_storage.cpp",
+    "src": "src/runtime/runtime_storage.cpp",
     "line": 57,
     "listing": "evidence/runtime_storage.md",
     "ghidra": null,
@@ -13421,7 +13739,10 @@
       "0x41391230",
       "0x415bb670"
     ],
-    "confidence": "низкая"
+    "confidence": "низкая",
+    "folder": "runtime",
+    "ida_alias": "MemDispatcher",
+    "ida_function_start": true
   },
   "0x41ebb510": {
     "name": "SHA256_transform",
@@ -13429,7 +13750,7 @@
     "status": "restored",
     "source": "nl.bin · x86 0x41ebb510–0x41ebb8a4",
     "note": "Восстановлено преобразование полных блоков. Тип возврата и имена аргументов условны.",
-    "src": "src/sha256_transform.cpp",
+    "src": "src/checksums/sha256_transform.cpp",
     "line": 7,
     "listing": "evidence/sha256_transform.md",
     "ghidra": null,
@@ -13438,7 +13759,10 @@
       "0x41e59da0",
       "0x41e59e00"
     ],
-    "confidence": "высокая"
+    "confidence": "высокая",
+    "folder": "checksums",
+    "ida_alias": "sha256_trash",
+    "ida_function_start": true
   },
   "0x413a47d0": {
     "name": "initializeStreamFields",
@@ -13446,7 +13770,7 @@
     "status": "partial",
     "source": "Ghidra L18695–18786",
     "note": "Ветвь инициализации. Происхождение локали и назначение флага не установлены.",
-    "src": "src/stream_lifetime.cpp",
+    "src": "src/runtime/streams/stream_lifetime.cpp",
     "line": 7,
     "listing": "evidence/stream_lifetime.md",
     "ghidra": {
@@ -13519,7 +13843,9 @@
       "0x415e9400",
       "0x419951e0"
     ],
-    "confidence": "средняя"
+    "confidence": "средняя",
+    "folder": "runtime/streams",
+    "ida_function_start": true
   },
   "0x413c7110": {
     "name": "checkStreamState",
@@ -13527,7 +13853,7 @@
     "status": "partial",
     "source": "Ghidra L19401–19477",
     "note": "Предполагаемое закрытие буфера. Точный тип ресурса не определён.",
-    "src": "src/stream_lifetime.cpp",
+    "src": "src/runtime/streams/stream_lifetime.cpp",
     "line": 26,
     "listing": "evidence/stream_lifetime.md",
     "ghidra": {
@@ -13596,7 +13922,9 @@
       "0x41616c00",
       "0x41bc0660"
     ],
-    "confidence": "средняя"
+    "confidence": "средняя",
+    "folder": "runtime/streams",
+    "ida_function_start": true
   },
   "0x413cf630": {
     "name": "initBufferView",
@@ -13604,7 +13932,7 @@
     "status": "partial",
     "source": "Ghidra L12332–12454",
     "note": "constructBase означает param_5 != 0. Назначение таблицы и флагов предварительное.",
-    "src": "src/stream_lifetime.cpp",
+    "src": "src/runtime/streams/stream_lifetime.cpp",
     "line": 43,
     "listing": "evidence/stream_lifetime.md",
     "ghidra": {
@@ -13675,7 +14003,9 @@
       "0x413c75c0",
       "0x41616c00"
     ],
-    "confidence": "средняя"
+    "confidence": "средняя",
+    "folder": "runtime/streams",
+    "ida_function_start": true
   },
   "0x415e9400": {
     "name": "initExtendedBufferView",
@@ -13683,7 +14013,7 @@
     "status": "partial",
     "source": "Ghidra L16743–16867",
     "note": "constructBase означает param_5 != 0. Назначение таблицы и флагов предварительное.",
-    "src": "src/stream_lifetime.cpp",
+    "src": "src/runtime/streams/stream_lifetime.cpp",
     "line": 52,
     "listing": "evidence/stream_lifetime.md",
     "ghidra": {
@@ -13752,7 +14082,9 @@
     "callers": [
       "0x415e96c0"
     ],
-    "confidence": "средняя"
+    "confidence": "средняя",
+    "folder": "runtime/streams",
+    "ida_function_start": true
   },
   "0x415f2300": {
     "name": "checkExtendedStreamState",
@@ -13760,7 +14092,7 @@
     "status": "partial",
     "source": "Ghidra L16237–16313",
     "note": "Предполагаемое закрытие буфера. Точный тип ресурса не определён.",
-    "src": "src/stream_lifetime.cpp",
+    "src": "src/runtime/streams/stream_lifetime.cpp",
     "line": 61,
     "listing": "evidence/stream_lifetime.md",
     "ghidra": {
@@ -13825,7 +14157,9 @@
     "callers": [
       "0x415e96c0"
     ],
-    "confidence": "средняя"
+    "confidence": "средняя",
+    "folder": "runtime/streams",
+    "ida_function_start": true
   },
   "0x419951e0": {
     "name": "initConsoleBuffer",
@@ -13833,7 +14167,7 @@
     "status": "partial",
     "source": "Ghidra L15343–15465",
     "note": "constructBase означает param_5 != 0. Назначение таблицы и флагов предварительное.",
-    "src": "src/stream_lifetime.cpp",
+    "src": "src/runtime/streams/stream_lifetime.cpp",
     "line": 78,
     "listing": "evidence/stream_lifetime.md",
     "ghidra": {
@@ -13902,7 +14236,9 @@
     "callers": [
       "0x41bc0660"
     ],
-    "confidence": "средняя"
+    "confidence": "средняя",
+    "folder": "runtime/streams",
+    "ida_function_start": true
   },
   "0x412cdf20": {
     "name": "putByte",
@@ -13910,7 +14246,7 @@
     "status": "partial",
     "source": "Ghidra L22659–22767",
     "note": "Показана ветвь записи байта. Состояние потока, синхронизация и исключения сокращены.",
-    "src": "src/stream_output.cpp",
+    "src": "src/runtime/streams/stream_output.cpp",
     "line": 7,
     "listing": "evidence/stream_output.md",
     "ghidra": {
@@ -13972,7 +14308,9 @@
       "0x4200a118"
     ],
     "callers": [],
-    "confidence": "средняя"
+    "confidence": "средняя",
+    "folder": "runtime/streams",
+    "ida_function_start": true
   },
   "0x412da840": {
     "name": "writeSpan",
@@ -13980,7 +14318,7 @@
     "status": "partial",
     "source": "Ghidra L15471–15571",
     "note": "Два слова длины объединены. Обработка исключений сокращена.",
-    "src": "src/stream_output.cpp",
+    "src": "src/runtime/streams/stream_output.cpp",
     "line": 16,
     "listing": "evidence/stream_output.md",
     "ghidra": {
@@ -14049,7 +14387,9 @@
       "0x413c75c0",
       "0x41616c00"
     ],
-    "confidence": "средняя"
+    "confidence": "средняя",
+    "folder": "runtime/streams",
+    "ida_function_start": true
   },
   "0x412f6a60": {
     "name": "flushBuffer",
@@ -14057,7 +14397,7 @@
     "status": "partial",
     "source": "Ghidra L7764–7852",
     "note": "Смысл связанных потоков выведен по рекурсивному вызову.",
-    "src": "src/stream_output.cpp",
+    "src": "src/runtime/streams/stream_output.cpp",
     "line": 26,
     "listing": "evidence/stream_output.md",
     "ghidra": {
@@ -14141,7 +14481,9 @@
       "0x415e8b60",
       "0x415e90d0"
     ],
-    "confidence": "средняя"
+    "confidence": "средняя",
+    "folder": "runtime/streams",
+    "ida_function_start": true
   },
   "0x412f8740": {
     "name": "syncWhenGood",
@@ -14149,7 +14491,7 @@
     "status": "partial",
     "source": "Ghidra L18856–18906",
     "note": "Не моделируются маска исключений и очистка локального состояния.",
-    "src": "src/stream_output.cpp",
+    "src": "src/runtime/streams/stream_output.cpp",
     "line": 35,
     "listing": "evidence/stream_output.md",
     "ghidra": {
@@ -14226,7 +14568,9 @@
       "0x415e8b60",
       "0x415e90d0"
     ],
-    "confidence": "средняя"
+    "confidence": "средняя",
+    "folder": "runtime/streams",
+    "ida_function_start": true
   },
   "0x412ff910": {
     "name": "writePaddedCString",
@@ -14234,7 +14578,7 @@
     "status": "partial",
     "source": "Ghidra L23187–23382",
     "note": "Успешная ветвь. Ошибки заполнения и состояния потока см. в листинге.",
-    "src": "src/stream_output.cpp",
+    "src": "src/runtime/streams/stream_output.cpp",
     "line": 43,
     "listing": "evidence/stream_output.md",
     "ghidra": {
@@ -14304,7 +14648,9 @@
       "0x415e96c0",
       "0x41bc0660"
     ],
-    "confidence": "средняя"
+    "confidence": "средняя",
+    "folder": "runtime/streams",
+    "ida_function_start": true
   },
   "0x4133b4a0": {
     "name": "writePaddedRange",
@@ -14312,7 +14658,7 @@
     "status": "partial",
     "source": "Ghidra L23830–24009",
     "note": "Успешная ветвь. Ошибки заполнения и состояния потока см. в листинге.",
-    "src": "src/stream_output.cpp",
+    "src": "src/runtime/streams/stream_output.cpp",
     "line": 55,
     "listing": "evidence/stream_output.md",
     "ghidra": {
@@ -14378,7 +14724,9 @@
     "callers": [
       "0x415e96c0"
     ],
-    "confidence": "средняя"
+    "confidence": "средняя",
+    "folder": "runtime/streams",
+    "ida_function_start": true
   },
   "0x413ab410": {
     "name": "insertFloat",
@@ -14386,7 +14734,7 @@
     "status": "partial",
     "source": "Ghidra L22114–22227",
     "note": "Смещение виртуального метода известно. Тип фасета и полный список аргументов предположительны.",
-    "src": "src/stream_output.cpp",
+    "src": "src/runtime/streams/stream_output.cpp",
     "line": 67,
     "listing": "evidence/stream_output.md",
     "ghidra": {
@@ -14451,7 +14799,9 @@
       "0x4200a118"
     ],
     "callers": [],
-    "confidence": "средняя"
+    "confidence": "средняя",
+    "folder": "runtime/streams",
+    "ida_function_start": true
   },
   "0x413ea9d0": {
     "name": "insertByteFacet",
@@ -14459,7 +14809,7 @@
     "status": "partial",
     "source": "Ghidra L17403–17516",
     "note": "Смещение виртуального метода известно. Тип фасета и полный список аргументов предположительны.",
-    "src": "src/stream_output.cpp",
+    "src": "src/runtime/streams/stream_output.cpp",
     "line": 77,
     "listing": "evidence/stream_output.md",
     "ghidra": {
@@ -14524,7 +14874,9 @@
       "0x4200a118"
     ],
     "callers": [],
-    "confidence": "средняя"
+    "confidence": "средняя",
+    "folder": "runtime/streams",
+    "ida_function_start": true
   },
   "0x41417e70": {
     "name": "insertWordFacet",
@@ -14532,7 +14884,7 @@
     "status": "partial",
     "source": "Ghidra L20909–21022",
     "note": "Смещение виртуального метода известно. Тип фасета и полный список аргументов предположительны.",
-    "src": "src/stream_output.cpp",
+    "src": "src/runtime/streams/stream_output.cpp",
     "line": 87,
     "listing": "evidence/stream_output.md",
     "ghidra": {
@@ -14601,7 +14953,9 @@
     "callers": [
       "0x415e96c0"
     ],
-    "confidence": "средняя"
+    "confidence": "средняя",
+    "folder": "runtime/streams",
+    "ida_function_start": true
   },
   "0x415e8b60": {
     "name": "insertNumericFacet",
@@ -14609,7 +14963,7 @@
     "status": "partial",
     "source": "Ghidra L9504–9617",
     "note": "Смещение виртуального метода известно. Тип фасета и полный список аргументов предположительны.",
-    "src": "src/stream_output.cpp",
+    "src": "src/runtime/streams/stream_output.cpp",
     "line": 97,
     "listing": "evidence/stream_output.md",
     "ghidra": {
@@ -14678,7 +15032,9 @@
     "callers": [
       "0x415e96c0"
     ],
-    "confidence": "средняя"
+    "confidence": "средняя",
+    "folder": "runtime/streams",
+    "ida_function_start": true
   },
   "0x415e90d0": {
     "name": "insertScalarFacet",
@@ -14686,7 +15042,7 @@
     "status": "partial",
     "source": "Ghidra L14566–14679",
     "note": "Смещение виртуального метода известно. Тип фасета и полный список аргументов предположительны.",
-    "src": "src/stream_output.cpp",
+    "src": "src/runtime/streams/stream_output.cpp",
     "line": 107,
     "listing": "evidence/stream_output.md",
     "ghidra": {
@@ -14755,7 +15111,9 @@
     "callers": [
       "0x415e96c0"
     ],
-    "confidence": "средняя"
+    "confidence": "средняя",
+    "folder": "runtime/streams",
+    "ida_function_start": true
   },
   "0x4154bcd0": {
     "name": "readHighPrecisionNumber",
@@ -14763,7 +15121,7 @@
     "status": "partial",
     "source": "Ghidra L17882–18209",
     "note": "Лексер для числа восстановлен. Встроенный вариант использует локаль C и ограниченное представление ввода.",
-    "src": "src/ubjson_reader.cpp",
+    "src": "src/nlohmann/detail/input/ubjson_reader.cpp",
     "line": 8,
     "listing": "evidence/ubjson_reader.md",
     "ghidra": {
@@ -14880,7 +15238,9 @@
     "callers": [
       "0x4154cb70"
     ],
-    "confidence": "высокая"
+    "confidence": "высокая",
+    "folder": "nlohmann/detail/input",
+    "ida_function_start": true
   },
   "0x4154cb70": {
     "name": "dispatchUbjsonValue",
@@ -14888,7 +15248,7 @@
     "status": "partial",
     "source": "Ghidra L10920–11389",
     "note": "Биты float передаются адаптеру без преобразования. Вложенные контейнеры выполняет внешний обработчик.",
-    "src": "src/ubjson_reader.cpp",
+    "src": "src/nlohmann/detail/input/ubjson_reader.cpp",
     "line": 39,
     "listing": "evidence/ubjson_reader.md",
     "ghidra": {
@@ -15016,7 +15376,9 @@
       "0x42028cef"
     ],
     "callers": [],
-    "confidence": "средняя"
+    "confidence": "средняя",
+    "folder": "nlohmann/detail/input",
+    "ida_function_start": true
   },
   "0x41550370": {
     "name": "readUbjsonLength",
@@ -15024,7 +15386,7 @@
     "status": "partial",
     "source": "Ghidra L14287–14560",
     "note": "Вместо исходного указателя и флага AL возвращён статус. Ошибка конца ввода до тега проходит через default.",
-    "src": "src/ubjson_reader.cpp",
+    "src": "src/nlohmann/detail/input/ubjson_reader.cpp",
     "line": 78,
     "listing": "evidence/ubjson_reader.md",
     "ghidra": {
@@ -15105,7 +15467,9 @@
     "callers": [
       "0x4154bcd0"
     ],
-    "confidence": "средняя"
+    "confidence": "средняя",
+    "folder": "nlohmann/detail/input",
+    "ida_function_start": true
   },
   "0x41551f60": {
     "name": "readUbjsonString",
@@ -15113,7 +15477,7 @@
     "status": "partial",
     "source": "Ghidra L18912–19375",
     "note": "Отрицательные длины не приводят к чтению байтов. Вместо динамической строки используется ограниченный буфер.",
-    "src": "src/ubjson_reader.cpp",
+    "src": "src/nlohmann/detail/input/ubjson_reader.cpp",
     "line": 96,
     "listing": "evidence/ubjson_reader.md",
     "ghidra": {
@@ -15207,7 +15571,9 @@
     "callers": [
       "0x4154cb70"
     ],
-    "confidence": "средняя"
+    "confidence": "средняя",
+    "folder": "nlohmann/detail/input",
+    "ida_function_start": true
   },
   "0x41c16ea0": {
     "name": "ws_client_send_wrap",
@@ -15215,7 +15581,7 @@
     "status": "partial",
     "source": "r2 / SDK / traces",
     "note": "Два смещения vtable по r2. Назначение второго вызова по имени из отчёта.",
-    "src": "src/ws_client.cpp",
+    "src": "src/neverlose/network/ws_client.cpp",
     "line": 7,
     "listing": "evidence/ws_client.md",
     "ghidra": null,
@@ -15228,7 +15594,10 @@
       "0x42028cef"
     ],
     "callers": [],
-    "confidence": "низкая"
+    "confidence": "низкая",
+    "folder": "neverlose/network",
+    "ida_alias": "Client::send_wrap",
+    "ida_function_start": true
   },
   "0x41543fd0": {
     "name": "diagnosticToken",
@@ -15236,7 +15605,7 @@
     "status": "partial",
     "source": "nl.bin · x86 0x41543fd0–0x41544183",
     "note": "Формат управляющих байтов виден в образе. Выделение памяти и временные объекты адаптированы.",
-    "src": "src/json_lexer.cpp",
+    "src": "src/nlohmann/detail/input/json_lexer.cpp",
     "line": 82,
     "listing": "evidence/json_lexer.md",
     "ghidra": null,
@@ -15255,7 +15624,9 @@
       "0x41582640",
       "0x4158d780"
     ],
-    "confidence": "высокая"
+    "confidence": "высокая",
+    "folder": "nlohmann/detail/input",
+    "ida_function_start": true
   },
   "0x415454d0": {
     "name": "readEmbeddedString",
@@ -15263,7 +15634,7 @@
     "status": "restored",
     "source": "nl.bin · x86 0x415454d0–0x41545e6b",
     "note": "Операции декодирования проверены. Модель заменяет управление памятью стандартной строкой.",
-    "src": "src/json_lexer.cpp",
+    "src": "src/nlohmann/detail/input/json_lexer.cpp",
     "line": 99,
     "listing": "evidence/json_lexer.md",
     "ghidra": null,
@@ -15278,7 +15649,9 @@
     "callers": [
       "0x41548ea0"
     ],
-    "confidence": "высокая"
+    "confidence": "высокая",
+    "folder": "nlohmann/detail/input",
+    "ida_function_start": true
   },
   "0x41547380": {
     "name": "skipBom",
@@ -15286,7 +15659,7 @@
     "status": "restored",
     "source": "nl.bin · x86 0x41547380–0x4154755b",
     "note": "Проверены потребление префикса и возврат первого байта. Исходная сигнатура условна.",
-    "src": "src/json_lexer.cpp",
+    "src": "src/nlohmann/detail/input/json_lexer.cpp",
     "line": 107,
     "listing": "evidence/json_lexer.md",
     "ghidra": null,
@@ -15297,7 +15670,9 @@
       "0x41548ea0",
       "0x4157bc60"
     ],
-    "confidence": "высокая"
+    "confidence": "высокая",
+    "folder": "nlohmann/detail/input",
+    "ida_function_start": true
   },
   "0x41547e80": {
     "name": "appendByte",
@@ -15305,7 +15680,7 @@
     "status": "partial",
     "source": "nl.bin · x86 0x41547e80–0x41547ef0",
     "note": "Запись и завершающий ноль сохранены. Расширение буфера выполняет стандартная библиотека.",
-    "src": "src/json_lexer.cpp",
+    "src": "src/nlohmann/detail/input/json_lexer.cpp",
     "line": 119,
     "listing": "evidence/json_lexer.md",
     "ghidra": null,
@@ -15318,7 +15693,9 @@
       "0x4154f590",
       "0x4158c8b0"
     ],
-    "confidence": "высокая"
+    "confidence": "высокая",
+    "folder": "nlohmann/detail/input",
+    "ida_function_start": true
   },
   "0x4154b2c0": {
     "name": "acceptUtf8",
@@ -15326,7 +15703,7 @@
     "status": "restored",
     "source": "nl.bin · x86 0x4154b2c0–0x4154b476",
     "note": "Проверены границы продолжений UTF-8. Массив диапазонов передан с явным размером.",
-    "src": "src/json_lexer.cpp",
+    "src": "src/nlohmann/detail/input/json_lexer.cpp",
     "line": 128,
     "listing": "evidence/json_lexer.md",
     "ghidra": null,
@@ -15339,7 +15716,9 @@
       "0x415454d0",
       "0x4158c8b0"
     ],
-    "confidence": "высокая"
+    "confidence": "высокая",
+    "folder": "nlohmann/detail/input",
+    "ida_function_start": true
   },
   "0x4154f590": {
     "name": "number",
@@ -15347,7 +15726,7 @@
     "status": "partial",
     "source": "nl.bin · x86 0x4154f590–0x4155000b",
     "note": "Лексические переходы проверены. Исходная CRT и локали, отличные от C, не воспроизведены.",
-    "src": "src/json_lexer.cpp",
+    "src": "src/nlohmann/detail/input/json_lexer.cpp",
     "line": 145,
     "listing": "evidence/json_lexer.md",
     "ghidra": null,
@@ -15365,7 +15744,9 @@
       "0x41548ea0",
       "0x4157bc60"
     ],
-    "confidence": "высокая"
+    "confidence": "высокая",
+    "folder": "nlohmann/detail/input",
+    "ida_function_start": true
   },
   "0x41550940": {
     "name": "skipWhitespace",
@@ -15373,7 +15754,7 @@
     "status": "restored",
     "source": "nl.bin · x86 0x41550940–0x415509f7",
     "note": "Подтверждены четыре пробельных байта. Исключения аллокатора не моделируются.",
-    "src": "src/json_lexer.cpp",
+    "src": "src/nlohmann/detail/input/json_lexer.cpp",
     "line": 197,
     "listing": "evidence/json_lexer.md",
     "ghidra": null,
@@ -15385,7 +15766,9 @@
       "0x41548ea0",
       "0x4157bc60"
     ],
-    "confidence": "высокая"
+    "confidence": "высокая",
+    "folder": "nlohmann/detail/input",
+    "ida_function_start": true
   },
   "0x41551840": {
     "name": "readHexQuad",
@@ -15393,7 +15776,7 @@
     "status": "restored",
     "source": "nl.bin · x86 0x41551840–0x41551967",
     "note": "Проверены четырёхзначное чтение и остановка при ошибке. Тип возврата выбран по использованию.",
-    "src": "src/json_lexer.cpp",
+    "src": "src/nlohmann/detail/input/json_lexer.cpp",
     "line": 206,
     "listing": "evidence/json_lexer.md",
     "ghidra": null,
@@ -15405,7 +15788,9 @@
       "0x415454d0",
       "0x4158c8b0"
     ],
-    "confidence": "высокая"
+    "confidence": "высокая",
+    "folder": "nlohmann/detail/input",
+    "ida_function_start": true
   },
   "0x415528c0": {
     "name": "literal",
@@ -15413,7 +15798,7 @@
     "status": "restored",
     "source": "nl.bin · x86 0x415528c0–0x415529c8",
     "note": "Сравнение с шаблоном восстановлено для литералов true, false и null.",
-    "src": "src/json_lexer.cpp",
+    "src": "src/nlohmann/detail/input/json_lexer.cpp",
     "line": 223,
     "listing": "evidence/json_lexer.md",
     "ghidra": null,
@@ -15425,7 +15810,9 @@
       "0x41548ea0",
       "0x4157bc60"
     ],
-    "confidence": "высокая"
+    "confidence": "высокая",
+    "folder": "nlohmann/detail/input",
+    "ida_function_start": true
   },
   "0x41552c10": {
     "name": "skipComment",
@@ -15433,7 +15820,7 @@
     "status": "restored",
     "source": "nl.bin · x86 0x41552c10–0x41552ef5",
     "note": "Условие разрешения комментариев находится у вызывающей функции.",
-    "src": "src/json_lexer.cpp",
+    "src": "src/nlohmann/detail/input/json_lexer.cpp",
     "line": 233,
     "listing": "evidence/json_lexer.md",
     "ghidra": null,
@@ -15444,7 +15831,9 @@
       "0x41548ea0",
       "0x4157bc60"
     ],
-    "confidence": "высокая"
+    "confidence": "высокая",
+    "folder": "nlohmann/detail/input",
+    "ida_function_start": true
   },
   "0x4158c8b0": {
     "name": "readDocumentString",
@@ -15452,7 +15841,7 @@
     "status": "restored",
     "source": "nl.bin · x86 0x4158c8b0–0x4158d24b",
     "note": "Операции декодирования проверены. Модель заменяет управление памятью стандартной строкой.",
-    "src": "src/json_lexer.cpp",
+    "src": "src/nlohmann/detail/input/json_lexer.cpp",
     "line": 262,
     "listing": "evidence/json_lexer.md",
     "ghidra": null,
@@ -15467,7 +15856,9 @@
     "callers": [
       "0x4157bc60"
     ],
-    "confidence": "высокая"
+    "confidence": "высокая",
+    "folder": "nlohmann/detail/input",
+    "ida_function_start": true
   },
   "0x412ff650": {
     "name": "exceptionPrefix",
@@ -15475,7 +15866,7 @@
     "status": "partial",
     "source": "nl.bin · x86 0x412ff650–0x412ff723",
     "note": "Структура префикса видна в константах и аргументах. Текст сверен в эмуляции, строка возвращается по значению.",
-    "src": "src/json_document.cpp",
+    "src": "src/nlohmann/detail/input/json_document.cpp",
     "line": 57,
     "listing": "evidence/json_document.md",
     "ghidra": null,
@@ -15490,7 +15881,9 @@
       "0x412c58d0",
       "0x4157c470"
     ],
-    "confidence": "высокая"
+    "confidence": "высокая",
+    "folder": "nlohmann/detail/input",
+    "ida_function_start": true
   },
   "0x41312160": {
     "name": "findOrInsert",
@@ -15498,7 +15891,7 @@
     "status": "partial",
     "source": "nl.bin · x86 0x41312160–0x413122d1",
     "note": "Сравнение ключей и результат вставки восстановлены. В красно-чёрном дереве ссылки представлены индексами.",
-    "src": "src/json_document.cpp",
+    "src": "src/nlohmann/detail/input/json_document.cpp",
     "line": 65,
     "listing": "evidence/json_document.md",
     "ghidra": null,
@@ -15512,9 +15905,12 @@
     "callers": [
       "0x412a5610",
       "0x412a6790",
+      "0x415868b0",
       "0x4158d780"
     ],
-    "confidence": "высокая"
+    "confidence": "высокая",
+    "folder": "nlohmann/detail/input",
+    "ida_function_start": true
   },
   "0x41517ff0": {
     "name": "tooManyBits",
@@ -15522,7 +15918,7 @@
     "status": "partial",
     "source": "nl.bin · x86 0x41517ff0–0x41517ff9",
     "note": "Текст исключения виден в образе. Тип исключения выведен по вызывающей функции.",
-    "src": "src/json_document.cpp",
+    "src": "src/nlohmann/detail/input/json_document.cpp",
     "line": 85,
     "listing": "evidence/json_document.md",
     "ghidra": null,
@@ -15533,7 +15929,9 @@
       "0x415238d0",
       "0x41587170"
     ],
-    "confidence": "средняя"
+    "confidence": "средняя",
+    "folder": "nlohmann/detail/input",
+    "ida_function_start": true
   },
   "0x415238d0": {
     "name": "openGap",
@@ -15541,7 +15939,7 @@
     "status": "partial",
     "source": "nl.bin · x86 0x415238d0–0x41523a5c",
     "note": "Перенос битов и проверка переполнения восстановлены. Ёмкость отслеживается явно, памятью управляет std::vector.",
-    "src": "src/json_document.cpp",
+    "src": "src/nlohmann/detail/input/json_document.cpp",
     "line": 93,
     "listing": "evidence/json_document.md",
     "ghidra": null,
@@ -15553,7 +15951,9 @@
     "callers": [
       "0x4157a6e0"
     ],
-    "confidence": "высокая"
+    "confidence": "высокая",
+    "folder": "nlohmann/detail/input",
+    "ida_function_start": true
   },
   "0x415467e0": {
     "name": "putContainer",
@@ -15561,7 +15961,7 @@
     "status": "partial",
     "source": "nl.bin · x86 0x415467e0–0x4154694b",
     "note": "Разобраны корень, элемент массива и поле объекта. Адрес результата заменён индексом.",
-    "src": "src/json_document.cpp",
+    "src": "src/nlohmann/detail/input/json_document.cpp",
     "line": 111,
     "listing": "evidence/json_document.md",
     "ghidra": null,
@@ -15577,7 +15977,9 @@
       "0x41551c30",
       "0x4158d780"
     ],
-    "confidence": "высокая"
+    "confidence": "высокая",
+    "folder": "nlohmann/detail/input",
+    "ida_function_start": true
   },
   "0x41546970": {
     "name": "putUnsigned",
@@ -15585,7 +15987,7 @@
     "status": "partial",
     "source": "nl.bin · x86 0x41546970–0x41546adb",
     "note": "Тег 6 и 64-битное значение. Вставка при расширении и разрушение заменённого объекта адаптированы.",
-    "src": "src/json_document.cpp",
+    "src": "src/nlohmann/detail/input/json_document.cpp",
     "line": 121,
     "listing": "evidence/json_document.md",
     "ghidra": null,
@@ -15600,7 +16002,9 @@
       "0x4154cb70",
       "0x4158d780"
     ],
-    "confidence": "высокая"
+    "confidence": "высокая",
+    "folder": "nlohmann/detail/input",
+    "ida_function_start": true
   },
   "0x41546b80": {
     "name": "copyBinary",
@@ -15608,7 +16012,7 @@
     "status": "partial",
     "source": "nl.bin · x86 0x41546b80–0x41546cd6",
     "note": "Данные, подтип и флаг копируются отдельно. Выравнивание больших буферов адаптировано.",
-    "src": "src/json_document.cpp",
+    "src": "src/nlohmann/detail/input/json_document.cpp",
     "line": 133,
     "listing": "evidence/json_document.md",
     "ghidra": null,
@@ -15623,7 +16027,9 @@
       "0x41550080",
       "0x41551970"
     ],
-    "confidence": "высокая"
+    "confidence": "высокая",
+    "folder": "nlohmann/detail/input",
+    "ida_function_start": true
   },
   "0x41546ce0": {
     "name": "putBoolean",
@@ -15631,7 +16037,7 @@
     "status": "partial",
     "source": "nl.bin · x86 0x41546ce0–0x41546e4b",
     "note": "Тег 4 и один байт полезного значения. В модели вход имеет тип bool.",
-    "src": "src/json_document.cpp",
+    "src": "src/nlohmann/detail/input/json_document.cpp",
     "line": 145,
     "listing": "evidence/json_document.md",
     "ghidra": null,
@@ -15646,7 +16052,9 @@
       "0x4154cb70",
       "0x4158d780"
     ],
-    "confidence": "высокая"
+    "confidence": "высокая",
+    "folder": "nlohmann/detail/input",
+    "ida_function_start": true
   },
   "0x41548400": {
     "name": "initialValue",
@@ -15654,7 +16062,7 @@
     "status": "partial",
     "source": "nl.bin · x86 0x41548400–0x41548535",
     "note": "Восстановлены ветви таблицы инициализации. Незаписываемые старшие байты обнулены в модели.",
-    "src": "src/json_document.cpp",
+    "src": "src/nlohmann/detail/input/json_document.cpp",
     "line": 157,
     "listing": "evidence/json_document.md",
     "ghidra": null,
@@ -15665,9 +16073,12 @@
     ],
     "callers": [
       "0x415467e0",
-      "0x41554480"
+      "0x41554480",
+      "0x41586e20"
     ],
-    "confidence": "высокая"
+    "confidence": "высокая",
+    "folder": "nlohmann/detail/input",
+    "ida_function_start": true
   },
   "0x4154a4a0": {
     "name": "putNull",
@@ -15675,7 +16086,7 @@
     "status": "partial",
     "source": "nl.bin · x86 0x4154a4a0–0x4154a5eb",
     "note": "Тег 0. Неактивные поля модели обнулены.",
-    "src": "src/json_document.cpp",
+    "src": "src/nlohmann/detail/input/json_document.cpp",
     "line": 186,
     "listing": "evidence/json_document.md",
     "ghidra": null,
@@ -15690,7 +16101,9 @@
       "0x4154cb70",
       "0x4158d780"
     ],
-    "confidence": "высокая"
+    "confidence": "высокая",
+    "folder": "nlohmann/detail/input",
+    "ida_function_start": true
   },
   "0x4154b9b0": {
     "name": "putString",
@@ -15698,7 +16111,7 @@
     "status": "partial",
     "source": "nl.bin · x86 0x4154b9b0–0x4154bb3b",
     "note": "Тег 3. Содержимое хранится в строке модели без имитации исходного аллокатора.",
-    "src": "src/json_document.cpp",
+    "src": "src/nlohmann/detail/input/json_document.cpp",
     "line": 197,
     "listing": "evidence/json_document.md",
     "ghidra": null,
@@ -15714,7 +16127,9 @@
       "0x4154cb70",
       "0x4158d780"
     ],
-    "confidence": "высокая"
+    "confidence": "высокая",
+    "folder": "nlohmann/detail/input",
+    "ida_function_start": true
   },
   "0x41550080": {
     "name": "putBinary",
@@ -15722,7 +16137,7 @@
     "status": "partial",
     "source": "nl.bin · x86 0x41550080–0x4155020b",
     "note": "Объект создаётся через 0x41546b80. Размеры и управление ресурсами заменены типами модели.",
-    "src": "src/json_document.cpp",
+    "src": "src/nlohmann/detail/input/json_document.cpp",
     "line": 209,
     "listing": "evidence/json_document.md",
     "ghidra": null,
@@ -15736,7 +16151,9 @@
       "0x415476f0",
       "0x415492e0"
     ],
-    "confidence": "высокая"
+    "confidence": "высокая",
+    "folder": "nlohmann/detail/input",
+    "ida_function_start": true
   },
   "0x41553b30": {
     "name": "putSigned",
@@ -15744,7 +16161,7 @@
     "status": "partial",
     "source": "nl.bin · x86 0x41553b30–0x41553c9b",
     "note": "Тег 5 и 64-битное значение. Управление памятью и исключения адаптированы.",
-    "src": "src/json_document.cpp",
+    "src": "src/nlohmann/detail/input/json_document.cpp",
     "line": 218,
     "listing": "evidence/json_document.md",
     "ghidra": null,
@@ -15760,7 +16177,9 @@
       "0x4154cb70",
       "0x4158d780"
     ],
-    "confidence": "высокая"
+    "confidence": "высокая",
+    "folder": "nlohmann/detail/input",
+    "ida_function_start": true
   },
   "0x41554ee0": {
     "name": "putReal",
@@ -15768,7 +16187,7 @@
     "status": "partial",
     "source": "nl.bin · x86 0x41554ee0–0x4155504b",
     "note": "Тег 7. Сохраняются восемь байтов значения double.",
-    "src": "src/json_document.cpp",
+    "src": "src/nlohmann/detail/input/json_document.cpp",
     "line": 230,
     "listing": "evidence/json_document.md",
     "ghidra": null,
@@ -15784,7 +16203,9 @@
       "0x4154cb70",
       "0x4158d780"
     ],
-    "confidence": "высокая"
+    "confidence": "высокая",
+    "folder": "nlohmann/detail/input",
+    "ida_function_start": true
   },
   "0x4157a6e0": {
     "name": "pushBit",
@@ -15792,7 +16213,7 @@
     "status": "restored",
     "source": "nl.bin · x86 0x4157a6e0–0x4157a7b7",
     "note": "В модели передан bool вместо указателя на один байт. Увеличение ёмкости адаптировано.",
-    "src": "src/json_document.cpp",
+    "src": "src/nlohmann/detail/input/json_document.cpp",
     "line": 242,
     "listing": "evidence/json_document.md",
     "ghidra": null,
@@ -15804,9 +16225,13 @@
       "0x41577af0",
       "0x41578b50",
       "0x41585bb0",
+      "0x415868b0",
+      "0x41587bc0",
       "0x4158d780"
     ],
-    "confidence": "высокая"
+    "confidence": "высокая",
+    "folder": "nlohmann/detail/input",
+    "ida_function_start": true
   },
   "0x4157c470": {
     "name": "parseError",
@@ -15814,7 +16239,7 @@
     "status": "partial",
     "source": "nl.bin · x86 0x4157c470–0x4157c7ab",
     "note": "Собран текст сообщения. Объект исключения и обработка стека не воспроизведены.",
-    "src": "src/json_document.cpp",
+    "src": "src/nlohmann/detail/input/json_document.cpp",
     "line": 251,
     "listing": "evidence/json_document.md",
     "ghidra": null,
@@ -15833,7 +16258,9 @@
       "0x4157b040",
       "0x4158d780"
     ],
-    "confidence": "высокая"
+    "confidence": "высокая",
+    "folder": "nlohmann/detail/input",
+    "ida_function_start": true
   },
   "0x4157d960": {
     "name": "formatPosition",
@@ -15841,7 +16268,7 @@
     "status": "restored",
     "source": "nl.bin · x86 0x4157d960–0x4157da93",
     "note": "Порядок строки и столбца подтверждён разбором вызовов. Прототип адаптирован.",
-    "src": "src/json_document.cpp",
+    "src": "src/nlohmann/detail/input/json_document.cpp",
     "line": 262,
     "listing": "evidence/json_document.md",
     "ghidra": null,
@@ -15855,7 +16282,9 @@
     "callers": [
       "0x4157c470"
     ],
-    "confidence": "высокая"
+    "confidence": "высокая",
+    "folder": "nlohmann/detail/input",
+    "ida_function_start": true
   },
   "0x41582640": {
     "name": "syntaxMessage",
@@ -15863,7 +16292,7 @@
     "status": "partial",
     "source": "nl.bin · x86 0x41582640–0x41582bf3",
     "note": "Использованы строки из двух таблиц токенов. Преобразование временных строк и исключения упрощены.",
-    "src": "src/json_document.cpp",
+    "src": "src/nlohmann/detail/input/json_document.cpp",
     "line": 271,
     "listing": "evidence/json_document.md",
     "ghidra": null,
@@ -15884,7 +16313,9 @@
       "0x4157b040",
       "0x4158d780"
     ],
-    "confidence": "высокая"
+    "confidence": "высокая",
+    "folder": "nlohmann/detail/input",
+    "ida_function_start": true
   },
   "0x41587170": {
     "name": "eraseBit",
@@ -15892,7 +16323,7 @@
     "status": "restored",
     "source": "nl.bin · x86 0x41587170–0x41587328",
     "note": "Возвращаемый итератор представлен индексом. Входом служит допустимая позиция.",
-    "src": "src/json_document.cpp",
+    "src": "src/nlohmann/detail/input/json_document.cpp",
     "line": 334,
     "listing": "evidence/json_document.md",
     "ghidra": null,
@@ -15902,10 +16333,20 @@
     ],
     "callers": [
       "0x41577af0",
+      "0x4157a7f0",
+      "0x4157acb0",
+      "0x4157b880",
+      "0x4157d5f0",
       "0x415856d0",
+      "0x41586e20",
+      "0x41587620",
+      "0x41587e30",
+      "0x4158b3f0",
       "0x4158d780"
     ],
-    "confidence": "высокая"
+    "confidence": "высокая",
+    "folder": "nlohmann/detail/input",
+    "ida_function_start": true
   },
   "0x412ae620": {
     "name": "releasePending",
@@ -15913,7 +16354,7 @@
     "status": "partial",
     "source": "nl.bin · x86 0x412ae620–0x412ae6fb",
     "note": "Временный узел освобождается, если владение не передано. Вызовы системного аллокатора заменены операциями C++.",
-    "src": "src/json_storage.cpp",
+    "src": "src/nlohmann/detail/json_storage.cpp",
     "line": 5,
     "listing": "evidence/json_storage.md",
     "ghidra": null,
@@ -15927,7 +16368,9 @@
       "0x41312160",
       "0x413c5050"
     ],
-    "confidence": "средняя"
+    "confidence": "средняя",
+    "folder": "nlohmann/detail",
+    "ida_function_start": true
   },
   "0x412b6220": {
     "name": "treeTooLong",
@@ -15935,7 +16378,7 @@
     "status": "partial",
     "source": "nl.bin · x86 0x412b6220–0x412b6229",
     "note": "Строка map/set too long подтверждена. Исходный класс исключения не установлен.",
-    "src": "src/json_storage.cpp",
+    "src": "src/nlohmann/detail/json_storage.cpp",
     "line": 17,
     "listing": "evidence/json_storage.md",
     "ghidra": null,
@@ -15946,7 +16389,9 @@
       "0x41312160",
       "0x413c5050"
     ],
-    "confidence": "средняя"
+    "confidence": "средняя",
+    "folder": "nlohmann/detail",
+    "ida_function_start": true
   },
   "0x412c5390": {
     "name": "linkAndBalance",
@@ -15954,7 +16399,7 @@
     "status": "restored",
     "source": "nl.bin · x86 0x412c5390–0x412c557b",
     "note": "Восстановлены вставка, повороты и перекрашивание. Вместо адресов используются индексы.",
-    "src": "src/json_storage.cpp",
+    "src": "src/nlohmann/detail/json_storage.cpp",
     "line": 24,
     "listing": "evidence/json_storage.md",
     "ghidra": null,
@@ -15963,7 +16408,9 @@
       "0x41312160",
       "0x413c5050"
     ],
-    "confidence": "высокая"
+    "confidence": "высокая",
+    "folder": "nlohmann/detail",
+    "ida_function_start": true
   },
   "0x412cbf50": {
     "name": "stringTooLong",
@@ -15971,7 +16418,7 @@
     "status": "partial",
     "source": "nl.bin · x86 0x412cbf50–0x412cbf59",
     "note": "Строка string too long подтверждена. Исходный класс исключения не установлен.",
-    "src": "src/json_storage.cpp",
+    "src": "src/nlohmann/detail/json_storage.cpp",
     "line": 92,
     "listing": "evidence/json_storage.md",
     "ghidra": null,
@@ -15994,7 +16441,10 @@
       "0x41616c00",
       "0x41a88b80"
     ],
-    "confidence": "средняя"
+    "confidence": "средняя",
+    "folder": "nlohmann/detail",
+    "ida_alias": "throw_string_too_long",
+    "ida_function_start": true
   },
   "0x413096e0": {
     "name": "makePending",
@@ -16002,7 +16452,7 @@
     "status": "partial",
     "source": "nl.bin · x86 0x413096e0–0x413098b0",
     "note": "Начальные значения полей извлечены из x86. Выделение памяти и откат при исключении адаптированы.",
-    "src": "src/json_storage.cpp",
+    "src": "src/nlohmann/detail/json_storage.cpp",
     "line": 99,
     "listing": "evidence/json_storage.md",
     "ghidra": null,
@@ -16015,7 +16465,9 @@
     "callers": [
       "0x41312160"
     ],
-    "confidence": "высокая"
+    "confidence": "высокая",
+    "folder": "nlohmann/detail",
+    "ida_function_start": true
   },
   "0x4130a840": {
     "name": "allocateCString",
@@ -16023,7 +16475,7 @@
     "status": "partial",
     "source": "nl.bin · x86 0x4130a840–0x4130a985",
     "note": "Строка из NUL-терминированного входа. Модель возвращает содержимое без выделения отдельного объекта.",
-    "src": "src/json_storage.cpp",
+    "src": "src/nlohmann/detail/json_storage.cpp",
     "line": 112,
     "listing": "evidence/json_storage.md",
     "ghidra": null,
@@ -16037,7 +16489,9 @@
     "callers": [
       "0x41548400"
     ],
-    "confidence": "средняя"
+    "confidence": "средняя",
+    "folder": "nlohmann/detail",
+    "ida_function_start": true
   },
   "0x4131bff0": {
     "name": "makeCString",
@@ -16045,7 +16499,7 @@
     "status": "partial",
     "source": "nl.bin · x86 0x4131bff0–0x4131c0ab",
     "note": "Длина определяется по первому нулю. Представление строки MSVC заменено структурой с явной ёмкостью.",
-    "src": "src/json_storage.cpp",
+    "src": "src/nlohmann/detail/json_storage.cpp",
     "line": 121,
     "listing": "evidence/json_storage.md",
     "ghidra": null,
@@ -16095,7 +16549,10 @@
       "0x41e687a0",
       "0x41e68ab0"
     ],
-    "confidence": "высокая"
+    "confidence": "высокая",
+    "folder": "nlohmann/detail",
+    "ida_alias": "std::string::string",
+    "ida_function_start": true
   },
   "0x41327050": {
     "name": "copyStoredString",
@@ -16103,7 +16560,7 @@
     "status": "partial",
     "source": "nl.bin · x86 0x41327050–0x41327185",
     "note": "Копируются заданное число байтов и терминатор. Переносимый вариант хранит активную часть строки.",
-    "src": "src/json_storage.cpp",
+    "src": "src/nlohmann/detail/json_storage.cpp",
     "line": 130,
     "listing": "evidence/json_storage.md",
     "ghidra": null,
@@ -16115,9 +16572,13 @@
     ],
     "callers": [
       "0x415463a0",
-      "0x4154b9b0"
+      "0x4154b9b0",
+      "0x4157d5f0",
+      "0x415868b0"
     ],
-    "confidence": "высокая"
+    "confidence": "высокая",
+    "folder": "nlohmann/detail",
+    "ida_function_start": true
   },
   "0x413c5050": {
     "name": "findOrMove",
@@ -16125,7 +16586,7 @@
     "status": "partial",
     "source": "nl.bin · x86 0x413c5050–0x413c51f5",
     "note": "При вставке исходная строка очищается. Указатель узла заменён индексом значения.",
-    "src": "src/json_storage.cpp",
+    "src": "src/nlohmann/detail/json_storage.cpp",
     "line": 143,
     "listing": "evidence/json_storage.md",
     "ghidra": null,
@@ -16139,7 +16600,9 @@
     "callers": [
       "0x413caa20"
     ],
-    "confidence": "высокая"
+    "confidence": "высокая",
+    "folder": "nlohmann/detail",
+    "ida_function_start": true
   },
   "0x41524f10": {
     "name": "growWords",
@@ -16147,7 +16610,7 @@
     "status": "partial",
     "source": "nl.bin · x86 0x41524f10–0x41525141",
     "note": "Проверены формула роста и заполнение. Выровненное выделение памяти заменено std::vector.",
-    "src": "src/json_storage.cpp",
+    "src": "src/nlohmann/detail/json_storage.cpp",
     "line": 161,
     "listing": "evidence/json_storage.md",
     "ghidra": null,
@@ -16163,7 +16626,9 @@
     "callers": [
       "0x415238d0"
     ],
-    "confidence": "высокая"
+    "confidence": "высокая",
+    "folder": "nlohmann/detail",
+    "ida_function_start": true
   },
   "0x412f0f50": {
     "name": "growFrames",
@@ -16171,7 +16636,7 @@
     "status": "partial",
     "source": "nl.bin · x86 0x412f0f50–0x412f108a",
     "note": "Рост массива 32-битных указателей на открытые контейнеры. В модели используются индексы.",
-    "src": "src/json_storage.cpp",
+    "src": "src/nlohmann/detail/json_storage.cpp",
     "line": 177,
     "listing": "evidence/json_storage.md",
     "ghidra": null,
@@ -16193,7 +16658,9 @@
       "0x41ac9110",
       "0x41af0d50"
     ],
-    "confidence": "высокая"
+    "confidence": "высокая",
+    "folder": "nlohmann/detail",
+    "ida_function_start": true
   },
   "0x41543630": {
     "name": "growBoolean",
@@ -16201,8 +16668,8 @@
     "status": "partial",
     "source": "nl.bin · x86 0x41543630–0x415438eb",
     "note": "Вставка в массив, тег 4 и один байт. Перенос значений показан через индексы. Освобождение памяти и раскрутка стека адаптированы.",
-    "src": "src/json_array_growth.cpp",
-    "line": 32,
+    "src": "src/nlohmann/detail/json_array_growth.cpp",
+    "line": 40,
     "listing": "evidence/json_array_growth.md",
     "ghidra": null,
     "callees": [
@@ -16216,7 +16683,9 @@
     "callers": [
       "0x41546ce0"
     ],
-    "confidence": "высокая"
+    "confidence": "высокая",
+    "folder": "nlohmann/detail",
+    "ida_function_start": true
   },
   "0x415463a0": {
     "name": "growString",
@@ -16224,8 +16693,8 @@
     "status": "partial",
     "source": "nl.bin · x86 0x415463a0–0x4154669b",
     "note": "Вставка в массив, тег 3 и копия строки. Перенос значений показан через индексы. Освобождение памяти и раскрутка стека адаптированы.",
-    "src": "src/json_array_growth.cpp",
-    "line": 42,
+    "src": "src/nlohmann/detail/json_array_growth.cpp",
+    "line": 50,
     "listing": "evidence/json_array_growth.md",
     "ghidra": null,
     "callees": [
@@ -16243,7 +16712,9 @@
     "callers": [
       "0x4154b9b0"
     ],
-    "confidence": "высокая"
+    "confidence": "высокая",
+    "folder": "nlohmann/detail",
+    "ida_function_start": true
   },
   "0x4154b000": {
     "name": "growUnsigned",
@@ -16251,8 +16722,8 @@
     "status": "partial",
     "source": "nl.bin · x86 0x4154b000–0x4154b2bb",
     "note": "Вставка в массив, тег 6 и два слова. Перенос значений показан через индексы. Освобождение памяти и раскрутка стека адаптированы.",
-    "src": "src/json_array_growth.cpp",
-    "line": 52,
+    "src": "src/nlohmann/detail/json_array_growth.cpp",
+    "line": 60,
     "listing": "evidence/json_array_growth.md",
     "ghidra": null,
     "callees": [
@@ -16266,7 +16737,9 @@
     "callers": [
       "0x41546970"
     ],
-    "confidence": "высокая"
+    "confidence": "высокая",
+    "folder": "nlohmann/detail",
+    "ida_function_start": true
   },
   "0x4154b480": {
     "name": "growNull",
@@ -16274,8 +16747,8 @@
     "status": "partial",
     "source": "nl.bin · x86 0x4154b480–0x4154b72b",
     "note": "Вставка в массив, тег 0 и пустой указатель. Перенос значений показан через индексы. Освобождение памяти и раскрутка стека адаптированы.",
-    "src": "src/json_array_growth.cpp",
-    "line": 62,
+    "src": "src/nlohmann/detail/json_array_growth.cpp",
+    "line": 70,
     "listing": "evidence/json_array_growth.md",
     "ghidra": null,
     "callees": [
@@ -16289,7 +16762,9 @@
     "callers": [
       "0x4154a4a0"
     ],
-    "confidence": "высокая"
+    "confidence": "высокая",
+    "folder": "nlohmann/detail",
+    "ida_function_start": true
   },
   "0x4154c570": {
     "name": "growSigned",
@@ -16297,8 +16772,8 @@
     "status": "partial",
     "source": "nl.bin · x86 0x4154c570–0x4154c82b",
     "note": "Вставка в массив, тег 5 и два слова. Перенос значений показан через индексы. Освобождение памяти и раскрутка стека адаптированы.",
-    "src": "src/json_array_growth.cpp",
-    "line": 71,
+    "src": "src/nlohmann/detail/json_array_growth.cpp",
+    "line": 79,
     "listing": "evidence/json_array_growth.md",
     "ghidra": null,
     "callees": [
@@ -16312,7 +16787,9 @@
     "callers": [
       "0x41553b30"
     ],
-    "confidence": "высокая"
+    "confidence": "высокая",
+    "folder": "nlohmann/detail",
+    "ida_function_start": true
   },
   "0x4154ef50": {
     "name": "growReal",
@@ -16320,8 +16797,8 @@
     "status": "partial",
     "source": "nl.bin · x86 0x4154ef50–0x4154f1fb",
     "note": "Вставка в массив, тег 7 и double. Перенос значений показан через индексы. Освобождение памяти и раскрутка стека адаптированы.",
-    "src": "src/json_array_growth.cpp",
-    "line": 81,
+    "src": "src/nlohmann/detail/json_array_growth.cpp",
+    "line": 89,
     "listing": "evidence/json_array_growth.md",
     "ghidra": null,
     "callees": [
@@ -16335,7 +16812,9 @@
     "callers": [
       "0x41554ee0"
     ],
-    "confidence": "высокая"
+    "confidence": "высокая",
+    "folder": "nlohmann/detail",
+    "ida_function_start": true
   },
   "0x41551970": {
     "name": "growBinary",
@@ -16343,8 +16822,8 @@
     "status": "partial",
     "source": "nl.bin · x86 0x41551970–0x41551c1b",
     "note": "Вставка в массив, тег 8 и копия двоичного значения. Перенос значений показан через индексы. Освобождение памяти и раскрутка стека адаптированы.",
-    "src": "src/json_array_growth.cpp",
-    "line": 91,
+    "src": "src/nlohmann/detail/json_array_growth.cpp",
+    "line": 99,
     "listing": "evidence/json_array_growth.md",
     "ghidra": null,
     "callees": [
@@ -16362,7 +16841,9 @@
     "callers": [
       "0x41550080"
     ],
-    "confidence": "высокая"
+    "confidence": "высокая",
+    "folder": "nlohmann/detail",
+    "ida_function_start": true
   },
   "0x41554480": {
     "name": "growContainer",
@@ -16370,8 +16851,8 @@
     "status": "partial",
     "source": "nl.bin · x86 0x41554480–0x4155473b",
     "note": "Вставка в массив, тип из аргумента и вызов initialValue. Перенос значений показан через индексы. Освобождение памяти и раскрутка стека адаптированы.",
-    "src": "src/json_array_growth.cpp",
-    "line": 98,
+    "src": "src/nlohmann/detail/json_array_growth.cpp",
+    "line": 106,
     "listing": "evidence/json_array_growth.md",
     "ghidra": null,
     "callees": [
@@ -16389,7 +16870,9 @@
     "callers": [
       "0x415467e0"
     ],
-    "confidence": "высокая"
+    "confidence": "высокая",
+    "folder": "nlohmann/detail",
+    "ida_function_start": true
   },
   "0x412a7f70": {
     "name": "signedDecimal",
@@ -16397,7 +16880,7 @@
     "status": "restored",
     "source": "nl.bin · x86 0x412a7f70–0x412a80ad",
     "note": "Деление и знак для 32-битного кода. Выход представлен строкой модели.",
-    "src": "src/json_diagnostics.cpp",
+    "src": "src/nlohmann/detail/json_diagnostics.cpp",
     "line": 13,
     "listing": "evidence/json_diagnostics.md",
     "ghidra": null,
@@ -16411,7 +16894,9 @@
       "0x415432e0",
       "0x41548100"
     ],
-    "confidence": "высокая"
+    "confidence": "высокая",
+    "folder": "nlohmann/detail",
+    "ida_function_start": true
   },
   "0x412aba50": {
     "name": "joinException",
@@ -16419,7 +16904,7 @@
     "status": "partial",
     "source": "nl.bin · x86 0x412aba50–0x412abbf3",
     "note": "Объединение пяти фрагментов префикса. Параметры переданы в виде ограниченных строк.",
-    "src": "src/json_diagnostics.cpp",
+    "src": "src/nlohmann/detail/json_diagnostics.cpp",
     "line": 30,
     "listing": "evidence/json_diagnostics.md",
     "ghidra": null,
@@ -16434,7 +16919,9 @@
     "callers": [
       "0x412ff650"
     ],
-    "confidence": "высокая"
+    "confidence": "высокая",
+    "folder": "nlohmann/detail",
+    "ida_function_start": true
   },
   "0x412abcd0": {
     "name": "joinToken",
@@ -16442,7 +16929,7 @@
     "status": "partial",
     "source": "nl.bin · x86 0x412abcd0–0x412abe63",
     "note": "Здесь склеиваются две C-строки. В модели переданы уже вычисленные длины.",
-    "src": "src/json_diagnostics.cpp",
+    "src": "src/nlohmann/detail/json_diagnostics.cpp",
     "line": 42,
     "listing": "evidence/json_diagnostics.md",
     "ghidra": null,
@@ -16464,7 +16951,9 @@
       "0x41582640",
       "0x41585d40"
     ],
-    "confidence": "высокая"
+    "confidence": "высокая",
+    "folder": "nlohmann/detail",
+    "ida_function_start": true
   },
   "0x412b5500": {
     "name": "growText",
@@ -16472,7 +16961,7 @@
     "status": "partial",
     "source": "nl.bin · x86 0x412b5500–0x412b564f",
     "note": "Разобран путь с одинаковым приростом и длиной копируемого текста. Реальный аллокатор не используется.",
-    "src": "src/json_diagnostics.cpp",
+    "src": "src/nlohmann/detail/json_diagnostics.cpp",
     "line": 52,
     "listing": "evidence/json_diagnostics.md",
     "ghidra": null,
@@ -16502,7 +16991,10 @@
       "0x415e96c0",
       "0x41616c00"
     ],
-    "confidence": "высокая"
+    "confidence": "высокая",
+    "folder": "nlohmann/detail",
+    "ida_alias": "std::string::append",
+    "ida_function_start": true
   },
   "0x412bc730": {
     "name": "unsignedDecimal",
@@ -16510,7 +17002,7 @@
     "status": "restored",
     "source": "nl.bin · x86 0x412bc730–0x412bc846",
     "note": "Преобразование без знака, включая 0. Исходный объект строки заменён std::string.",
-    "src": "src/json_diagnostics.cpp",
+    "src": "src/nlohmann/detail/json_diagnostics.cpp",
     "line": 65,
     "listing": "evidence/json_diagnostics.md",
     "ghidra": null,
@@ -16531,7 +17023,9 @@
       "0x41616c00",
       "0x41ab9330"
     ],
-    "confidence": "высокая"
+    "confidence": "высокая",
+    "folder": "nlohmann/detail",
+    "ida_function_start": true
   },
   "0x412bec10": {
     "name": "appendCode",
@@ -16539,7 +17033,7 @@
     "status": "partial",
     "source": "nl.bin · x86 0x412bec10–0x412bed48",
     "note": "Символ, строка и C-строка добавляются к готовому буферу. Показан путь записи кода исключения.",
-    "src": "src/json_diagnostics.cpp",
+    "src": "src/nlohmann/detail/json_diagnostics.cpp",
     "line": 79,
     "listing": "evidence/json_diagnostics.md",
     "ghidra": null,
@@ -16553,7 +17047,9 @@
     "callers": [
       "0x412aba50"
     ],
-    "confidence": "высокая"
+    "confidence": "высокая",
+    "folder": "nlohmann/detail",
+    "ida_function_start": true
   },
   "0x412c58d0": {
     "name": "rangeError",
@@ -16561,7 +17057,7 @@
     "status": "partial",
     "source": "nl.bin · x86 0x412c58d0–0x412c5b5b",
     "note": "Восстановлен текст out_of_range. Исключение и раскрутка стека не создаются.",
-    "src": "src/json_diagnostics.cpp",
+    "src": "src/nlohmann/detail/json_diagnostics.cpp",
     "line": 89,
     "listing": "evidence/json_diagnostics.md",
     "ghidra": null,
@@ -16582,7 +17078,9 @@
       "0x41585bb0",
       "0x4158d780"
     ],
-    "confidence": "высокая"
+    "confidence": "высокая",
+    "folder": "nlohmann/detail",
+    "ida_function_start": true
   },
   "0x412d0190": {
     "name": "appendThree",
@@ -16590,7 +17088,7 @@
     "status": "partial",
     "source": "nl.bin · x86 0x412d0190–0x412d02e8",
     "note": "Добавление трёх строк в переданный объект. Для ошибки 406 средняя строка пуста.",
-    "src": "src/json_diagnostics.cpp",
+    "src": "src/nlohmann/detail/json_diagnostics.cpp",
     "line": 99,
     "listing": "evidence/json_diagnostics.md",
     "ghidra": null,
@@ -16602,7 +17100,9 @@
     "callers": [
       "0x412c58d0"
     ],
-    "confidence": "высокая"
+    "confidence": "высокая",
+    "folder": "nlohmann/detail",
+    "ida_function_start": true
   },
   "0x41312570": {
     "name": "growCharacter",
@@ -16610,7 +17110,7 @@
     "status": "partial",
     "source": "nl.bin · x86 0x41312570–0x413126aa",
     "note": "Рост строки с добавлением одного байта. Нуль после него обеспечивает std::string.",
-    "src": "src/json_diagnostics.cpp",
+    "src": "src/nlohmann/detail/json_diagnostics.cpp",
     "line": 109,
     "listing": "evidence/json_diagnostics.md",
     "ghidra": null,
@@ -16636,7 +17136,9 @@
       "0x41586760",
       "0x4158c8b0"
     ],
-    "confidence": "высокая"
+    "confidence": "высокая",
+    "folder": "nlohmann/detail",
+    "ida_function_start": true
   },
   "0x4131a060": {
     "name": "reserveText",
@@ -16644,7 +17146,7 @@
     "status": "partial",
     "source": "nl.bin · x86 0x4131a060–0x4131a179",
     "note": "У вызывающего кода длина немедленно сбрасывается. Здесь сохранена ёмкость без промежуточного изменения длины.",
-    "src": "src/json_diagnostics.cpp",
+    "src": "src/nlohmann/detail/json_diagnostics.cpp",
     "line": 120,
     "listing": "evidence/json_diagnostics.md",
     "ghidra": null,
@@ -16666,7 +17168,9 @@
       "0x415883a0",
       "0x4158a080"
     ],
-    "confidence": "средняя"
+    "confidence": "средняя",
+    "folder": "nlohmann/detail",
+    "ida_function_start": true
   },
   "0x4142fc20": {
     "name": "joinPosition",
@@ -16674,7 +17178,7 @@
     "status": "partial",
     "source": "nl.bin · x86 0x4142fc20–0x4142fd63",
     "note": "Префикс и три фрагмента описания позиции. Сохранён порядок аргументов.",
-    "src": "src/json_diagnostics.cpp",
+    "src": "src/nlohmann/detail/json_diagnostics.cpp",
     "line": 130,
     "listing": "evidence/json_diagnostics.md",
     "ghidra": null,
@@ -16690,7 +17194,9 @@
       "0x41434170",
       "0x4157d960"
     ],
-    "confidence": "высокая"
+    "confidence": "высокая",
+    "folder": "nlohmann/detail",
+    "ida_function_start": true
   },
   "0x4143be50": {
     "name": "appendPosition",
@@ -16698,7 +17204,7 @@
     "status": "partial",
     "source": "nl.bin · x86 0x4143be50–0x4143bf95",
     "note": "Номер строки, метка и номер столбца. Длины строк получены заранее.",
-    "src": "src/json_diagnostics.cpp",
+    "src": "src/nlohmann/detail/json_diagnostics.cpp",
     "line": 141,
     "listing": "evidence/json_diagnostics.md",
     "ghidra": null,
@@ -16711,7 +17217,9 @@
     "callers": [
       "0x4142fc20"
     ],
-    "confidence": "высокая"
+    "confidence": "высокая",
+    "folder": "nlohmann/detail",
+    "ida_function_start": true
   },
   "0x41545370": {
     "name": "appendDetail",
@@ -16719,7 +17227,7 @@
     "status": "partial",
     "source": "nl.bin · x86 0x41545370–0x415454c4",
     "note": "Последние три фрагмента текста ошибки. Память выделяет библиотека хоста.",
-    "src": "src/json_diagnostics.cpp",
+    "src": "src/nlohmann/detail/json_diagnostics.cpp",
     "line": 151,
     "listing": "evidence/json_diagnostics.md",
     "ghidra": null,
@@ -16732,7 +17240,9 @@
     "callers": [
       "0x4154c830"
     ],
-    "confidence": "высокая"
+    "confidence": "высокая",
+    "folder": "nlohmann/detail",
+    "ida_function_start": true
   },
   "0x4154c830": {
     "name": "appendParseMessage",
@@ -16740,7 +17250,7 @@
     "status": "partial",
     "source": "nl.bin · x86 0x4154c830–0x4154c999",
     "note": "Первые три фрагмента и передача остальных в 0x41545370. Выходом модели служит строка.",
-    "src": "src/json_diagnostics.cpp",
+    "src": "src/nlohmann/detail/json_diagnostics.cpp",
     "line": 161,
     "listing": "evidence/json_diagnostics.md",
     "ghidra": null,
@@ -16754,7 +17264,9 @@
     "callers": [
       "0x4157c470"
     ],
-    "confidence": "высокая"
+    "confidence": "высокая",
+    "folder": "nlohmann/detail",
+    "ida_function_start": true
   },
   "0x41586760": {
     "name": "appendQuoted",
@@ -16762,7 +17274,7 @@
     "status": "partial",
     "source": "nl.bin · x86 0x41586760–0x415868a1",
     "note": "Добавляются C-строка, строка заданной длины и символ. Символ используется также для пробела.",
-    "src": "src/json_diagnostics.cpp",
+    "src": "src/nlohmann/detail/json_diagnostics.cpp",
     "line": 173,
     "listing": "evidence/json_diagnostics.md",
     "ghidra": null,
@@ -16778,7 +17290,9 @@
       "0x415883a0",
       "0x4158a080"
     ],
-    "confidence": "высокая"
+    "confidence": "высокая",
+    "folder": "nlohmann/detail",
+    "ida_function_start": true
   },
   "0x415883a0": {
     "name": "joinQuoted",
@@ -16786,7 +17300,7 @@
     "status": "partial",
     "source": "nl.bin · x86 0x415883a0–0x41588473",
     "note": "Вычисление длины и передача в 0x41586760. Прототип адаптирован.",
-    "src": "src/json_diagnostics.cpp",
+    "src": "src/nlohmann/detail/json_diagnostics.cpp",
     "line": 183,
     "listing": "evidence/json_diagnostics.md",
     "ghidra": null,
@@ -16800,7 +17314,9 @@
       "0x41577af0",
       "0x4158d780"
     ],
-    "confidence": "высокая"
+    "confidence": "высокая",
+    "folder": "nlohmann/detail",
+    "ida_function_start": true
   },
   "0x4158a080": {
     "name": "joinLastRead",
@@ -16808,7 +17324,7 @@
     "status": "partial",
     "source": "nl.bin · x86 0x4158a080–0x4158a1c3",
     "note": "Описание лексической ошибки и последнего ввода. Прототип адаптирован.",
-    "src": "src/json_diagnostics.cpp",
+    "src": "src/nlohmann/detail/json_diagnostics.cpp",
     "line": 192,
     "listing": "evidence/json_diagnostics.md",
     "ghidra": null,
@@ -16823,6 +17339,377 @@
     "callers": [
       "0x41582640"
     ],
-    "confidence": "высокая"
+    "confidence": "высокая",
+    "folder": "nlohmann/detail",
+    "ida_function_start": true
+  },
+  "0x41587bc0": {
+    "name": "initializeFilteredReader",
+    "module": "json_callbacks",
+    "status": "partial",
+    "source": "nl.bin · x86 0x41587bc0–0x41587d5b",
+    "note": "Инициализация приёмника и первого бита. Копирование и владение объектом обратного вызова адаптированы.",
+    "src": "src/nlohmann/detail/input/json_callbacks.cpp",
+    "line": 5,
+    "listing": "evidence/json_callbacks.md",
+    "ghidra": null,
+    "callees": [
+      "0x412a25c0",
+      "0x412a80b0",
+      "0x4157a6e0"
+    ],
+    "callers": [
+      "0x4157b040"
+    ],
+    "confidence": "высокая",
+    "folder": "nlohmann/detail/input",
+    "ida_function_start": true
+  },
+  "0x41586e20": {
+    "name": "putFilteredContainer",
+    "module": "json_callbacks",
+    "status": "partial",
+    "source": "nl.bin · x86 0x41586e20–0x41587166",
+    "note": "При открытии объекта или массива отдельная проверка значения пропускается. Результат с указателем заменён индексом.",
+    "src": "src/nlohmann/detail/input/json_callbacks.cpp",
+    "line": 49,
+    "listing": "evidence/json_callbacks.md",
+    "ghidra": null,
+    "callees": [
+      "0x412a80b0",
+      "0x4130ed20",
+      "0x4132a4a0",
+      "0x41548400",
+      "0x41587170",
+      "0x41da8dac",
+      "0x4200a225"
+    ],
+    "callers": [
+      "0x41578b50",
+      "0x41585bb0"
+    ],
+    "confidence": "высокая",
+    "folder": "nlohmann/detail/input",
+    "ida_function_start": true
+  },
+  "0x4157a7f0": {
+    "name": "putFilteredSigned",
+    "module": "json_callbacks",
+    "status": "partial",
+    "source": "nl.bin · x86 0x4157a7f0–0x4157ab36",
+    "note": "Знаковое 64-битное значение с тегом 5. Общие ветви условного сохранения вынесены в store.",
+    "src": "src/nlohmann/detail/input/json_callbacks.cpp",
+    "line": 57,
+    "listing": "evidence/json_callbacks.md",
+    "ghidra": null,
+    "callees": [
+      "0x412a80b0",
+      "0x4130ed20",
+      "0x4132a4a0",
+      "0x41587170",
+      "0x41da8dac",
+      "0x4200a225"
+    ],
+    "callers": [
+      "0x41577af0"
+    ],
+    "confidence": "высокая",
+    "folder": "nlohmann/detail/input",
+    "ida_function_start": true
+  },
+  "0x4157b880": {
+    "name": "putFilteredReal",
+    "module": "json_callbacks",
+    "status": "partial",
+    "source": "nl.bin · x86 0x4157b880–0x4157bbc6",
+    "note": "Число double с тегом 7. Пользовательское изменение значения не моделируется.",
+    "src": "src/nlohmann/detail/input/json_callbacks.cpp",
+    "line": 68,
+    "listing": "evidence/json_callbacks.md",
+    "ghidra": null,
+    "callees": [
+      "0x412a80b0",
+      "0x4130ed20",
+      "0x4132a4a0",
+      "0x41587170",
+      "0x41da8dac",
+      "0x4200a225"
+    ],
+    "callers": [
+      "0x41577af0"
+    ],
+    "confidence": "высокая",
+    "folder": "nlohmann/detail/input",
+    "ida_function_start": true
+  },
+  "0x41587620": {
+    "name": "putFilteredUnsigned",
+    "module": "json_callbacks",
+    "status": "partial",
+    "source": "nl.bin · x86 0x41587620–0x41587966",
+    "note": "Беззнаковое 64-битное значение с тегом 6. Пара результата представлена индексом.",
+    "src": "src/nlohmann/detail/input/json_callbacks.cpp",
+    "line": 79,
+    "listing": "evidence/json_callbacks.md",
+    "ghidra": null,
+    "callees": [
+      "0x412a80b0",
+      "0x4130ed20",
+      "0x4132a4a0",
+      "0x41587170",
+      "0x41da8dac",
+      "0x4200a225"
+    ],
+    "callers": [
+      "0x41577af0"
+    ],
+    "confidence": "высокая",
+    "folder": "nlohmann/detail/input",
+    "ida_function_start": true
+  },
+  "0x4157acb0": {
+    "name": "putFilteredBoolean",
+    "module": "json_callbacks",
+    "status": "partial",
+    "source": "nl.bin · x86 0x4157acb0–0x4157aff6",
+    "note": "Логическое значение с тегом 4. Показаны ветви текстового парсера.",
+    "src": "src/nlohmann/detail/input/json_callbacks.cpp",
+    "line": 90,
+    "listing": "evidence/json_callbacks.md",
+    "ghidra": null,
+    "callees": [
+      "0x412a80b0",
+      "0x4130ed20",
+      "0x4132a4a0",
+      "0x41587170",
+      "0x41da8dac",
+      "0x4200a225"
+    ],
+    "callers": [
+      "0x41577af0"
+    ],
+    "confidence": "высокая",
+    "folder": "nlohmann/detail/input",
+    "ida_function_start": true
+  },
+  "0x4157d5f0": {
+    "name": "putFilteredString",
+    "module": "json_callbacks",
+    "status": "partial",
+    "source": "nl.bin · x86 0x4157d5f0–0x4157d946",
+    "note": "Строка копируется перед событием 5. Освобождение памяти передано объекту C++.",
+    "src": "src/nlohmann/detail/input/json_callbacks.cpp",
+    "line": 101,
+    "listing": "evidence/json_callbacks.md",
+    "ghidra": null,
+    "callees": [
+      "0x412a80b0",
+      "0x4130ed20",
+      "0x41327050",
+      "0x4132a4a0",
+      "0x41587170",
+      "0x41da8dac",
+      "0x4200a225"
+    ],
+    "callers": [
+      "0x41577af0"
+    ],
+    "confidence": "высокая",
+    "folder": "nlohmann/detail/input",
+    "ida_function_start": true
+  },
+  "0x4158b3f0": {
+    "name": "putFilteredNull",
+    "module": "json_callbacks",
+    "status": "partial",
+    "source": "nl.bin · x86 0x4158b3f0–0x4158b736",
+    "note": "Нулевой тег перед событием 5. Возврат представлен индексом.",
+    "src": "src/nlohmann/detail/input/json_callbacks.cpp",
+    "line": 112,
+    "listing": "evidence/json_callbacks.md",
+    "ghidra": null,
+    "callees": [
+      "0x412a80b0",
+      "0x4130ed20",
+      "0x4132a4a0",
+      "0x41587170",
+      "0x41da8dac",
+      "0x4200a225"
+    ],
+    "callers": [
+      "0x41577af0"
+    ],
+    "confidence": "высокая",
+    "folder": "nlohmann/detail/input",
+    "ida_function_start": true
+  },
+  "0x415868b0": {
+    "name": "filterKey",
+    "module": "json_callbacks",
+    "status": "partial",
+    "source": "nl.bin · x86 0x415868b0–0x41586a8e",
+    "note": "Ключ передаётся обработчику в копии. Вставка использует исходный ключ. Изменяемый ABI не повторён.",
+    "src": "src/nlohmann/detail/input/json_callbacks.cpp",
+    "line": 120,
+    "listing": "evidence/json_callbacks.md",
+    "ghidra": null,
+    "callees": [
+      "0x412a80b0",
+      "0x4130ed20",
+      "0x41312160",
+      "0x413174e0",
+      "0x41327050",
+      "0x4157a6e0",
+      "0x41da8dac",
+      "0x4200a225"
+    ],
+    "callers": [
+      "0x41577af0"
+    ],
+    "confidence": "высокая",
+    "folder": "nlohmann/detail/input",
+    "ida_function_start": true
+  },
+  "0x41587e30": {
+    "name": "finishFilteredArray",
+    "module": "json_callbacks",
+    "status": "partial",
+    "source": "nl.bin · x86 0x41587e30–0x41587feb",
+    "note": "Отклонённый массив удаляется с конца массива-родителя. Если родитель объект, остаётся тег 9.",
+    "src": "src/nlohmann/detail/input/json_callbacks.cpp",
+    "line": 138,
+    "listing": "evidence/json_callbacks.md",
+    "ghidra": null,
+    "callees": [
+      "0x4130ed20",
+      "0x413174e0",
+      "0x41587170",
+      "0x41da8dac",
+      "0x4200a225"
+    ],
+    "callers": [
+      "0x41577af0"
+    ],
+    "confidence": "высокая",
+    "folder": "nlohmann/detail/input",
+    "ida_function_start": true
+  },
+  "0x4158fcb0": {
+    "name": "releaseFilteredReader",
+    "module": "json_callbacks",
+    "status": "partial",
+    "source": "nl.bin · x86 0x4158fcb0–0x4158fe0b",
+    "note": "Видна очистка временного значения, объекта вызова и трёх буферов. В модели используются владельцы C++.",
+    "src": "src/nlohmann/detail/input/json_callbacks.cpp",
+    "line": 14,
+    "listing": "evidence/json_callbacks.md",
+    "ghidra": null,
+    "callees": [
+      "0x4130ed20",
+      "0x41da7be5",
+      "0x4200a225",
+      "0x42028cef"
+    ],
+    "callers": [
+      "0x4157b040"
+    ],
+    "confidence": "высокая",
+    "folder": "nlohmann/detail/input",
+    "ida_function_start": true
+  },
+  "0x4132a4a0": {
+    "name": "growMovedValue",
+    "module": "json_array_growth",
+    "status": "partial",
+    "source": "nl.bin · x86 0x4132a4a0–0x4132a75b",
+    "note": "Вставка готового значения при расширении массива. Вместо указателей на перемещённые значения используются индексы.",
+    "src": "src/nlohmann/detail/json_array_growth.cpp",
+    "line": 32,
+    "listing": "evidence/json_array_growth.md",
+    "ghidra": null,
+    "callees": [
+      "0x412a24c0",
+      "0x4130ed20",
+      "0x41da7b7c",
+      "0x41da7be5",
+      "0x4200a225",
+      "0x42028cef"
+    ],
+    "callers": [
+      "0x412a9b40",
+      "0x4157a7f0",
+      "0x4157acb0",
+      "0x4157b880",
+      "0x4157d5f0",
+      "0x41586e20",
+      "0x41587620",
+      "0x4158b3f0"
+    ],
+    "confidence": "высокая",
+    "folder": "nlohmann/detail",
+    "ida_function_start": true
+  },
+  "0x41585aa0": {
+    "name": "eraseMember",
+    "module": "json_iterators",
+    "status": "partial",
+    "source": "nl.bin · x86 0x41585aa0–0x41585bab",
+    "note": "Сохранение следующей позиции перед удалением узла. Освобождение полей отделено от времени жизни индексов.",
+    "src": "src/nlohmann/detail/iterators/json_iterators.cpp",
+    "line": 159,
+    "listing": "evidence/json_iterators.md",
+    "ghidra": null,
+    "callees": [
+      "0x4130ed20",
+      "0x4157d100",
+      "0x41da7be5",
+      "0x4200a225",
+      "0x42028cef"
+    ],
+    "callers": [
+      "0x41585d40"
+    ],
+    "confidence": "высокая",
+    "folder": "nlohmann/detail/iterators",
+    "ida_function_start": true
+  },
+  "0x415864f0": {
+    "name": "shiftValuesLeft",
+    "module": "json_iterators",
+    "status": "partial",
+    "source": "nl.bin · x86 0x415864f0–0x415865b9",
+    "note": "Перенос элементов в сторону начала массива. Идентификаторы заменяют 16-байтовые значения и их владение.",
+    "src": "src/nlohmann/detail/iterators/json_iterators.cpp",
+    "line": 171,
+    "listing": "evidence/json_iterators.md",
+    "ghidra": null,
+    "callees": [
+      "0x4130ed20",
+      "0x4200a225"
+    ],
+    "callers": [
+      "0x41585d40"
+    ],
+    "confidence": "высокая",
+    "folder": "nlohmann/detail/iterators",
+    "ida_function_start": true
+  },
+  "0x4157d100": {
+    "name": "unlinkMember",
+    "module": "json_iterators",
+    "status": "partial",
+    "source": "nl.bin · x86 0x4157d100–0x4157d50e",
+    "note": "Удаление из красно-чёрного дерева, повороты и восстановление цвета. Границы пересчитываются по оставшимся узлам.",
+    "src": "src/nlohmann/detail/iterators/json_iterators.cpp",
+    "line": 63,
+    "listing": "evidence/json_iterators.md",
+    "ghidra": null,
+    "callees": [],
+    "callers": [
+      "0x41585aa0"
+    ],
+    "confidence": "высокая",
+    "folder": "nlohmann/detail/iterators",
+    "ida_function_start": true
   }
 }
