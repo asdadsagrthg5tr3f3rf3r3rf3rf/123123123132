@@ -7,7 +7,7 @@ namespace recovered::json_token_parser {
 
 // FUN_41548ea0 (orig @ 0x41548ea0)
 // nl.bin · x86 0x41548ea0–0x41548fc9
-// UNSURE: Таблица проверена по образу. BOM, пробелы, комментарии, числа, строки и литералы используют обработчики.
+// UNSURE: Ветви лексера и обработчики проверены по x86. Буферы, преобразование чисел и исключения адаптированы.
 // The classifier and loop are in headers/json_machine.h.
 template<class Source>
 unsigned scanNumberToken(Source& source) {
@@ -27,7 +27,7 @@ bool dispatchParserTokens(State& s) {
 
 // FUN_4157b040 (orig @ 0x4157b040)
 // Ghidra L15647–16013
-// UNSURE: Тег 9 обозначает отброшенный результат по косвенным признакам. Уничтожение прежнего значения скрыто в replaceResult.
+// UNSURE: Запись тега 9 подтверждена по 0x4157b505. Модель отдельно сохраняет первую ошибку. Ветвь с фильтром неполна.
 // The filtered implementation precedes this wrapper. The regular one follows.
 template<class State> bool dispatchReaderTokens(State&);
 template<class State>
@@ -46,7 +46,7 @@ void parseWithTrailingCheck(State& s, bool strict) {
 
 // FUN_4157bc60 (orig @ 0x4157bc60)
 // nl.bin · x86 0x4157bc60–0x4157bd89
-// UNSURE: Таблица проверена по образу. BOM, пробелы, комментарии, числа, строки и литералы используют обработчики.
+// UNSURE: Ветви лексера и обработчики проверены по x86. Буферы, преобразование чисел и исключения адаптированы.
 // The classifier and loop are in headers/json_machine.h.
 template<class Source>
 unsigned scanParserToken(Source& source) {
@@ -55,7 +55,7 @@ unsigned scanParserToken(Source& source) {
 
 // FUN_4158d780 (orig @ 0x4158d780)
 // Ghidra L10397–10816
-// UNSURE: Порядок токенов восстановлен. Внутренние узлы контейнеров и исключения представлены адаптером.
+// UNSURE: Разбор, дерево и первая ошибка проверены по x86. Типы хоста заменяют память гостя и исключения.
 // 0x415467e0 creates a container. 0x41312160 looks up object keys.
 // 0x4157a6e0 pushes a bit and 0x41587170 removes the completed frame.
 // Shared loop and error codes are in headers/json_machine.h.

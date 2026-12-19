@@ -1,43 +1,24 @@
-# Статус работ
+# Состав и проверка комплекта
 
-Цель — имена файлов по операциям, карта адресов, модели всех функций Ghidra и проверка по исходным артефактам. Обработано 141 определение Ghidra. Для каждого сохранены полный листинг, запись в index.json и модель C++20 с заключительной таблицей модуля. Выборка r2 добавляет три тела. По машинному коду образа дополнительно разобраны двенадцать процедур. Добавлены вспомогательные операции числового ввода, binary16, EOF и BSON. Разобраны две таблицы лексеров JSON и переходы вложенных контейнеров. Текущая карта содержит 160 адресов и 35 файлов C++. Проверены экранирование UTF-8 в JSON, настройки Base-N и три обработчика строк CBOR и MessagePack.
+[Карта адресов](README_reconstruction.md) · [Статус](PROGRESS.md) · [Подробная верификация](verification_report.md)
 
-Неполное покрытие связано с разрывами потока управления, отсутствием тел и неоднозначностью высокоуровневых типов. MISSING — исполнение оригинальных GetSerial, MakeRequest, QueryLuaLibrary и проверяемые выходные состояния. Эмулятор регистрирует обращения к подставным адресам. Сетевой ответ не определяет алгоритм оригинальной функции. Отдельные краткие модели не заменяют полный разбор всех ветвей. Восстановление обхода защиты, секретов и авторизационного обмена исключено.
+- В src находятся модели и таблицы адресов в конце каждого модуля. В headers собраны переносимые представления и поля x86.
+- В evidence сохранены листинги. Точные диапазоны для текущего этапа перечислены в [json_checks.json](json_checks.json).
+- В index.json ключом служит виртуальный адрес. src и line указывают на комментарий исходного адреса. В graph.json поле edges содержит статические пары и основания привязки. Предположения эмуляции отделены в candidate_edges.
+- В tests лежат две самостоятельные проверки. Одна сверяет карту и машинные байты листингов, другая собирает пять модулей JSON и сравнивает результаты на синтетических входах. [Описание данных](tests/README.md) содержит условия воспроизведения.
 
-Контрольные точки перечислены в verification_report.md. Для повторной сверки в рабочей среде использованы work/sha_source.py, work/rewrite.py, work/check_refined.sh, work/codec/test.sh, work/package.py и work/test_reader.py. В комплекте нет исполняемых файлов, бинарного дампа, сырых сообщений WebSocket или PNG. Подробный перечень находится в README_reconstruction.md.
-
-## Проверенные команды
-
-В рабочем каталоге /workspace выполнены следующие команды с кодом выхода 0.
-
-```sh
-python work/sha_source.py
-python work/rewrite.py
-bash work/check_refined.sh
-bash work/codec/test.sh
-python work/package.py
-python work/test_reader.py
-```
-
-Команды компиляции и тестов из сценария приведены ниже для воспроизводимости. Локальные действия для чтения отчётов не нужны.
+## Проверки без исходного образа
 
 ```sh
-set -eu
-export ZIG_GLOBAL_CACHE_DIR=$PWD/work/zig-cache ZIG_LOCAL_CACHE_DIR=$PWD/work/local-cache
-mkdir -p work/obj_logic
-g++ -std=c++20 -Wall -Wextra -Werror -pedantic -fsyntax-only output/logic/src/*.cpp
-for f in output/logic/src/*.cpp; do
- work/toolchain/ziglang/zig c++ -target x86-windows-gnu -std=c++20 -c "$f" -o "work/obj_logic/$(basename "$f").obj"
-done
-g++ -std=c++20 -Ioutput/logic work/verify_logic.cpp -lz -o work/verify_logic
-work/verify_logic work/pe/nl_crack/neverlose/bins/nl.bin
-g++ -std=c++20 -Ioutput/logic work/unit.cpp -o work/unit
-work/unit
-g++ -Ioutput/logic -std=c++20 -O2 -msha -msse4.1 work/sha_compare.cpp -lcrypto -o work/sha_compare
-work/sha_compare
-g++ -Ioutput/logic -std=c++20 -O2 -shared -fPIC work/json_compare.cpp -o work/json_compare.so
-python work/json_compare.py
-g++ -Ioutput/logic -std=c++20 -Wall -Wextra -Werror -O2 -shared -fPIC work/read_compare.cpp -o work/read_compare.so
-python work/read_compare.py
+python3 -B tests/verify_map.py
+python3 -B tests/verify_json.py
+g++ -std=c++20 -Wall -Wextra -Werror -pedantic -fsyntax-only src/*.cpp
 ```
-Преобразование SHA-256 сверено с моделью SIMD и OpenSSL. Сравнение с исполнением исходной DLL не проводилось. Установление исходного ABI по одним ярлыкам не выполнялось.
+
+Эти команды приведены для повторной проверки. Все они уже выполнены в рабочей среде. На x86 Windows отдельно проверено создание 40 объектных файлов. Для включённого в [отчёт JSON](JSON_STAGE.md) примера достаточно пяти файлов из src. При сохранении примера под именем example.cpp используется следующая команда.
+
+```sh
+g++ -std=c++20 -Iheaders example.cpp src/json_lexer.cpp src/json_document.cpp src/json_diagnostics.cpp src/json_storage.cpp src/json_array_growth.cpp -o example
+```
+
+Повторная эмуляция x86 требует исходного образа и внешней среды. В комплект входят её результаты и выбранные примеры с ожидаемыми ответами. Бинарный дамп, исполняемые модули, исходные сообщения WebSocket и изображения исключены.

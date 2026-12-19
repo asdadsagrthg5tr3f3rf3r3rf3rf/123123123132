@@ -1,6 +1,6 @@
 # Привязка функций к модулям
 
-Имена файлов аналитические. Уверенность относится к назначению функции, а не к полноте восстановления. Высокая оценка опирается на конкретные таблицы, набор операций или проверенный вызываемый код. Средняя означает согласование с доступным фрагментом листинга. Низкая отмечает гипотезу, неполное тело или привязку только по метаданным.
+Названия модулей описывают операции. Уверенность показывает, насколько доказана роль функции. Высокую оценку дают таблицы, проверенные переходы и прямые сравнения. Средняя означает, что роль согласуется с фрагментом листинга. Низкая отмечает гипотезу или привязку только по метаданным. Полноту реализации показывает отдельный [статус в карте](README_reconstruction.md).
 
 | Модуль | Адрес | Функция | Уверенность | Основание и ограничения |
 |---|---|---|---|---|
@@ -68,6 +68,50 @@
 | [hash_blocks.cpp](src/hash_blocks.cpp) | 0x41e59da0 | processSingleBlock | высокая | Прямые вызовы подтверждённого преобразования, блок 64 байта. |
 | [hash_blocks.cpp](src/hash_blocks.cpp) | 0x41e59e00 | processFullBlocks | высокая | Прямые вызовы подтверждённого преобразования, блок 64 байта. |
 | [integer_input.cpp](src/integer_input.cpp) | 0x41e5c280 | readBigEndianInteger | средняя | Вызовы +0x54 и +0x4c возвращают байт через выходной параметр. Здесь байт показан результатом. |
+| [json_array_growth.cpp](src/json_array_growth.cpp) | 0x41543630 | growBoolean | высокая | Вставка в массив, тег 4 и один байт. Перенос значений показан через индексы. Освобождение памяти и раскрутка стека адаптированы. |
+| [json_array_growth.cpp](src/json_array_growth.cpp) | 0x415463a0 | growString | высокая | Вставка в массив, тег 3 и копия строки. Перенос значений показан через индексы. Освобождение памяти и раскрутка стека адаптированы. |
+| [json_array_growth.cpp](src/json_array_growth.cpp) | 0x4154b000 | growUnsigned | высокая | Вставка в массив, тег 6 и два слова. Перенос значений показан через индексы. Освобождение памяти и раскрутка стека адаптированы. |
+| [json_array_growth.cpp](src/json_array_growth.cpp) | 0x4154b480 | growNull | высокая | Вставка в массив, тег 0 и пустой указатель. Перенос значений показан через индексы. Освобождение памяти и раскрутка стека адаптированы. |
+| [json_array_growth.cpp](src/json_array_growth.cpp) | 0x4154c570 | growSigned | высокая | Вставка в массив, тег 5 и два слова. Перенос значений показан через индексы. Освобождение памяти и раскрутка стека адаптированы. |
+| [json_array_growth.cpp](src/json_array_growth.cpp) | 0x4154ef50 | growReal | высокая | Вставка в массив, тег 7 и double. Перенос значений показан через индексы. Освобождение памяти и раскрутка стека адаптированы. |
+| [json_array_growth.cpp](src/json_array_growth.cpp) | 0x41551970 | growBinary | высокая | Вставка в массив, тег 8 и копия двоичного значения. Перенос значений показан через индексы. Освобождение памяти и раскрутка стека адаптированы. |
+| [json_array_growth.cpp](src/json_array_growth.cpp) | 0x41554480 | growContainer | высокая | Вставка в массив, тип из аргумента и вызов initialValue. Перенос значений показан через индексы. Освобождение памяти и раскрутка стека адаптированы. |
+| [json_diagnostics.cpp](src/json_diagnostics.cpp) | 0x412a7f70 | signedDecimal | высокая | Деление и знак для 32-битного кода. Выход представлен строкой модели. |
+| [json_diagnostics.cpp](src/json_diagnostics.cpp) | 0x412aba50 | joinException | высокая | Объединение пяти фрагментов префикса. Параметры переданы в виде ограниченных строк. |
+| [json_diagnostics.cpp](src/json_diagnostics.cpp) | 0x412abcd0 | joinToken | высокая | Здесь склеиваются две C-строки. В модели переданы уже вычисленные длины. |
+| [json_diagnostics.cpp](src/json_diagnostics.cpp) | 0x412b5500 | growText | высокая | Разобран путь с одинаковым приростом и длиной копируемого текста. Реальный аллокатор не используется. |
+| [json_diagnostics.cpp](src/json_diagnostics.cpp) | 0x412bc730 | unsignedDecimal | высокая | Преобразование без знака, включая 0. Исходный объект строки заменён std::string. |
+| [json_diagnostics.cpp](src/json_diagnostics.cpp) | 0x412bec10 | appendCode | высокая | Символ, строка и C-строка добавляются к готовому буферу. Показан путь записи кода исключения. |
+| [json_diagnostics.cpp](src/json_diagnostics.cpp) | 0x412c58d0 | rangeError | высокая | Восстановлен текст out_of_range. Исключение и раскрутка стека не создаются. |
+| [json_diagnostics.cpp](src/json_diagnostics.cpp) | 0x412d0190 | appendThree | высокая | Добавление трёх строк в переданный объект. Для ошибки 406 средняя строка пуста. |
+| [json_diagnostics.cpp](src/json_diagnostics.cpp) | 0x41312570 | growCharacter | высокая | Рост строки с добавлением одного байта. Нуль после него обеспечивает std::string. |
+| [json_diagnostics.cpp](src/json_diagnostics.cpp) | 0x4131a060 | reserveText | средняя | У вызывающего кода длина немедленно сбрасывается. Здесь сохранена ёмкость без промежуточного изменения длины. |
+| [json_diagnostics.cpp](src/json_diagnostics.cpp) | 0x4142fc20 | joinPosition | высокая | Префикс и три фрагмента описания позиции. Сохранён порядок аргументов. |
+| [json_diagnostics.cpp](src/json_diagnostics.cpp) | 0x4143be50 | appendPosition | высокая | Номер строки, метка и номер столбца. Длины строк получены заранее. |
+| [json_diagnostics.cpp](src/json_diagnostics.cpp) | 0x41545370 | appendDetail | высокая | Последние три фрагмента текста ошибки. Память выделяет библиотека хоста. |
+| [json_diagnostics.cpp](src/json_diagnostics.cpp) | 0x4154c830 | appendParseMessage | высокая | Первые три фрагмента и передача остальных в 0x41545370. Выходом модели служит строка. |
+| [json_diagnostics.cpp](src/json_diagnostics.cpp) | 0x41586760 | appendQuoted | высокая | Добавляются C-строка, строка заданной длины и символ. Символ используется также для пробела. |
+| [json_diagnostics.cpp](src/json_diagnostics.cpp) | 0x415883a0 | joinQuoted | высокая | Вычисление длины и передача в 0x41586760. Прототип адаптирован. |
+| [json_diagnostics.cpp](src/json_diagnostics.cpp) | 0x4158a080 | joinLastRead | высокая | Описание лексической ошибки и последнего ввода. Прототип адаптирован. |
+| [json_document.cpp](src/json_document.cpp) | 0x412ff650 | exceptionPrefix | высокая | Структура префикса видна в константах и аргументах. Текст сверен в эмуляции, строка возвращается по значению. |
+| [json_document.cpp](src/json_document.cpp) | 0x41312160 | findOrInsert | высокая | Сравнение ключей и результат вставки восстановлены. В красно-чёрном дереве ссылки представлены индексами. |
+| [json_document.cpp](src/json_document.cpp) | 0x41517ff0 | tooManyBits | средняя | Текст исключения виден в образе. Тип исключения выведен по вызывающей функции. |
+| [json_document.cpp](src/json_document.cpp) | 0x415238d0 | openGap | высокая | Перенос битов и проверка переполнения восстановлены. Ёмкость отслеживается явно, памятью управляет std::vector. |
+| [json_document.cpp](src/json_document.cpp) | 0x415467e0 | putContainer | высокая | Разобраны корень, элемент массива и поле объекта. Адрес результата заменён индексом. |
+| [json_document.cpp](src/json_document.cpp) | 0x41546970 | putUnsigned | высокая | Тег 6 и 64-битное значение. Вставка при расширении и разрушение заменённого объекта адаптированы. |
+| [json_document.cpp](src/json_document.cpp) | 0x41546b80 | copyBinary | высокая | Данные, подтип и флаг копируются отдельно. Выравнивание больших буферов адаптировано. |
+| [json_document.cpp](src/json_document.cpp) | 0x41546ce0 | putBoolean | высокая | Тег 4 и один байт полезного значения. В модели вход имеет тип bool. |
+| [json_document.cpp](src/json_document.cpp) | 0x41548400 | initialValue | высокая | Восстановлены ветви таблицы инициализации. Незаписываемые старшие байты обнулены в модели. |
+| [json_document.cpp](src/json_document.cpp) | 0x4154a4a0 | putNull | высокая | Тег 0. Неактивные поля модели обнулены. |
+| [json_document.cpp](src/json_document.cpp) | 0x4154b9b0 | putString | высокая | Тег 3. Содержимое хранится в строке модели без имитации исходного аллокатора. |
+| [json_document.cpp](src/json_document.cpp) | 0x41550080 | putBinary | высокая | Объект создаётся через 0x41546b80. Размеры и управление ресурсами заменены типами модели. |
+| [json_document.cpp](src/json_document.cpp) | 0x41553b30 | putSigned | высокая | Тег 5 и 64-битное значение. Управление памятью и исключения адаптированы. |
+| [json_document.cpp](src/json_document.cpp) | 0x41554ee0 | putReal | высокая | Тег 7. Сохраняются восемь байтов значения double. |
+| [json_document.cpp](src/json_document.cpp) | 0x4157a6e0 | pushBit | высокая | В модели передан bool вместо указателя на один байт. Увеличение ёмкости адаптировано. |
+| [json_document.cpp](src/json_document.cpp) | 0x4157c470 | parseError | высокая | Собран текст сообщения. Объект исключения и обработка стека не воспроизведены. |
+| [json_document.cpp](src/json_document.cpp) | 0x4157d960 | formatPosition | высокая | Порядок строки и столбца подтверждён разбором вызовов. Прототип адаптирован. |
+| [json_document.cpp](src/json_document.cpp) | 0x41582640 | syntaxMessage | высокая | Использованы строки из двух таблиц токенов. Преобразование временных строк и исключения упрощены. |
+| [json_document.cpp](src/json_document.cpp) | 0x41587170 | eraseBit | высокая | Возвращаемый итератор представлен индексом. Входом служит допустимая позиция. |
 | [json_events.cpp](src/json_events.cpp) | 0x415466a0 | startArray | средняя | Расположение стека установлено. Условия пропуска отфильтрованных значений сокращены. |
 | [json_events.cpp](src/json_events.cpp) | 0x41549290 | failRead | средняя | Тип исключения не подменён типом из STL. rethrowConstructed обозначает вызов __CxxThrowException_8. |
 | [json_events.cpp](src/json_events.cpp) | 0x41551c30 | startObject | средняя | Расположение стека установлено. Условия пропуска отфильтрованных значений сокращены. |
@@ -81,20 +125,42 @@
 | [json_iterators.cpp](src/json_iterators.cpp) | 0x41585d40 | eraseIterator | средняя | Возвращаемый итератор представлен объектом. Различия освобождения строки и бинарного буфера см. в листинге. |
 | [json_iterators.cpp](src/json_iterators.cpp) | 0x41ac3270 | positionValueAddress | средняя | Исключение упрощено до текста. Модель VA32 не разыменовывает адреса. |
 | [json_iterators.cpp](src/json_iterators.cpp) | 0x41af4190 | equalPositions | средняя | tag считывался из общего владельца. Текст исключения упрощён. |
+| [json_lexer.cpp](src/json_lexer.cpp) | 0x41543fd0 | diagnosticToken | высокая | Формат управляющих байтов виден в образе. Выделение памяти и временные объекты адаптированы. |
+| [json_lexer.cpp](src/json_lexer.cpp) | 0x415454d0 | readEmbeddedString | высокая | Операции декодирования проверены. Модель заменяет управление памятью стандартной строкой. |
+| [json_lexer.cpp](src/json_lexer.cpp) | 0x41547380 | skipBom | высокая | Проверены потребление префикса и возврат первого байта. Исходная сигнатура условна. |
+| [json_lexer.cpp](src/json_lexer.cpp) | 0x41547e80 | appendByte | высокая | Запись и завершающий ноль сохранены. Расширение буфера выполняет стандартная библиотека. |
+| [json_lexer.cpp](src/json_lexer.cpp) | 0x4154b2c0 | acceptUtf8 | высокая | Проверены границы продолжений UTF-8. Массив диапазонов передан с явным размером. |
+| [json_lexer.cpp](src/json_lexer.cpp) | 0x4154f590 | number | высокая | Лексические переходы проверены. Исходная CRT и локали, отличные от C, не воспроизведены. |
+| [json_lexer.cpp](src/json_lexer.cpp) | 0x41550940 | skipWhitespace | высокая | Подтверждены четыре пробельных байта. Исключения аллокатора не моделируются. |
+| [json_lexer.cpp](src/json_lexer.cpp) | 0x41551840 | readHexQuad | высокая | Проверены четырёхзначное чтение и остановка при ошибке. Тип возврата выбран по использованию. |
+| [json_lexer.cpp](src/json_lexer.cpp) | 0x415528c0 | literal | высокая | Сравнение с шаблоном восстановлено для литералов true, false и null. |
+| [json_lexer.cpp](src/json_lexer.cpp) | 0x41552c10 | skipComment | высокая | Условие разрешения комментариев находится у вызывающей функции. |
+| [json_lexer.cpp](src/json_lexer.cpp) | 0x4158c8b0 | readDocumentString | высокая | Операции декодирования проверены. Модель заменяет управление памятью стандартной строкой. |
+| [json_storage.cpp](src/json_storage.cpp) | 0x412ae620 | releasePending | средняя | Временный узел освобождается, если владение не передано. Вызовы системного аллокатора заменены операциями C++. |
+| [json_storage.cpp](src/json_storage.cpp) | 0x412b6220 | treeTooLong | средняя | Строка map/set too long подтверждена. Исходный класс исключения не установлен. |
+| [json_storage.cpp](src/json_storage.cpp) | 0x412c5390 | linkAndBalance | высокая | Восстановлены вставка, повороты и перекрашивание. Вместо адресов используются индексы. |
+| [json_storage.cpp](src/json_storage.cpp) | 0x412cbf50 | stringTooLong | средняя | Строка string too long подтверждена. Исходный класс исключения не установлен. |
+| [json_storage.cpp](src/json_storage.cpp) | 0x412f0f50 | growFrames | высокая | Рост массива 32-битных указателей на открытые контейнеры. В модели используются индексы. |
+| [json_storage.cpp](src/json_storage.cpp) | 0x413096e0 | makePending | высокая | Начальные значения полей извлечены из x86. Выделение памяти и откат при исключении адаптированы. |
+| [json_storage.cpp](src/json_storage.cpp) | 0x4130a840 | allocateCString | средняя | Строка из NUL-терминированного входа. Модель возвращает содержимое без выделения отдельного объекта. |
+| [json_storage.cpp](src/json_storage.cpp) | 0x4131bff0 | makeCString | высокая | Длина определяется по первому нулю. Представление строки MSVC заменено структурой с явной ёмкостью. |
+| [json_storage.cpp](src/json_storage.cpp) | 0x41327050 | copyStoredString | высокая | Копируются заданное число байтов и терминатор. Переносимый вариант хранит активную часть строки. |
+| [json_storage.cpp](src/json_storage.cpp) | 0x413c5050 | findOrMove | высокая | При вставке исходная строка очищается. Указатель узла заменён индексом значения. |
+| [json_storage.cpp](src/json_storage.cpp) | 0x41524f10 | growWords | высокая | Проверены формула роста и заполнение. Выровненное выделение памяти заменено std::vector. |
 | [json_text.cpp](src/json_text.cpp) | 0x41434170 | escapeUtf8 | высокая | Таблицы UTF-8 в дампе и сравнение экранирования. |
-| [json_token_parser.cpp](src/json_token_parser.cpp) | 0x41548ea0 | scanNumberToken | средняя | Таблица проверена по образу. BOM, пробелы, комментарии, числа, строки и литералы используют обработчики. |
+| [json_token_parser.cpp](src/json_token_parser.cpp) | 0x41548ea0 | scanNumberToken | высокая | Ветви лексера и обработчики проверены по x86. Буферы, преобразование чисел и исключения адаптированы. |
 | [json_token_parser.cpp](src/json_token_parser.cpp) | 0x41577af0 | dispatchParserTokens | средняя | Фильтрующий обработчик представлен событиями. Выделение памяти и возвраты обработчиков адаптированы. |
-| [json_token_parser.cpp](src/json_token_parser.cpp) | 0x4157b040 | parseWithTrailingCheck | средняя | Тег 9 обозначает отброшенный результат по косвенным признакам. Уничтожение прежнего значения скрыто в replaceResult. |
-| [json_token_parser.cpp](src/json_token_parser.cpp) | 0x4157bc60 | scanParserToken | средняя | Таблица проверена по образу. BOM, пробелы, комментарии, числа, строки и литералы используют обработчики. |
-| [json_token_parser.cpp](src/json_token_parser.cpp) | 0x4158d780 | dispatchReaderTokens | средняя | Порядок токенов восстановлен. Внутренние узлы контейнеров и исключения представлены адаптером. |
+| [json_token_parser.cpp](src/json_token_parser.cpp) | 0x4157b040 | parseWithTrailingCheck | высокая | Запись тега 9 подтверждена по 0x4157b505. Модель отдельно сохраняет первую ошибку. Ветвь с фильтром неполна. |
+| [json_token_parser.cpp](src/json_token_parser.cpp) | 0x4157bc60 | scanParserToken | высокая | Ветви лексера и обработчики проверены по x86. Буферы, преобразование чисел и исключения адаптированы. |
+| [json_token_parser.cpp](src/json_token_parser.cpp) | 0x4158d780 | dispatchReaderTokens | высокая | Разбор, дерево и первая ошибка проверены по x86. Типы хоста заменяют память гостя и исключения. |
 | [json_values.cpp](src/json_values.cpp) | 0x412a5610 | mergeObjectRange | средняя | Значение поля при конфликте ключей и рекурсивное слияние не установлены. |
-| [json_values.cpp](src/json_values.cpp) | 0x412a6790 | indexObject | средняя | Возврат смоделирован адресом поля узла. Наличие вставки в вызываемой процедуре не проверено. |
+| [json_values.cpp](src/json_values.cpp) | 0x412a6790 | indexObject | высокая | Подтверждена вставка с копированием ключа в 0x41312160. Псевдокод возвращает адрес поля +0x28. |
 | [json_values.cpp](src/json_values.cpp) | 0x412a9b40 | appendMovedValue | средняя | Шаг элемента равен 16. Рост буфера не развёрнут. |
 | [json_values.cpp](src/json_values.cpp) | 0x412bb6d0 | readUnsigned | средняя | Входы представляют альтернативы поля +8. Для double вне диапазона результат не проверен. |
 | [json_values.cpp](src/json_values.cpp) | 0x412d31c0 | createFromInitializer | средняя | Модель проверки пар. Владение временными элементами не восстановлено. |
 | [json_values.cpp](src/json_values.cpp) | 0x412d9f70 | readBooleanByte | средняя | Выходной байт возвращён по значению. В оригинале запись через указатель. |
 | [json_values.cpp](src/json_values.cpp) | 0x41319870 | visitOwnedIterators | средняя | Показаны начальный вызов и проверка владельцев. Назначение блокировки предположительно. |
-| [json_values.cpp](src/json_values.cpp) | 0x413caa20 | indexObjectCString | средняя | Возврат смоделирован адресом поля узла. Наличие вставки в вызываемой процедуре не проверено. |
+| [json_values.cpp](src/json_values.cpp) | 0x413caa20 | indexObjectCString | высокая | Подтверждена вставка с переносом ключа в 0x413c5050. Псевдокод возвращает адрес поля +0x28. |
 | [json_values.cpp](src/json_values.cpp) | 0x41531c30 | appendCopiedValue | средняя | Шаг элемента равен 16. Рост буфера не развёрнут. |
 | [lua_query.cpp](src/lua_query.cpp) | 0x41bc9670 | QueryLuaLibrary | низкая | Видна модель метода SDK. Наблюдения из эмулятора не раскрывают нативную реализацию. |
 | [lua_references.cpp](src/lua_references.cpp) | 0x41a3e750 | checkCallbackAndResolve | средняя | Начальная проверка типа 6. Связь со стеком Lua вероятна. Жизненный цикл аргументов не восстановлен. |
@@ -162,7 +228,7 @@
 | [stream_output.cpp](src/stream_output.cpp) | 0x41417e70 | insertWordFacet | средняя | Смещение виртуального метода известно. Тип фасета и полный список аргументов предположительны. |
 | [stream_output.cpp](src/stream_output.cpp) | 0x415e8b60 | insertNumericFacet | средняя | Смещение виртуального метода известно. Тип фасета и полный список аргументов предположительны. |
 | [stream_output.cpp](src/stream_output.cpp) | 0x415e90d0 | insertScalarFacet | средняя | Смещение виртуального метода известно. Тип фасета и полный список аргументов предположительны. |
-| [ubjson_reader.cpp](src/ubjson_reader.cpp) | 0x4154bcd0 | readHighPrecisionNumber | средняя | Последовательность лексем подтверждена. Исходная реализация лексера и локаль не восстановлены. |
+| [ubjson_reader.cpp](src/ubjson_reader.cpp) | 0x4154bcd0 | readHighPrecisionNumber | высокая | Лексер для числа восстановлен. Встроенный вариант использует локаль C и ограниченное представление ввода. |
 | [ubjson_reader.cpp](src/ubjson_reader.cpp) | 0x4154cb70 | dispatchUbjsonValue | средняя | Биты float передаются адаптеру без преобразования. Вложенные контейнеры выполняет внешний обработчик. |
 | [ubjson_reader.cpp](src/ubjson_reader.cpp) | 0x41550370 | readUbjsonLength | средняя | Вместо исходного указателя и флага AL возвращён статус. Ошибка конца ввода до тега проходит через default. |
 | [ubjson_reader.cpp](src/ubjson_reader.cpp) | 0x41551f60 | readUbjsonString | средняя | Отрицательные длины не приводят к чтению байтов. Вместо динамической строки используется ограниченный буфер. |

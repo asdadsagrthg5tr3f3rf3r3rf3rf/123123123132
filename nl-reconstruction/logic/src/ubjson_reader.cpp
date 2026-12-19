@@ -1,14 +1,14 @@
 #include "../headers/exports.h"
 #include "../headers/globals.h"
 #include "../headers/binary_numbers.h"
-
+#include "../headers/json_lexer.h"
 namespace recovered::ubjson_reader {
 // UNSURE: analytical names, not original symbols. s represents pseudocode operations.
 
 // FUN_4154bcd0 (orig @ 0x4154bcd0)
 // Ghidra L17882–18209
-// UNSURE: Последовательность лексем подтверждена. Исходная реализация лексера и локаль не восстановлены.
-// The caller provides a lexer adapter for 0x41548ea0 and a result visitor.
+// UNSURE: Лексер для числа восстановлен. Встроенный вариант использует локаль C и ограниченное представление ввода.
+// Default scanner is the 0x41548ea0 reconstruction. A test visitor can override it.
 string_reader::Result readUbjsonLength(string_reader::Reader&,uint32_t&);
 template<class Visitor>
 bool readHighPrecisionNumber(string_reader::Reader& r, Visitor& visitor) {
@@ -17,7 +17,14 @@ bool readHighPrecisionNumber(string_reader::Reader& r, Visitor& visitor) {
     size_t start = r.pos;
     // The original copies the bytes to a temporary. This view has the same extent.
     for (uint32_t i=0; i<count; ++i) if (!r.next()) return false;
-    auto scanner = visitor.lexer(r.input+start,count); // UNSURE: localeconv decimal point.
+    auto scanner = [&] {
+        if constexpr (requires { visitor.lexer(r.input+start,count); })
+            return visitor.lexer(r.input+start,count);
+        else {
+            auto bytes=reinterpret_cast<const char*>(r.input+start);
+            return json_lexer::Lexer(std::string_view(bytes,count),false,true);
+        }
+    }();
     unsigned first = scanner.next();
     auto token = scanner.value();
     if (scanner.next() != 15) return visitor.error(0x73,r.attempts);

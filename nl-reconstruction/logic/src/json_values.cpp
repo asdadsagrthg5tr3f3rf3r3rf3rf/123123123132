@@ -18,7 +18,7 @@ auto mergeObjectRange(auto& s) {
 
 // FUN_412a6790 (orig @ 0x412a6790)
 // Ghidra L8452–8507
-// UNSURE: Возврат смоделирован адресом поля узла. Наличие вставки в вызываемой процедуре не проверено.
+// UNSURE: Подтверждена вставка с копированием ключа в 0x41312160. Псевдокод возвращает адрес поля +0x28.
 auto indexObject(auto& s) {
     if (s.tag == 0) {
         s.tag = 1;
@@ -26,7 +26,7 @@ auto indexObject(auto& s) {
     }
     if (s.tag != 1) throw "cannot use operator[] with a string";
     auto key = s.key;
-    auto node = s.FUN_41312160(key);
+    auto node = s.findOrInsert(key).first; // 0x41312160, original link address
     return node + 0x28;
 }
 
@@ -90,7 +90,7 @@ auto visitOwnedIterators(auto& s) {
 
 // FUN_413caa20 (orig @ 0x413caa20)
 // Ghidra L11589–11708
-// UNSURE: Возврат смоделирован адресом поля узла. Наличие вставки в вызываемой процедуре не проверено.
+// UNSURE: Подтверждена вставка с переносом ключа в 0x413c5050. Псевдокод возвращает адрес поля +0x28.
 auto indexObjectCString(auto& s) {
     if (s.tag == 0) {
         s.tag = 1;
@@ -98,7 +98,7 @@ auto indexObjectCString(auto& s) {
     }
     if (s.tag != 1) throw "cannot use operator[] with a string";
     auto key = s.copyCString(s.key);
-    auto node = s.FUN_413c5050(key);
+    auto node = s.findOrMove(key).first; // 0x413c5050, original link address
     return node + 0x28;
 }
 

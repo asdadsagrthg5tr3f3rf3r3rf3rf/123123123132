@@ -4998,7 +4998,7 @@
     "module": "json_token_parser",
     "status": "partial",
     "source": "nl.bin · x86 0x41548ea0–0x41548fc9",
-    "note": "Таблица проверена по образу. BOM, пробелы, комментарии, числа, строки и литералы используют обработчики.",
+    "note": "Ветви лексера и обработчики проверены по x86. Буферы, преобразование чисел и исключения адаптированы.",
     "src": "src/json_token_parser.cpp",
     "line": 8,
     "listing": "evidence/json_token_parser.md",
@@ -5015,7 +5015,7 @@
     "callers": [
       "0x4154bcd0"
     ],
-    "confidence": "средняя"
+    "confidence": "высокая"
   },
   "0x41577af0": {
     "name": "dispatchParserTokens",
@@ -5186,7 +5186,7 @@
     "module": "json_token_parser",
     "status": "partial",
     "source": "Ghidra L15647–16013",
-    "note": "Тег 9 обозначает отброшенный результат по косвенным признакам. Уничтожение прежнего значения скрыто в replaceResult.",
+    "note": "Запись тега 9 подтверждена по 0x4157b505. Модель отдельно сохраняет первую ошибку. Ветвь с фильтром неполна.",
     "src": "src/json_token_parser.cpp",
     "line": 28,
     "listing": "evidence/json_token_parser.md",
@@ -5258,7 +5258,10 @@
       "function_pointers": []
     },
     "callees": [
+      "0x412ce5f0",
+      "0x41309010",
       "0x4130ed20",
+      "0x41313090",
       "0x41543fd0",
       "0x41548560",
       "0x41577af0",
@@ -5270,17 +5273,19 @@
       "0x4158fcb0",
       "0x41da7be5",
       "0x4200a118",
+      "0x4200a225",
+      "0x4200ace5",
       "0x42028cef"
     ],
     "callers": [],
-    "confidence": "средняя"
+    "confidence": "высокая"
   },
   "0x4157bc60": {
     "name": "scanParserToken",
     "module": "json_token_parser",
     "status": "partial",
     "source": "nl.bin · x86 0x4157bc60–0x4157bd89",
-    "note": "Таблица проверена по образу. BOM, пробелы, комментарии, числа, строки и литералы используют обработчики.",
+    "note": "Ветви лексера и обработчики проверены по x86. Буферы, преобразование чисел и исключения адаптированы.",
     "src": "src/json_token_parser.cpp",
     "line": 47,
     "listing": "evidence/json_token_parser.md",
@@ -5299,14 +5304,14 @@
       "0x4157b040",
       "0x4158d780"
     ],
-    "confidence": "средняя"
+    "confidence": "высокая"
   },
   "0x4158d780": {
     "name": "dispatchReaderTokens",
     "module": "json_token_parser",
     "status": "partial",
     "source": "Ghidra L10397–10816",
-    "note": "Порядок токенов восстановлен. Внутренние узлы контейнеров и исключения представлены адаптером.",
+    "note": "Разбор, дерево и первая ошибка проверены по x86. Типы хоста заменяют память гостя и исключения.",
     "src": "src/json_token_parser.cpp",
     "line": 56,
     "listing": "evidence/json_token_parser.md",
@@ -5428,6 +5433,7 @@
       "function_pointers": []
     },
     "callees": [
+      "0x412a25c0",
       "0x412c58d0",
       "0x412ce5f0",
       "0x412f0f50",
@@ -5453,12 +5459,14 @@
       "0x4158fe10",
       "0x41da7be5",
       "0x4200a118",
+      "0x4200ace5",
+      "0x42026cac",
       "0x42028cef"
     ],
     "callers": [
       "0x4157b040"
     ],
-    "confidence": "средняя"
+    "confidence": "высокая"
   },
   "0x412a5610": {
     "name": "mergeObjectRange",
@@ -5660,7 +5668,7 @@
     "module": "json_values",
     "status": "partial",
     "source": "Ghidra L8452–8507",
-    "note": "Возврат смоделирован адресом поля узла. Наличие вставки в вызываемой процедуре не проверено.",
+    "note": "Подтверждена вставка с копированием ключа в 0x41312160. Псевдокод возвращает адрес поля +0x28.",
     "src": "src/json_values.cpp",
     "line": 19,
     "listing": "evidence/json_values.md",
@@ -5722,7 +5730,7 @@
     "callers": [
       "0x41616c00"
     ],
-    "confidence": "средняя"
+    "confidence": "высокая"
   },
   "0x412a9b40": {
     "name": "appendMovedValue",
@@ -6107,7 +6115,7 @@
     "module": "json_values",
     "status": "partial",
     "source": "Ghidra L11589–11708",
-    "note": "Возврат смоделирован адресом поля узла. Наличие вставки в вызываемой процедуре не проверено.",
+    "note": "Подтверждена вставка с переносом ключа в 0x413c5050. Псевдокод возвращает адрес поля +0x28.",
     "src": "src/json_values.cpp",
     "line": 91,
     "listing": "evidence/json_values.md",
@@ -6184,7 +6192,7 @@
       "0x413c75c0",
       "0x41616c00"
     ],
-    "confidence": "средняя"
+    "confidence": "высокая"
   },
   "0x41531c30": {
     "name": "appendCopiedValue",
@@ -11863,7 +11871,21 @@
     "callees": [
       "0x4200a118"
     ],
-    "callers": [],
+    "callers": [
+      "0x412b5500",
+      "0x412f0f50",
+      "0x41312570",
+      "0x4131a060",
+      "0x41524f10",
+      "0x41543630",
+      "0x415463a0",
+      "0x4154b000",
+      "0x4154b480",
+      "0x4154c570",
+      "0x4154ef50",
+      "0x41551970",
+      "0x41554480"
+    ],
     "confidence": "средняя"
   },
   "0x413be780": {
@@ -12267,7 +12289,11 @@
       "0x41da8e03",
       "0x4200a118"
     ],
-    "callers": [],
+    "callers": [
+      "0x412b6220",
+      "0x412cbf50",
+      "0x41517ff0"
+    ],
     "confidence": "средняя"
   },
   "0x41da8d0d": {
@@ -12771,6 +12797,7 @@
       "0x414965b0",
       "0x41531c30",
       "0x415438f0",
+      "0x415463a0",
       "0x415466a0",
       "0x41546e50",
       "0x415476f0",
@@ -12780,8 +12807,10 @@
       "0x4154cb70",
       "0x4154e190",
       "0x41550370",
+      "0x41551970",
       "0x41551c30",
       "0x41551f60",
+      "0x41554480",
       "0x41577af0",
       "0x41578b50",
       "0x4157b040",
@@ -14733,7 +14762,7 @@
     "module": "ubjson_reader",
     "status": "partial",
     "source": "Ghidra L17882–18209",
-    "note": "Последовательность лексем подтверждена. Исходная реализация лексера и локаль не восстановлены.",
+    "note": "Лексер для числа восстановлен. Встроенный вариант использует локаль C и ограниченное представление ввода.",
     "src": "src/ubjson_reader.cpp",
     "line": 8,
     "listing": "evidence/ubjson_reader.md",
@@ -14851,7 +14880,7 @@
     "callers": [
       "0x4154cb70"
     ],
-    "confidence": "средняя"
+    "confidence": "высокая"
   },
   "0x4154cb70": {
     "name": "dispatchUbjsonValue",
@@ -14860,7 +14889,7 @@
     "source": "Ghidra L10920–11389",
     "note": "Биты float передаются адаптеру без преобразования. Вложенные контейнеры выполняет внешний обработчик.",
     "src": "src/ubjson_reader.cpp",
-    "line": 32,
+    "line": 39,
     "listing": "evidence/ubjson_reader.md",
     "ghidra": {
       "name": "FUN_4154cb70",
@@ -14996,7 +15025,7 @@
     "source": "Ghidra L14287–14560",
     "note": "Вместо исходного указателя и флага AL возвращён статус. Ошибка конца ввода до тега проходит через default.",
     "src": "src/ubjson_reader.cpp",
-    "line": 71,
+    "line": 78,
     "listing": "evidence/ubjson_reader.md",
     "ghidra": {
       "name": "FUN_41550370",
@@ -15085,7 +15114,7 @@
     "source": "Ghidra L18912–19375",
     "note": "Отрицательные длины не приводят к чтению байтов. Вместо динамической строки используется ограниченный буфер.",
     "src": "src/ubjson_reader.cpp",
-    "line": 89,
+    "line": 96,
     "listing": "evidence/ubjson_reader.md",
     "ghidra": {
       "name": "FUN_41551f60",
@@ -15200,5 +15229,1600 @@
     ],
     "callers": [],
     "confidence": "низкая"
+  },
+  "0x41543fd0": {
+    "name": "diagnosticToken",
+    "module": "json_lexer",
+    "status": "partial",
+    "source": "nl.bin · x86 0x41543fd0–0x41544183",
+    "note": "Формат управляющих байтов виден в образе. Выделение памяти и временные объекты адаптированы.",
+    "src": "src/json_lexer.cpp",
+    "line": 82,
+    "listing": "evidence/json_lexer.md",
+    "ghidra": null,
+    "callees": [
+      "0x412aa3b0",
+      "0x412b5500",
+      "0x412ce5f0",
+      "0x41312570",
+      "0x4200c9a0",
+      "0x42033bb0"
+    ],
+    "callers": [
+      "0x4154bcd0",
+      "0x41577af0",
+      "0x4157b040",
+      "0x41582640",
+      "0x4158d780"
+    ],
+    "confidence": "высокая"
+  },
+  "0x415454d0": {
+    "name": "readEmbeddedString",
+    "module": "json_lexer",
+    "status": "restored",
+    "source": "nl.bin · x86 0x415454d0–0x41545e6b",
+    "note": "Операции декодирования проверены. Модель заменяет управление памятью стандартной строкой.",
+    "src": "src/json_lexer.cpp",
+    "line": 99,
+    "listing": "evidence/json_lexer.md",
+    "ghidra": null,
+    "callees": [
+      "0x412a1180",
+      "0x41312570",
+      "0x41547e80",
+      "0x4154b2c0",
+      "0x41551840",
+      "0x4200a225"
+    ],
+    "callers": [
+      "0x41548ea0"
+    ],
+    "confidence": "высокая"
+  },
+  "0x41547380": {
+    "name": "skipBom",
+    "module": "json_lexer",
+    "status": "restored",
+    "source": "nl.bin · x86 0x41547380–0x4154755b",
+    "note": "Проверены потребление префикса и возврат первого байта. Исходная сигнатура условна.",
+    "src": "src/json_lexer.cpp",
+    "line": 107,
+    "listing": "evidence/json_lexer.md",
+    "ghidra": null,
+    "callees": [
+      "0x412a1180"
+    ],
+    "callers": [
+      "0x41548ea0",
+      "0x4157bc60"
+    ],
+    "confidence": "высокая"
+  },
+  "0x41547e80": {
+    "name": "appendByte",
+    "module": "json_lexer",
+    "status": "partial",
+    "source": "nl.bin · x86 0x41547e80–0x41547ef0",
+    "note": "Запись и завершающий ноль сохранены. Расширение буфера выполняет стандартная библиотека.",
+    "src": "src/json_lexer.cpp",
+    "line": 119,
+    "listing": "evidence/json_lexer.md",
+    "ghidra": null,
+    "callees": [
+      "0x41312570",
+      "0x41da7c5c"
+    ],
+    "callers": [
+      "0x415454d0",
+      "0x4154f590",
+      "0x4158c8b0"
+    ],
+    "confidence": "высокая"
+  },
+  "0x4154b2c0": {
+    "name": "acceptUtf8",
+    "module": "json_lexer",
+    "status": "restored",
+    "source": "nl.bin · x86 0x4154b2c0–0x4154b476",
+    "note": "Проверены границы продолжений UTF-8. Массив диапазонов передан с явным размером.",
+    "src": "src/json_lexer.cpp",
+    "line": 128,
+    "listing": "evidence/json_lexer.md",
+    "ghidra": null,
+    "callees": [
+      "0x412a1180",
+      "0x41312570",
+      "0x41da7c5c"
+    ],
+    "callers": [
+      "0x415454d0",
+      "0x4158c8b0"
+    ],
+    "confidence": "высокая"
+  },
+  "0x4154f590": {
+    "name": "number",
+    "module": "json_lexer",
+    "status": "partial",
+    "source": "nl.bin · x86 0x4154f590–0x4155000b",
+    "note": "Лексические переходы проверены. Исходная CRT и локали, отличные от C, не воспроизведены.",
+    "src": "src/json_lexer.cpp",
+    "line": 145,
+    "listing": "evidence/json_lexer.md",
+    "ghidra": null,
+    "callees": [
+      "0x412a1180",
+      "0x41312570",
+      "0x41547e80",
+      "0x4200a225",
+      "0x42026fb4",
+      "0x4202c978",
+      "0x4202ca0a",
+      "0x42033f4d"
+    ],
+    "callers": [
+      "0x41548ea0",
+      "0x4157bc60"
+    ],
+    "confidence": "высокая"
+  },
+  "0x41550940": {
+    "name": "skipWhitespace",
+    "module": "json_lexer",
+    "status": "restored",
+    "source": "nl.bin · x86 0x41550940–0x415509f7",
+    "note": "Подтверждены четыре пробельных байта. Исключения аллокатора не моделируются.",
+    "src": "src/json_lexer.cpp",
+    "line": 197,
+    "listing": "evidence/json_lexer.md",
+    "ghidra": null,
+    "callees": [
+      "0x412a1180",
+      "0x41da7c5c"
+    ],
+    "callers": [
+      "0x41548ea0",
+      "0x4157bc60"
+    ],
+    "confidence": "высокая"
+  },
+  "0x41551840": {
+    "name": "readHexQuad",
+    "module": "json_lexer",
+    "status": "restored",
+    "source": "nl.bin · x86 0x41551840–0x41551967",
+    "note": "Проверены четырёхзначное чтение и остановка при ошибке. Тип возврата выбран по использованию.",
+    "src": "src/json_lexer.cpp",
+    "line": 206,
+    "listing": "evidence/json_lexer.md",
+    "ghidra": null,
+    "callees": [
+      "0x412a1180",
+      "0x41da7c5c"
+    ],
+    "callers": [
+      "0x415454d0",
+      "0x4158c8b0"
+    ],
+    "confidence": "высокая"
+  },
+  "0x415528c0": {
+    "name": "literal",
+    "module": "json_lexer",
+    "status": "restored",
+    "source": "nl.bin · x86 0x415528c0–0x415529c8",
+    "note": "Сравнение с шаблоном восстановлено для литералов true, false и null.",
+    "src": "src/json_lexer.cpp",
+    "line": 223,
+    "listing": "evidence/json_lexer.md",
+    "ghidra": null,
+    "callees": [
+      "0x412a1180",
+      "0x41da7c5c"
+    ],
+    "callers": [
+      "0x41548ea0",
+      "0x4157bc60"
+    ],
+    "confidence": "высокая"
+  },
+  "0x41552c10": {
+    "name": "skipComment",
+    "module": "json_lexer",
+    "status": "restored",
+    "source": "nl.bin · x86 0x41552c10–0x41552ef5",
+    "note": "Условие разрешения комментариев находится у вызывающей функции.",
+    "src": "src/json_lexer.cpp",
+    "line": 233,
+    "listing": "evidence/json_lexer.md",
+    "ghidra": null,
+    "callees": [
+      "0x412a1180"
+    ],
+    "callers": [
+      "0x41548ea0",
+      "0x4157bc60"
+    ],
+    "confidence": "высокая"
+  },
+  "0x4158c8b0": {
+    "name": "readDocumentString",
+    "module": "json_lexer",
+    "status": "restored",
+    "source": "nl.bin · x86 0x4158c8b0–0x4158d24b",
+    "note": "Операции декодирования проверены. Модель заменяет управление памятью стандартной строкой.",
+    "src": "src/json_lexer.cpp",
+    "line": 262,
+    "listing": "evidence/json_lexer.md",
+    "ghidra": null,
+    "callees": [
+      "0x412a1180",
+      "0x41312570",
+      "0x41547e80",
+      "0x4154b2c0",
+      "0x41551840",
+      "0x4200a225"
+    ],
+    "callers": [
+      "0x4157bc60"
+    ],
+    "confidence": "высокая"
+  },
+  "0x412ff650": {
+    "name": "exceptionPrefix",
+    "module": "json_document",
+    "status": "partial",
+    "source": "nl.bin · x86 0x412ff650–0x412ff723",
+    "note": "Структура префикса видна в константах и аргументах. Текст сверен в эмуляции, строка возвращается по значению.",
+    "src": "src/json_document.cpp",
+    "line": 57,
+    "listing": "evidence/json_document.md",
+    "ghidra": null,
+    "callees": [
+      "0x412a7f70",
+      "0x412aba50",
+      "0x412ce5f0",
+      "0x41da7be5",
+      "0x42028cef"
+    ],
+    "callers": [
+      "0x412c58d0",
+      "0x4157c470"
+    ],
+    "confidence": "высокая"
+  },
+  "0x41312160": {
+    "name": "findOrInsert",
+    "module": "json_document",
+    "status": "partial",
+    "source": "nl.bin · x86 0x41312160–0x413122d1",
+    "note": "Сравнение ключей и результат вставки восстановлены. В красно-чёрном дереве ссылки представлены индексами.",
+    "src": "src/json_document.cpp",
+    "line": 65,
+    "listing": "evidence/json_document.md",
+    "ghidra": null,
+    "callees": [
+      "0x412ae620",
+      "0x412b6220",
+      "0x412c5390",
+      "0x413096e0",
+      "0x4200b31d"
+    ],
+    "callers": [
+      "0x412a5610",
+      "0x412a6790",
+      "0x4158d780"
+    ],
+    "confidence": "высокая"
+  },
+  "0x41517ff0": {
+    "name": "tooManyBits",
+    "module": "json_document",
+    "status": "partial",
+    "source": "nl.bin · x86 0x41517ff0–0x41517ff9",
+    "note": "Текст исключения виден в образе. Тип исключения выведен по вызывающей функции.",
+    "src": "src/json_document.cpp",
+    "line": 85,
+    "listing": "evidence/json_document.md",
+    "ghidra": null,
+    "callees": [
+      "0x41da8ced"
+    ],
+    "callers": [
+      "0x415238d0",
+      "0x41587170"
+    ],
+    "confidence": "средняя"
+  },
+  "0x415238d0": {
+    "name": "openGap",
+    "module": "json_document",
+    "status": "partial",
+    "source": "nl.bin · x86 0x415238d0–0x41523a5c",
+    "note": "Перенос битов и проверка переполнения восстановлены. Ёмкость отслеживается явно, памятью управляет std::vector.",
+    "src": "src/json_document.cpp",
+    "line": 93,
+    "listing": "evidence/json_document.md",
+    "ghidra": null,
+    "callees": [
+      "0x41517ff0",
+      "0x41524f10",
+      "0x4200cf20"
+    ],
+    "callers": [
+      "0x4157a6e0"
+    ],
+    "confidence": "высокая"
+  },
+  "0x415467e0": {
+    "name": "putContainer",
+    "module": "json_document",
+    "status": "partial",
+    "source": "nl.bin · x86 0x415467e0–0x4154694b",
+    "note": "Разобраны корень, элемент массива и поле объекта. Адрес результата заменён индексом.",
+    "src": "src/json_document.cpp",
+    "line": 111,
+    "listing": "evidence/json_document.md",
+    "ghidra": null,
+    "callees": [
+      "0x4130ed20",
+      "0x41548400",
+      "0x41554480",
+      "0x4200a225"
+    ],
+    "callers": [
+      "0x415466a0",
+      "0x415476f0",
+      "0x41551c30",
+      "0x4158d780"
+    ],
+    "confidence": "высокая"
+  },
+  "0x41546970": {
+    "name": "putUnsigned",
+    "module": "json_document",
+    "status": "partial",
+    "source": "nl.bin · x86 0x41546970–0x41546adb",
+    "note": "Тег 6 и 64-битное значение. Вставка при расширении и разрушение заменённого объекта адаптированы.",
+    "src": "src/json_document.cpp",
+    "line": 121,
+    "listing": "evidence/json_document.md",
+    "ghidra": null,
+    "callees": [
+      "0x4130ed20",
+      "0x4154b000",
+      "0x4200a225"
+    ],
+    "callers": [
+      "0x415492e0",
+      "0x4154bcd0",
+      "0x4154cb70",
+      "0x4158d780"
+    ],
+    "confidence": "высокая"
+  },
+  "0x41546b80": {
+    "name": "copyBinary",
+    "module": "json_document",
+    "status": "partial",
+    "source": "nl.bin · x86 0x41546b80–0x41546cd6",
+    "note": "Данные, подтип и флаг копируются отдельно. Выравнивание больших буферов адаптировано.",
+    "src": "src/json_document.cpp",
+    "line": 133,
+    "listing": "evidence/json_document.md",
+    "ghidra": null,
+    "callees": [
+      "0x412a25c0",
+      "0x412a3500",
+      "0x4130ed20",
+      "0x41da7b7c",
+      "0x4200c9a0"
+    ],
+    "callers": [
+      "0x41550080",
+      "0x41551970"
+    ],
+    "confidence": "высокая"
+  },
+  "0x41546ce0": {
+    "name": "putBoolean",
+    "module": "json_document",
+    "status": "partial",
+    "source": "nl.bin · x86 0x41546ce0–0x41546e4b",
+    "note": "Тег 4 и один байт полезного значения. В модели вход имеет тип bool.",
+    "src": "src/json_document.cpp",
+    "line": 145,
+    "listing": "evidence/json_document.md",
+    "ghidra": null,
+    "callees": [
+      "0x4130ed20",
+      "0x41543630",
+      "0x4200a225"
+    ],
+    "callers": [
+      "0x415476f0",
+      "0x415492e0",
+      "0x4154cb70",
+      "0x4158d780"
+    ],
+    "confidence": "высокая"
+  },
+  "0x41548400": {
+    "name": "initialValue",
+    "module": "json_document",
+    "status": "partial",
+    "source": "nl.bin · x86 0x41548400–0x41548535",
+    "note": "Восстановлены ветви таблицы инициализации. Незаписываемые старшие байты обнулены в модели.",
+    "src": "src/json_document.cpp",
+    "line": 157,
+    "listing": "evidence/json_document.md",
+    "ghidra": null,
+    "callees": [
+      "0x4130a840",
+      "0x41da7b7c",
+      "0x41da7be5"
+    ],
+    "callers": [
+      "0x415467e0",
+      "0x41554480"
+    ],
+    "confidence": "высокая"
+  },
+  "0x4154a4a0": {
+    "name": "putNull",
+    "module": "json_document",
+    "status": "partial",
+    "source": "nl.bin · x86 0x4154a4a0–0x4154a5eb",
+    "note": "Тег 0. Неактивные поля модели обнулены.",
+    "src": "src/json_document.cpp",
+    "line": 186,
+    "listing": "evidence/json_document.md",
+    "ghidra": null,
+    "callees": [
+      "0x4130ed20",
+      "0x4154b480",
+      "0x4200a225"
+    ],
+    "callers": [
+      "0x415476f0",
+      "0x415492e0",
+      "0x4154cb70",
+      "0x4158d780"
+    ],
+    "confidence": "высокая"
+  },
+  "0x4154b9b0": {
+    "name": "putString",
+    "module": "json_document",
+    "status": "partial",
+    "source": "nl.bin · x86 0x4154b9b0–0x4154bb3b",
+    "note": "Тег 3. Содержимое хранится в строке модели без имитации исходного аллокатора.",
+    "src": "src/json_document.cpp",
+    "line": 197,
+    "listing": "evidence/json_document.md",
+    "ghidra": null,
+    "callees": [
+      "0x4130ed20",
+      "0x41327050",
+      "0x415463a0",
+      "0x4200a225"
+    ],
+    "callers": [
+      "0x415476f0",
+      "0x415492e0",
+      "0x4154cb70",
+      "0x4158d780"
+    ],
+    "confidence": "высокая"
+  },
+  "0x41550080": {
+    "name": "putBinary",
+    "module": "json_document",
+    "status": "partial",
+    "source": "nl.bin · x86 0x41550080–0x4155020b",
+    "note": "Объект создаётся через 0x41546b80. Размеры и управление ресурсами заменены типами модели.",
+    "src": "src/json_document.cpp",
+    "line": 209,
+    "listing": "evidence/json_document.md",
+    "ghidra": null,
+    "callees": [
+      "0x4130ed20",
+      "0x41546b80",
+      "0x41551970",
+      "0x4200a225"
+    ],
+    "callers": [
+      "0x415476f0",
+      "0x415492e0"
+    ],
+    "confidence": "высокая"
+  },
+  "0x41553b30": {
+    "name": "putSigned",
+    "module": "json_document",
+    "status": "partial",
+    "source": "nl.bin · x86 0x41553b30–0x41553c9b",
+    "note": "Тег 5 и 64-битное значение. Управление памятью и исключения адаптированы.",
+    "src": "src/json_document.cpp",
+    "line": 218,
+    "listing": "evidence/json_document.md",
+    "ghidra": null,
+    "callees": [
+      "0x4130ed20",
+      "0x4154c570",
+      "0x4200a225"
+    ],
+    "callers": [
+      "0x415476f0",
+      "0x415492e0",
+      "0x4154bcd0",
+      "0x4154cb70",
+      "0x4158d780"
+    ],
+    "confidence": "высокая"
+  },
+  "0x41554ee0": {
+    "name": "putReal",
+    "module": "json_document",
+    "status": "partial",
+    "source": "nl.bin · x86 0x41554ee0–0x4155504b",
+    "note": "Тег 7. Сохраняются восемь байтов значения double.",
+    "src": "src/json_document.cpp",
+    "line": 230,
+    "listing": "evidence/json_document.md",
+    "ghidra": null,
+    "callees": [
+      "0x4130ed20",
+      "0x4154ef50",
+      "0x4200a225"
+    ],
+    "callers": [
+      "0x415476f0",
+      "0x415492e0",
+      "0x4154bcd0",
+      "0x4154cb70",
+      "0x4158d780"
+    ],
+    "confidence": "высокая"
+  },
+  "0x4157a6e0": {
+    "name": "pushBit",
+    "module": "json_document",
+    "status": "restored",
+    "source": "nl.bin · x86 0x4157a6e0–0x4157a7b7",
+    "note": "В модели передан bool вместо указателя на один байт. Увеличение ёмкости адаптировано.",
+    "src": "src/json_document.cpp",
+    "line": 242,
+    "listing": "evidence/json_document.md",
+    "ghidra": null,
+    "callees": [
+      "0x415238d0",
+      "0x4200cf20"
+    ],
+    "callers": [
+      "0x41577af0",
+      "0x41578b50",
+      "0x41585bb0",
+      "0x4158d780"
+    ],
+    "confidence": "высокая"
+  },
+  "0x4157c470": {
+    "name": "parseError",
+    "module": "json_document",
+    "status": "partial",
+    "source": "nl.bin · x86 0x4157c470–0x4157c7ab",
+    "note": "Собран текст сообщения. Объект исключения и обработка стека не воспроизведены.",
+    "src": "src/json_document.cpp",
+    "line": 251,
+    "listing": "evidence/json_document.md",
+    "ghidra": null,
+    "callees": [
+      "0x412ce5f0",
+      "0x412ff650",
+      "0x4131a060",
+      "0x4154c830",
+      "0x4157d960",
+      "0x41da7be5",
+      "0x4200ac82",
+      "0x42028cef"
+    ],
+    "callers": [
+      "0x41577af0",
+      "0x4157b040",
+      "0x4158d780"
+    ],
+    "confidence": "высокая"
+  },
+  "0x4157d960": {
+    "name": "formatPosition",
+    "module": "json_document",
+    "status": "restored",
+    "source": "nl.bin · x86 0x4157d960–0x4157da93",
+    "note": "Порядок строки и столбца подтверждён разбором вызовов. Прототип адаптирован.",
+    "src": "src/json_document.cpp",
+    "line": 262,
+    "listing": "evidence/json_document.md",
+    "ghidra": null,
+    "callees": [
+      "0x412bc730",
+      "0x412ce5f0",
+      "0x4142fc20",
+      "0x41da7be5",
+      "0x42028cef"
+    ],
+    "callers": [
+      "0x4157c470"
+    ],
+    "confidence": "высокая"
+  },
+  "0x41582640": {
+    "name": "syntaxMessage",
+    "module": "json_document",
+    "status": "partial",
+    "source": "nl.bin · x86 0x41582640–0x41582bf3",
+    "note": "Использованы строки из двух таблиц токенов. Преобразование временных строк и исключения упрощены.",
+    "src": "src/json_document.cpp",
+    "line": 271,
+    "listing": "evidence/json_document.md",
+    "ghidra": null,
+    "callees": [
+      "0x412abcd0",
+      "0x412b5500",
+      "0x412ce5f0",
+      "0x4131a060",
+      "0x41543fd0",
+      "0x41586760",
+      "0x4158a080",
+      "0x41da7be5",
+      "0x4200c9a0",
+      "0x42028cef"
+    ],
+    "callers": [
+      "0x41577af0",
+      "0x4157b040",
+      "0x4158d780"
+    ],
+    "confidence": "высокая"
+  },
+  "0x41587170": {
+    "name": "eraseBit",
+    "module": "json_document",
+    "status": "restored",
+    "source": "nl.bin · x86 0x41587170–0x41587328",
+    "note": "Возвращаемый итератор представлен индексом. Входом служит допустимая позиция.",
+    "src": "src/json_document.cpp",
+    "line": 334,
+    "listing": "evidence/json_document.md",
+    "ghidra": null,
+    "callees": [
+      "0x41517ff0",
+      "0x4200a225"
+    ],
+    "callers": [
+      "0x41577af0",
+      "0x415856d0",
+      "0x4158d780"
+    ],
+    "confidence": "высокая"
+  },
+  "0x412ae620": {
+    "name": "releasePending",
+    "module": "json_storage",
+    "status": "partial",
+    "source": "nl.bin · x86 0x412ae620–0x412ae6fb",
+    "note": "Временный узел освобождается, если владение не передано. Вызовы системного аллокатора заменены операциями C++.",
+    "src": "src/json_storage.cpp",
+    "line": 5,
+    "listing": "evidence/json_storage.md",
+    "ghidra": null,
+    "callees": [
+      "0x4130ed20",
+      "0x41da7be5",
+      "0x4200a225",
+      "0x42028cef"
+    ],
+    "callers": [
+      "0x41312160",
+      "0x413c5050"
+    ],
+    "confidence": "средняя"
+  },
+  "0x412b6220": {
+    "name": "treeTooLong",
+    "module": "json_storage",
+    "status": "partial",
+    "source": "nl.bin · x86 0x412b6220–0x412b6229",
+    "note": "Строка map/set too long подтверждена. Исходный класс исключения не установлен.",
+    "src": "src/json_storage.cpp",
+    "line": 17,
+    "listing": "evidence/json_storage.md",
+    "ghidra": null,
+    "callees": [
+      "0x41da8ced"
+    ],
+    "callers": [
+      "0x41312160",
+      "0x413c5050"
+    ],
+    "confidence": "средняя"
+  },
+  "0x412c5390": {
+    "name": "linkAndBalance",
+    "module": "json_storage",
+    "status": "restored",
+    "source": "nl.bin · x86 0x412c5390–0x412c557b",
+    "note": "Восстановлены вставка, повороты и перекрашивание. Вместо адресов используются индексы.",
+    "src": "src/json_storage.cpp",
+    "line": 24,
+    "listing": "evidence/json_storage.md",
+    "ghidra": null,
+    "callees": [],
+    "callers": [
+      "0x41312160",
+      "0x413c5050"
+    ],
+    "confidence": "высокая"
+  },
+  "0x412cbf50": {
+    "name": "stringTooLong",
+    "module": "json_storage",
+    "status": "partial",
+    "source": "nl.bin · x86 0x412cbf50–0x412cbf59",
+    "note": "Строка string too long подтверждена. Исходный класс исключения не установлен.",
+    "src": "src/json_storage.cpp",
+    "line": 92,
+    "listing": "evidence/json_storage.md",
+    "ghidra": null,
+    "callees": [
+      "0x41da8ced"
+    ],
+    "callers": [
+      "0x412a7f70",
+      "0x412b5500",
+      "0x412bc730",
+      "0x413096e0",
+      "0x4130a840",
+      "0x41312570",
+      "0x4131a060",
+      "0x4131bff0",
+      "0x41327050",
+      "0x413c75c0",
+      "0x413caa20",
+      "0x415476f0",
+      "0x41616c00",
+      "0x41a88b80"
+    ],
+    "confidence": "средняя"
+  },
+  "0x413096e0": {
+    "name": "makePending",
+    "module": "json_storage",
+    "status": "partial",
+    "source": "nl.bin · x86 0x413096e0–0x413098b0",
+    "note": "Начальные значения полей извлечены из x86. Выделение памяти и откат при исключении адаптированы.",
+    "src": "src/json_storage.cpp",
+    "line": 99,
+    "listing": "evidence/json_storage.md",
+    "ghidra": null,
+    "callees": [
+      "0x412cbf50",
+      "0x41da7b7c",
+      "0x41da7be5",
+      "0x4200c9a0"
+    ],
+    "callers": [
+      "0x41312160"
+    ],
+    "confidence": "высокая"
+  },
+  "0x4130a840": {
+    "name": "allocateCString",
+    "module": "json_storage",
+    "status": "partial",
+    "source": "nl.bin · x86 0x4130a840–0x4130a985",
+    "note": "Строка из NUL-терминированного входа. Модель возвращает содержимое без выделения отдельного объекта.",
+    "src": "src/json_storage.cpp",
+    "line": 112,
+    "listing": "evidence/json_storage.md",
+    "ghidra": null,
+    "callees": [
+      "0x412cbf50",
+      "0x41da7b7c",
+      "0x41da7be5",
+      "0x4200c9a0",
+      "0x42033bb0"
+    ],
+    "callers": [
+      "0x41548400"
+    ],
+    "confidence": "средняя"
+  },
+  "0x4131bff0": {
+    "name": "makeCString",
+    "module": "json_storage",
+    "status": "partial",
+    "source": "nl.bin · x86 0x4131bff0–0x4131c0ab",
+    "note": "Длина определяется по первому нулю. Представление строки MSVC заменено структурой с явной ёмкостью.",
+    "src": "src/json_storage.cpp",
+    "line": 121,
+    "listing": "evidence/json_storage.md",
+    "ghidra": null,
+    "callees": [
+      "0x412cbf50",
+      "0x41da7b7c",
+      "0x4200c9a0",
+      "0x42033bb0"
+    ],
+    "callers": [
+      "0x412a5610",
+      "0x412bd370",
+      "0x412d31c0",
+      "0x41319870",
+      "0x415432e0",
+      "0x41548100",
+      "0x415492e0",
+      "0x4154bcd0",
+      "0x4154cb70",
+      "0x41551310",
+      "0x41577af0",
+      "0x415856d0",
+      "0x41585d40",
+      "0x4158d780",
+      "0x4158e900",
+      "0x41616c00",
+      "0x41ab9330",
+      "0x41ac3270",
+      "0x41af4190",
+      "0x41e50eb0",
+      "0x41e51160",
+      "0x41e51cc0",
+      "0x41e51f00",
+      "0x41e527c0",
+      "0x41e55410",
+      "0x41e554d0",
+      "0x41e556a0",
+      "0x41e55d10",
+      "0x41e56220",
+      "0x41e56df0",
+      "0x41e56fe0",
+      "0x41e57200",
+      "0x41e57580",
+      "0x41e5c280",
+      "0x41e68320",
+      "0x41e683f0",
+      "0x41e687a0",
+      "0x41e68ab0"
+    ],
+    "confidence": "высокая"
+  },
+  "0x41327050": {
+    "name": "copyStoredString",
+    "module": "json_storage",
+    "status": "partial",
+    "source": "nl.bin · x86 0x41327050–0x41327185",
+    "note": "Копируются заданное число байтов и терминатор. Переносимый вариант хранит активную часть строки.",
+    "src": "src/json_storage.cpp",
+    "line": 130,
+    "listing": "evidence/json_storage.md",
+    "ghidra": null,
+    "callees": [
+      "0x412cbf50",
+      "0x41da7b7c",
+      "0x41da7be5",
+      "0x4200c9a0"
+    ],
+    "callers": [
+      "0x415463a0",
+      "0x4154b9b0"
+    ],
+    "confidence": "высокая"
+  },
+  "0x413c5050": {
+    "name": "findOrMove",
+    "module": "json_storage",
+    "status": "partial",
+    "source": "nl.bin · x86 0x413c5050–0x413c51f5",
+    "note": "При вставке исходная строка очищается. Указатель узла заменён индексом значения.",
+    "src": "src/json_storage.cpp",
+    "line": 143,
+    "listing": "evidence/json_storage.md",
+    "ghidra": null,
+    "callees": [
+      "0x412ae620",
+      "0x412b6220",
+      "0x412c5390",
+      "0x41da7b7c",
+      "0x4200b31d"
+    ],
+    "callers": [
+      "0x413caa20"
+    ],
+    "confidence": "высокая"
+  },
+  "0x41524f10": {
+    "name": "growWords",
+    "module": "json_storage",
+    "status": "partial",
+    "source": "nl.bin · x86 0x41524f10–0x41525141",
+    "note": "Проверены формула роста и заполнение. Выровненное выделение памяти заменено std::vector.",
+    "src": "src/json_storage.cpp",
+    "line": 161,
+    "listing": "evidence/json_storage.md",
+    "ghidra": null,
+    "callees": [
+      "0x412a24c0",
+      "0x412a3500",
+      "0x41da7b7c",
+      "0x41da7be5",
+      "0x4200c9a0",
+      "0x4200cf20",
+      "0x42028cef"
+    ],
+    "callers": [
+      "0x415238d0"
+    ],
+    "confidence": "высокая"
+  },
+  "0x412f0f50": {
+    "name": "growFrames",
+    "module": "json_storage",
+    "status": "partial",
+    "source": "nl.bin · x86 0x412f0f50–0x412f108a",
+    "note": "Рост массива 32-битных указателей на открытые контейнеры. В модели используются индексы.",
+    "src": "src/json_storage.cpp",
+    "line": 177,
+    "listing": "evidence/json_storage.md",
+    "ghidra": null,
+    "callees": [
+      "0x412a24c0",
+      "0x41da7b7c",
+      "0x41da7be5",
+      "0x4200c9a0",
+      "0x42028cef"
+    ],
+    "callers": [
+      "0x415466a0",
+      "0x415476f0",
+      "0x41551c30",
+      "0x41578b50",
+      "0x41585bb0",
+      "0x4158d780",
+      "0x41616c00",
+      "0x41ac9110",
+      "0x41af0d50"
+    ],
+    "confidence": "высокая"
+  },
+  "0x41543630": {
+    "name": "growBoolean",
+    "module": "json_array_growth",
+    "status": "partial",
+    "source": "nl.bin · x86 0x41543630–0x415438eb",
+    "note": "Вставка в массив, тег 4 и один байт. Перенос значений показан через индексы. Освобождение памяти и раскрутка стека адаптированы.",
+    "src": "src/json_array_growth.cpp",
+    "line": 32,
+    "listing": "evidence/json_array_growth.md",
+    "ghidra": null,
+    "callees": [
+      "0x412a24c0",
+      "0x4130ed20",
+      "0x41da7b7c",
+      "0x41da7be5",
+      "0x4200a225",
+      "0x42028cef"
+    ],
+    "callers": [
+      "0x41546ce0"
+    ],
+    "confidence": "высокая"
+  },
+  "0x415463a0": {
+    "name": "growString",
+    "module": "json_array_growth",
+    "status": "partial",
+    "source": "nl.bin · x86 0x415463a0–0x4154669b",
+    "note": "Вставка в массив, тег 3 и копия строки. Перенос значений показан через индексы. Освобождение памяти и раскрутка стека адаптированы.",
+    "src": "src/json_array_growth.cpp",
+    "line": 42,
+    "listing": "evidence/json_array_growth.md",
+    "ghidra": null,
+    "callees": [
+      "0x412a24c0",
+      "0x4130ed20",
+      "0x41327050",
+      "0x415326c0",
+      "0x415413a0",
+      "0x41da7b7c",
+      "0x41da7be5",
+      "0x4200a118",
+      "0x4200a225",
+      "0x42028cef"
+    ],
+    "callers": [
+      "0x4154b9b0"
+    ],
+    "confidence": "высокая"
+  },
+  "0x4154b000": {
+    "name": "growUnsigned",
+    "module": "json_array_growth",
+    "status": "partial",
+    "source": "nl.bin · x86 0x4154b000–0x4154b2bb",
+    "note": "Вставка в массив, тег 6 и два слова. Перенос значений показан через индексы. Освобождение памяти и раскрутка стека адаптированы.",
+    "src": "src/json_array_growth.cpp",
+    "line": 52,
+    "listing": "evidence/json_array_growth.md",
+    "ghidra": null,
+    "callees": [
+      "0x412a24c0",
+      "0x4130ed20",
+      "0x41da7b7c",
+      "0x41da7be5",
+      "0x4200a225",
+      "0x42028cef"
+    ],
+    "callers": [
+      "0x41546970"
+    ],
+    "confidence": "высокая"
+  },
+  "0x4154b480": {
+    "name": "growNull",
+    "module": "json_array_growth",
+    "status": "partial",
+    "source": "nl.bin · x86 0x4154b480–0x4154b72b",
+    "note": "Вставка в массив, тег 0 и пустой указатель. Перенос значений показан через индексы. Освобождение памяти и раскрутка стека адаптированы.",
+    "src": "src/json_array_growth.cpp",
+    "line": 62,
+    "listing": "evidence/json_array_growth.md",
+    "ghidra": null,
+    "callees": [
+      "0x412a24c0",
+      "0x4130ed20",
+      "0x41da7b7c",
+      "0x41da7be5",
+      "0x4200a225",
+      "0x42028cef"
+    ],
+    "callers": [
+      "0x4154a4a0"
+    ],
+    "confidence": "высокая"
+  },
+  "0x4154c570": {
+    "name": "growSigned",
+    "module": "json_array_growth",
+    "status": "partial",
+    "source": "nl.bin · x86 0x4154c570–0x4154c82b",
+    "note": "Вставка в массив, тег 5 и два слова. Перенос значений показан через индексы. Освобождение памяти и раскрутка стека адаптированы.",
+    "src": "src/json_array_growth.cpp",
+    "line": 71,
+    "listing": "evidence/json_array_growth.md",
+    "ghidra": null,
+    "callees": [
+      "0x412a24c0",
+      "0x4130ed20",
+      "0x41da7b7c",
+      "0x41da7be5",
+      "0x4200a225",
+      "0x42028cef"
+    ],
+    "callers": [
+      "0x41553b30"
+    ],
+    "confidence": "высокая"
+  },
+  "0x4154ef50": {
+    "name": "growReal",
+    "module": "json_array_growth",
+    "status": "partial",
+    "source": "nl.bin · x86 0x4154ef50–0x4154f1fb",
+    "note": "Вставка в массив, тег 7 и double. Перенос значений показан через индексы. Освобождение памяти и раскрутка стека адаптированы.",
+    "src": "src/json_array_growth.cpp",
+    "line": 81,
+    "listing": "evidence/json_array_growth.md",
+    "ghidra": null,
+    "callees": [
+      "0x412a24c0",
+      "0x4130ed20",
+      "0x41da7b7c",
+      "0x41da7be5",
+      "0x4200a225",
+      "0x42028cef"
+    ],
+    "callers": [
+      "0x41554ee0"
+    ],
+    "confidence": "высокая"
+  },
+  "0x41551970": {
+    "name": "growBinary",
+    "module": "json_array_growth",
+    "status": "partial",
+    "source": "nl.bin · x86 0x41551970–0x41551c1b",
+    "note": "Вставка в массив, тег 8 и копия двоичного значения. Перенос значений показан через индексы. Освобождение памяти и раскрутка стека адаптированы.",
+    "src": "src/json_array_growth.cpp",
+    "line": 91,
+    "listing": "evidence/json_array_growth.md",
+    "ghidra": null,
+    "callees": [
+      "0x412a24c0",
+      "0x4130ed20",
+      "0x415326c0",
+      "0x415413a0",
+      "0x41546b80",
+      "0x41da7b7c",
+      "0x41da7be5",
+      "0x4200a118",
+      "0x4200a225",
+      "0x42028cef"
+    ],
+    "callers": [
+      "0x41550080"
+    ],
+    "confidence": "высокая"
+  },
+  "0x41554480": {
+    "name": "growContainer",
+    "module": "json_array_growth",
+    "status": "partial",
+    "source": "nl.bin · x86 0x41554480–0x4155473b",
+    "note": "Вставка в массив, тип из аргумента и вызов initialValue. Перенос значений показан через индексы. Освобождение памяти и раскрутка стека адаптированы.",
+    "src": "src/json_array_growth.cpp",
+    "line": 98,
+    "listing": "evidence/json_array_growth.md",
+    "ghidra": null,
+    "callees": [
+      "0x412a24c0",
+      "0x4130ed20",
+      "0x415326c0",
+      "0x415413a0",
+      "0x41548400",
+      "0x41da7b7c",
+      "0x41da7be5",
+      "0x4200a118",
+      "0x4200a225",
+      "0x42028cef"
+    ],
+    "callers": [
+      "0x415467e0"
+    ],
+    "confidence": "высокая"
+  },
+  "0x412a7f70": {
+    "name": "signedDecimal",
+    "module": "json_diagnostics",
+    "status": "restored",
+    "source": "nl.bin · x86 0x412a7f70–0x412a80ad",
+    "note": "Деление и знак для 32-битного кода. Выход представлен строкой модели.",
+    "src": "src/json_diagnostics.cpp",
+    "line": 13,
+    "listing": "evidence/json_diagnostics.md",
+    "ghidra": null,
+    "callees": [
+      "0x412cbf50",
+      "0x41da7b7c",
+      "0x4200c9a0"
+    ],
+    "callers": [
+      "0x412ff650",
+      "0x415432e0",
+      "0x41548100"
+    ],
+    "confidence": "высокая"
+  },
+  "0x412aba50": {
+    "name": "joinException",
+    "module": "json_diagnostics",
+    "status": "partial",
+    "source": "nl.bin · x86 0x412aba50–0x412abbf3",
+    "note": "Объединение пяти фрагментов префикса. Параметры переданы в виде ограниченных строк.",
+    "src": "src/json_diagnostics.cpp",
+    "line": 30,
+    "listing": "evidence/json_diagnostics.md",
+    "ghidra": null,
+    "callees": [
+      "0x412b5500",
+      "0x412bec10",
+      "0x412ce5f0",
+      "0x4131a060",
+      "0x4200c9a0",
+      "0x42033bb0"
+    ],
+    "callers": [
+      "0x412ff650"
+    ],
+    "confidence": "высокая"
+  },
+  "0x412abcd0": {
+    "name": "joinToken",
+    "module": "json_diagnostics",
+    "status": "partial",
+    "source": "nl.bin · x86 0x412abcd0–0x412abe63",
+    "note": "Здесь склеиваются две C-строки. В модели переданы уже вычисленные длины.",
+    "src": "src/json_diagnostics.cpp",
+    "line": 42,
+    "listing": "evidence/json_diagnostics.md",
+    "ghidra": null,
+    "callees": [
+      "0x412b5500",
+      "0x412ce5f0",
+      "0x4131a060",
+      "0x4200c9a0",
+      "0x42033bb0"
+    ],
+    "callers": [
+      "0x412a5610",
+      "0x412a6790",
+      "0x412a9b40",
+      "0x412bb6d0",
+      "0x412d9f70",
+      "0x413caa20",
+      "0x41531c30",
+      "0x41582640",
+      "0x41585d40"
+    ],
+    "confidence": "высокая"
+  },
+  "0x412b5500": {
+    "name": "growText",
+    "module": "json_diagnostics",
+    "status": "partial",
+    "source": "nl.bin · x86 0x412b5500–0x412b564f",
+    "note": "Разобран путь с одинаковым приростом и длиной копируемого текста. Реальный аллокатор не используется.",
+    "src": "src/json_diagnostics.cpp",
+    "line": 52,
+    "listing": "evidence/json_diagnostics.md",
+    "ghidra": null,
+    "callees": [
+      "0x412a24c0",
+      "0x412cbf50",
+      "0x41da7b7c",
+      "0x41da7be5",
+      "0x4200c9a0",
+      "0x42028cef"
+    ],
+    "callers": [
+      "0x412aba50",
+      "0x412abcd0",
+      "0x412bec10",
+      "0x412d0190",
+      "0x413c75c0",
+      "0x4142fc20",
+      "0x4143be50",
+      "0x41543fd0",
+      "0x41545370",
+      "0x4154c830",
+      "0x4154e190",
+      "0x41582640",
+      "0x41586760",
+      "0x4158a080",
+      "0x415e96c0",
+      "0x41616c00"
+    ],
+    "confidence": "высокая"
+  },
+  "0x412bc730": {
+    "name": "unsignedDecimal",
+    "module": "json_diagnostics",
+    "status": "restored",
+    "source": "nl.bin · x86 0x412bc730–0x412bc846",
+    "note": "Преобразование без знака, включая 0. Исходный объект строки заменён std::string.",
+    "src": "src/json_diagnostics.cpp",
+    "line": 65,
+    "listing": "evidence/json_diagnostics.md",
+    "ghidra": null,
+    "callees": [
+      "0x412cbf50",
+      "0x41da7b7c",
+      "0x4200c9a0"
+    ],
+    "callers": [
+      "0x41319870",
+      "0x41434170",
+      "0x415466a0",
+      "0x41551c30",
+      "0x41578b50",
+      "0x4157d960",
+      "0x41585bb0",
+      "0x415e96c0",
+      "0x41616c00",
+      "0x41ab9330"
+    ],
+    "confidence": "высокая"
+  },
+  "0x412bec10": {
+    "name": "appendCode",
+    "module": "json_diagnostics",
+    "status": "partial",
+    "source": "nl.bin · x86 0x412bec10–0x412bed48",
+    "note": "Символ, строка и C-строка добавляются к готовому буферу. Показан путь записи кода исключения.",
+    "src": "src/json_diagnostics.cpp",
+    "line": 79,
+    "listing": "evidence/json_diagnostics.md",
+    "ghidra": null,
+    "callees": [
+      "0x412b5500",
+      "0x41312570",
+      "0x41da7c5c",
+      "0x4200c9a0",
+      "0x42033bb0"
+    ],
+    "callers": [
+      "0x412aba50"
+    ],
+    "confidence": "высокая"
+  },
+  "0x412c58d0": {
+    "name": "rangeError",
+    "module": "json_diagnostics",
+    "status": "partial",
+    "source": "nl.bin · x86 0x412c58d0–0x412c5b5b",
+    "note": "Восстановлен текст out_of_range. Исключение и раскрутка стека не создаются.",
+    "src": "src/json_diagnostics.cpp",
+    "line": 89,
+    "listing": "evidence/json_diagnostics.md",
+    "ghidra": null,
+    "callees": [
+      "0x412ce5f0",
+      "0x412d0190",
+      "0x412ff650",
+      "0x4131a060",
+      "0x41da7be5",
+      "0x4200ac82",
+      "0x42028cef"
+    ],
+    "callers": [
+      "0x415466a0",
+      "0x41551c30",
+      "0x41577af0",
+      "0x41578b50",
+      "0x41585bb0",
+      "0x4158d780"
+    ],
+    "confidence": "высокая"
+  },
+  "0x412d0190": {
+    "name": "appendThree",
+    "module": "json_diagnostics",
+    "status": "partial",
+    "source": "nl.bin · x86 0x412d0190–0x412d02e8",
+    "note": "Добавление трёх строк в переданный объект. Для ошибки 406 средняя строка пуста.",
+    "src": "src/json_diagnostics.cpp",
+    "line": 99,
+    "listing": "evidence/json_diagnostics.md",
+    "ghidra": null,
+    "callees": [
+      "0x412b5500",
+      "0x41da7c5c",
+      "0x4200c9a0"
+    ],
+    "callers": [
+      "0x412c58d0"
+    ],
+    "confidence": "высокая"
+  },
+  "0x41312570": {
+    "name": "growCharacter",
+    "module": "json_diagnostics",
+    "status": "partial",
+    "source": "nl.bin · x86 0x41312570–0x413126aa",
+    "note": "Рост строки с добавлением одного байта. Нуль после него обеспечивает std::string.",
+    "src": "src/json_diagnostics.cpp",
+    "line": 109,
+    "listing": "evidence/json_diagnostics.md",
+    "ghidra": null,
+    "callees": [
+      "0x412a24c0",
+      "0x412cbf50",
+      "0x41da7b7c",
+      "0x41da7be5",
+      "0x4200c9a0",
+      "0x42028cef"
+    ],
+    "callers": [
+      "0x412bec10",
+      "0x41543fd0",
+      "0x415454d0",
+      "0x41546e50",
+      "0x41547e80",
+      "0x41548100",
+      "0x4154b2c0",
+      "0x4154e190",
+      "0x4154f590",
+      "0x41551f60",
+      "0x41586760",
+      "0x4158c8b0"
+    ],
+    "confidence": "высокая"
+  },
+  "0x4131a060": {
+    "name": "reserveText",
+    "module": "json_diagnostics",
+    "status": "partial",
+    "source": "nl.bin · x86 0x4131a060–0x4131a179",
+    "note": "У вызывающего кода длина немедленно сбрасывается. Здесь сохранена ёмкость без промежуточного изменения длины.",
+    "src": "src/json_diagnostics.cpp",
+    "line": 120,
+    "listing": "evidence/json_diagnostics.md",
+    "ghidra": null,
+    "callees": [
+      "0x412a24c0",
+      "0x412cbf50",
+      "0x41da7b7c",
+      "0x41da7be5",
+      "0x4200c9a0",
+      "0x42028cef"
+    ],
+    "callers": [
+      "0x412aba50",
+      "0x412abcd0",
+      "0x412c58d0",
+      "0x4142fc20",
+      "0x4157c470",
+      "0x41582640",
+      "0x415883a0",
+      "0x4158a080"
+    ],
+    "confidence": "средняя"
+  },
+  "0x4142fc20": {
+    "name": "joinPosition",
+    "module": "json_diagnostics",
+    "status": "partial",
+    "source": "nl.bin · x86 0x4142fc20–0x4142fd63",
+    "note": "Префикс и три фрагмента описания позиции. Сохранён порядок аргументов.",
+    "src": "src/json_diagnostics.cpp",
+    "line": 130,
+    "listing": "evidence/json_diagnostics.md",
+    "ghidra": null,
+    "callees": [
+      "0x412b5500",
+      "0x412ce5f0",
+      "0x4131a060",
+      "0x4143be50",
+      "0x4200c9a0",
+      "0x42033bb0"
+    ],
+    "callers": [
+      "0x41434170",
+      "0x4157d960"
+    ],
+    "confidence": "высокая"
+  },
+  "0x4143be50": {
+    "name": "appendPosition",
+    "module": "json_diagnostics",
+    "status": "partial",
+    "source": "nl.bin · x86 0x4143be50–0x4143bf95",
+    "note": "Номер строки, метка и номер столбца. Длины строк получены заранее.",
+    "src": "src/json_diagnostics.cpp",
+    "line": 141,
+    "listing": "evidence/json_diagnostics.md",
+    "ghidra": null,
+    "callees": [
+      "0x412b5500",
+      "0x41da7c5c",
+      "0x4200c9a0",
+      "0x42033bb0"
+    ],
+    "callers": [
+      "0x4142fc20"
+    ],
+    "confidence": "высокая"
+  },
+  "0x41545370": {
+    "name": "appendDetail",
+    "module": "json_diagnostics",
+    "status": "partial",
+    "source": "nl.bin · x86 0x41545370–0x415454c4",
+    "note": "Последние три фрагмента текста ошибки. Память выделяет библиотека хоста.",
+    "src": "src/json_diagnostics.cpp",
+    "line": 151,
+    "listing": "evidence/json_diagnostics.md",
+    "ghidra": null,
+    "callees": [
+      "0x412b5500",
+      "0x41da7c5c",
+      "0x4200c9a0",
+      "0x42033bb0"
+    ],
+    "callers": [
+      "0x4154c830"
+    ],
+    "confidence": "высокая"
+  },
+  "0x4154c830": {
+    "name": "appendParseMessage",
+    "module": "json_diagnostics",
+    "status": "partial",
+    "source": "nl.bin · x86 0x4154c830–0x4154c999",
+    "note": "Первые три фрагмента и передача остальных в 0x41545370. Выходом модели служит строка.",
+    "src": "src/json_diagnostics.cpp",
+    "line": 161,
+    "listing": "evidence/json_diagnostics.md",
+    "ghidra": null,
+    "callees": [
+      "0x412b5500",
+      "0x41545370",
+      "0x41da7c5c",
+      "0x4200c9a0",
+      "0x42033bb0"
+    ],
+    "callers": [
+      "0x4157c470"
+    ],
+    "confidence": "высокая"
+  },
+  "0x41586760": {
+    "name": "appendQuoted",
+    "module": "json_diagnostics",
+    "status": "partial",
+    "source": "nl.bin · x86 0x41586760–0x415868a1",
+    "note": "Добавляются C-строка, строка заданной длины и символ. Символ используется также для пробела.",
+    "src": "src/json_diagnostics.cpp",
+    "line": 173,
+    "listing": "evidence/json_diagnostics.md",
+    "ghidra": null,
+    "callees": [
+      "0x412b5500",
+      "0x41312570",
+      "0x41da7c5c",
+      "0x4200c9a0",
+      "0x42033bb0"
+    ],
+    "callers": [
+      "0x41582640",
+      "0x415883a0",
+      "0x4158a080"
+    ],
+    "confidence": "высокая"
+  },
+  "0x415883a0": {
+    "name": "joinQuoted",
+    "module": "json_diagnostics",
+    "status": "partial",
+    "source": "nl.bin · x86 0x415883a0–0x41588473",
+    "note": "Вычисление длины и передача в 0x41586760. Прототип адаптирован.",
+    "src": "src/json_diagnostics.cpp",
+    "line": 183,
+    "listing": "evidence/json_diagnostics.md",
+    "ghidra": null,
+    "callees": [
+      "0x412ce5f0",
+      "0x4131a060",
+      "0x41586760",
+      "0x42033bb0"
+    ],
+    "callers": [
+      "0x41577af0",
+      "0x4158d780"
+    ],
+    "confidence": "высокая"
+  },
+  "0x4158a080": {
+    "name": "joinLastRead",
+    "module": "json_diagnostics",
+    "status": "partial",
+    "source": "nl.bin · x86 0x4158a080–0x4158a1c3",
+    "note": "Описание лексической ошибки и последнего ввода. Прототип адаптирован.",
+    "src": "src/json_diagnostics.cpp",
+    "line": 192,
+    "listing": "evidence/json_diagnostics.md",
+    "ghidra": null,
+    "callees": [
+      "0x412b5500",
+      "0x412ce5f0",
+      "0x4131a060",
+      "0x41586760",
+      "0x4200c9a0",
+      "0x42033bb0"
+    ],
+    "callers": [
+      "0x41582640"
+    ],
+    "confidence": "высокая"
   }
 }

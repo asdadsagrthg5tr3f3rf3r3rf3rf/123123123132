@@ -2,9 +2,9 @@
 
 Образ x86 · VA 0x412A0000–0x447A0FFF · SHA-256 `682ce73b371349f87da6fd9365f8550e240dcdb97951e80445e70286275ad96e`.
 
-В карте 160 адресов. У 141 есть тело Ghidra, ещё у трёх только листинг Radare2. Ещё двенадцать процедур разобраны по инструкциям nl.bin. Ещё четыре адреса остались без надёжного тела. Отдельно приведены вычисление CRC и привязки строк в protocol.cpp. Порядок файлов соответствует логике операций.
+Карта объединяет 226 адресов. У 141 есть тело Ghidra, у трёх только листинг Radare2. Для 78 процедур источником служат инструкции nl.bin. Четыре адреса остаются без надёжного тела. Отдельно приведены фрагмент CRC и привязки строк в protocol.cpp.
 
-[Уверенность привязок](module_map.md) · [Проверки](verification_report.md) · [Наблюдения протокола](protocol.md) · [Методы SDK](headers/exports.h) · [Поля](headers/structs.h) · [Индекс](index.json)
+[Этап JSON](JSON_STAGE.md) · [Уверенность привязок](module_map.md) · [Проверки](verification_report.md) · [Наблюдения протокола](protocol.md) · [Методы SDK](headers/exports.h) · [Поля](headers/structs.h) · [Индекс](index.json)
 
 ## Как читать код
 
@@ -12,9 +12,9 @@
 
 Параметр s обозначает состояние фрагмента псевдокода. Его поля и операции служат записью наблюдений, они не определяют ABI. Например, s.word(0x10) означает чтение или запись 32-битного поля, s.invoke(0x20) обозначает косвенный вызов. Названия из SDK приоритетны для API. В файле headers/exports.h нет подтверждённых PE-экспортов.
 
-Статус partial означает неполное тело, упрощённые ошибки, неизвестный ABI или только метаданные. vmp-by-trace отмечает наблюдение эмулятора у точки вызова. Статус restored относится к вычислению SHA-256, пяти процедурам чтения чисел, модулю binary16 и отдельно выделенной операции CRC. В части чтения данных он охватывает возврат при ошибке без генерации исключения. Исходный ABI для них не установлен. Внутри src порядок вызовов в разных фрагментах не означает, что все они выполняются на одном пути.
+Статус restored присвоен 21 процедуре с восстановленной локальной логикой. У 203 записей статус partial, включая неполные тела, упрощённые ошибки, неизвестный ABI и описания по метаданным. Две записи vmp-by-trace основаны на наблюдениях в точках вызова. Ни один статус не гарантирует совпадение исходных типов или всех ветвей DLL. Фрагмент CRC учитывается отдельно.
 
-Полный JSON-индекс содержит строки, исходящие вызовы и входящие ссылки. В graph.json сохранены узлы за пределами выборки. В заголовках и комментариях UNSURE отмечает границы интерпретации.
+В [индексе](index.json) сохранены исходящие вызовы и входящие ссылки. В [графе](graph.json) также есть внешние цели. В коде и заголовках UNSURE отмечает границы интерпретации. Для новых процедур добавлена [таблица возвратов x86](JSON_ABI.md).
 
 ## Адреса и функции
 
@@ -25,22 +25,44 @@
 | 0x412a3310 | parseHexAndWildcards | [runtime_storage.cpp](src/runtime_storage.cpp#L7) | [Ghidra L24691–24791](evidence/runtime_storage.md) | partial |
 | 0x412a5610 | mergeObjectRange | [json_values.cpp](src/json_values.cpp#L7) | [Ghidra L21751–22003](evidence/json_values.md) | partial |
 | 0x412a6790 | indexObject | [json_values.cpp](src/json_values.cpp#L19) | [Ghidra L8452–8507](evidence/json_values.md) | partial |
+| 0x412a7f70 | signedDecimal | [json_diagnostics.cpp](src/json_diagnostics.cpp#L13) | [nl.bin · x86 0x412a7f70–0x412a80ad](evidence/json_diagnostics.md) | restored |
 | 0x412a9b40 | appendMovedValue | [json_values.cpp](src/json_values.cpp#L33) | [Ghidra L9003–9059](evidence/json_values.md) | partial |
+| 0x412aba50 | joinException | [json_diagnostics.cpp](src/json_diagnostics.cpp#L30) | [nl.bin · x86 0x412aba50–0x412abbf3](evidence/json_diagnostics.md) | partial |
+| 0x412abcd0 | joinToken | [json_diagnostics.cpp](src/json_diagnostics.cpp#L42) | [nl.bin · x86 0x412abcd0–0x412abe63](evidence/json_diagnostics.md) | partial |
+| 0x412ae620 | releasePending | [json_storage.cpp](src/json_storage.cpp#L5) | [nl.bin · x86 0x412ae620–0x412ae6fb](evidence/json_storage.md) | partial |
+| 0x412b5500 | growText | [json_diagnostics.cpp](src/json_diagnostics.cpp#L52) | [nl.bin · x86 0x412b5500–0x412b564f](evidence/json_diagnostics.md) | partial |
+| 0x412b6220 | treeTooLong | [json_storage.cpp](src/json_storage.cpp#L17) | [nl.bin · x86 0x412b6220–0x412b6229](evidence/json_storage.md) | partial |
 | 0x412bb6d0 | readUnsigned | [json_values.cpp](src/json_values.cpp#L48) | [Ghidra L14708–14748](evidence/json_values.md) | partial |
+| 0x412bc730 | unsignedDecimal | [json_diagnostics.cpp](src/json_diagnostics.cpp#L65) | [nl.bin · x86 0x412bc730–0x412bc846](evidence/json_diagnostics.md) | restored |
 | 0x412bd370 | checkedValueAddress | [json_iterators.cpp](src/json_iterators.cpp#L7) | [Ghidra L9708–9754](evidence/json_iterators.md) | partial |
+| 0x412bec10 | appendCode | [json_diagnostics.cpp](src/json_diagnostics.cpp#L79) | [nl.bin · x86 0x412bec10–0x412bed48](evidence/json_diagnostics.md) | partial |
+| 0x412c5390 | linkAndBalance | [json_storage.cpp](src/json_storage.cpp#L24) | [nl.bin · x86 0x412c5390–0x412c557b](evidence/json_storage.md) | restored |
+| 0x412c58d0 | rangeError | [json_diagnostics.cpp](src/json_diagnostics.cpp#L89) | [nl.bin · x86 0x412c58d0–0x412c5b5b](evidence/json_diagnostics.md) | partial |
+| 0x412cbf50 | stringTooLong | [json_storage.cpp](src/json_storage.cpp#L92) | [nl.bin · x86 0x412cbf50–0x412cbf59](evidence/json_storage.md) | partial |
 | 0x412cdf20 | putByte | [stream_output.cpp](src/stream_output.cpp#L7) | [Ghidra L22659–22767](evidence/stream_output.md) | partial |
+| 0x412d0190 | appendThree | [json_diagnostics.cpp](src/json_diagnostics.cpp#L99) | [nl.bin · x86 0x412d0190–0x412d02e8](evidence/json_diagnostics.md) | partial |
 | 0x412d31c0 | createFromInitializer | [json_values.cpp](src/json_values.cpp#L61) | [Ghidra L11714–11830](evidence/json_values.md) | partial |
 | 0x412d9f70 | readBooleanByte | [json_values.cpp](src/json_values.cpp#L73) | [Ghidra L8551–8584](evidence/json_values.md) | partial |
 | 0x412da840 | writeSpan | [stream_output.cpp](src/stream_output.cpp#L16) | [Ghidra L15471–15571](evidence/stream_output.md) | partial |
+| 0x412f0f50 | growFrames | [json_storage.cpp](src/json_storage.cpp#L177) | [nl.bin · x86 0x412f0f50–0x412f108a](evidence/json_storage.md) | partial |
 | 0x412f6a60 | flushBuffer | [stream_output.cpp](src/stream_output.cpp#L26) | [Ghidra L7764–7852](evidence/stream_output.md) | partial |
 | 0x412f8740 | syncWhenGood | [stream_output.cpp](src/stream_output.cpp#L35) | [Ghidra L18856–18906](evidence/stream_output.md) | partial |
+| 0x412ff650 | exceptionPrefix | [json_document.cpp](src/json_document.cpp#L57) | [nl.bin · x86 0x412ff650–0x412ff723](evidence/json_document.md) | partial |
 | 0x412ff910 | writePaddedCString | [stream_output.cpp](src/stream_output.cpp#L43) | [Ghidra L23187–23382](evidence/stream_output.md) | partial |
+| 0x413096e0 | makePending | [json_storage.cpp](src/json_storage.cpp#L99) | [nl.bin · x86 0x413096e0–0x413098b0](evidence/json_storage.md) | partial |
+| 0x4130a840 | allocateCString | [json_storage.cpp](src/json_storage.cpp#L112) | [nl.bin · x86 0x4130a840–0x4130a985](evidence/json_storage.md) | partial |
+| 0x41312160 | findOrInsert | [json_document.cpp](src/json_document.cpp#L65) | [nl.bin · x86 0x41312160–0x413122d1](evidence/json_document.md) | partial |
+| 0x41312570 | growCharacter | [json_diagnostics.cpp](src/json_diagnostics.cpp#L109) | [nl.bin · x86 0x41312570–0x413126aa](evidence/json_diagnostics.md) | partial |
 | 0x41319870 | visitOwnedIterators | [json_values.cpp](src/json_values.cpp#L81) | [Ghidra L18215–18488](evidence/json_values.md) | partial |
+| 0x4131a060 | reserveText | [json_diagnostics.cpp](src/json_diagnostics.cpp#L120) | [nl.bin · x86 0x4131a060–0x4131a179](evidence/json_diagnostics.md) | partial |
+| 0x4131bff0 | makeCString | [json_storage.cpp](src/json_storage.cpp#L121) | [nl.bin · x86 0x4131bff0–0x4131c0ab](evidence/json_storage.md) | partial |
+| 0x41327050 | copyStoredString | [json_storage.cpp](src/json_storage.cpp#L130) | [nl.bin · x86 0x41327050–0x41327185](evidence/json_storage.md) | partial |
 | 0x4133b4a0 | writePaddedRange | [stream_output.cpp](src/stream_output.cpp#L55) | [Ghidra L23830–24009](evidence/stream_output.md) | partial |
 | 0x41391230 | releaseGlobalRange | [runtime_storage.cpp](src/runtime_storage.cpp#L22) | [Ghidra L24650–24685](evidence/runtime_storage.md) | partial |
 | 0x413a47d0 | initializeStreamFields | [stream_lifetime.cpp](src/stream_lifetime.cpp#L7) | [Ghidra L18695–18786](evidence/stream_lifetime.md) | partial |
 | 0x413ab410 | insertFloat | [stream_output.cpp](src/stream_output.cpp#L67) | [Ghidra L22114–22227](evidence/stream_output.md) | partial |
 | 0x413be780 | throwBadCast | [runtime_exceptions.cpp](src/runtime_exceptions.cpp#L15) | [Ghidra L8531–8545](evidence/runtime_exceptions.md) | partial |
+| 0x413c5050 | findOrMove | [json_storage.cpp](src/json_storage.cpp#L143) | [nl.bin · x86 0x413c5050–0x413c51f5](evidence/json_storage.md) | partial |
 | 0x413c7110 | checkStreamState | [stream_lifetime.cpp](src/stream_lifetime.cpp#L26) | [Ghidra L19401–19477](evidence/stream_lifetime.md) | partial |
 | 0x413c7290 | releaseGuardedObject | [runtime_storage.cpp](src/runtime_storage.cpp#L34) | [Ghidra L8590–8620](evidence/runtime_storage.md) | partial |
 | 0x413c75c0 | readRequestorTable | [render_targets.cpp](src/render_targets.cpp#L7) | [Ghidra L92–1977](evidence/render_targets.md) | partial |
@@ -48,39 +70,83 @@
 | 0x413cf630 | initBufferView | [stream_lifetime.cpp](src/stream_lifetime.cpp#L43) | [Ghidra L12332–12454](evidence/stream_lifetime.md) | partial |
 | 0x413ea9d0 | insertByteFacet | [stream_output.cpp](src/stream_output.cpp#L77) | [Ghidra L17403–17516](evidence/stream_output.md) | partial |
 | 0x41417e70 | insertWordFacet | [stream_output.cpp](src/stream_output.cpp#L87) | [Ghidra L20909–21022](evidence/stream_output.md) | partial |
+| 0x4142fc20 | joinPosition | [json_diagnostics.cpp](src/json_diagnostics.cpp#L130) | [nl.bin · x86 0x4142fc20–0x4142fd63](evidence/json_diagnostics.md) | partial |
 | 0x41434170 | escapeUtf8 | [json_text.cpp](src/json_text.cpp#L7) | [Ghidra L19636–19943](evidence/json_text.md) | partial |
+| 0x4143be50 | appendPosition | [json_diagnostics.cpp](src/json_diagnostics.cpp#L141) | [nl.bin · x86 0x4143be50–0x4143bf95](evidence/json_diagnostics.md) | partial |
 | 0x414965b0 | throwEmptyObject | [runtime_exceptions.cpp](src/runtime_exceptions.cpp#L23) | [Ghidra L21663–21677](evidence/runtime_exceptions.md) | partial |
+| 0x41517ff0 | tooManyBits | [json_document.cpp](src/json_document.cpp#L85) | [nl.bin · x86 0x41517ff0–0x41517ff9](evidence/json_document.md) | partial |
+| 0x415238d0 | openGap | [json_document.cpp](src/json_document.cpp#L93) | [nl.bin · x86 0x415238d0–0x41523a5c](evidence/json_document.md) | partial |
+| 0x41524f10 | growWords | [json_storage.cpp](src/json_storage.cpp#L161) | [nl.bin · x86 0x41524f10–0x41525141](evidence/json_storage.md) | partial |
 | 0x41531c30 | appendCopiedValue | [json_values.cpp](src/json_values.cpp#L105) | [Ghidra L11940–11993](evidence/json_values.md) | partial |
 | 0x41543190 | readDword | [binary_numbers.cpp](src/binary_numbers.cpp#L8) | [nl.bin · x86 0x41543190–0x415432dd](evidence/binary_numbers.md) | restored |
 | 0x415432e0 | readBsonBinary | [binary_json.cpp](src/binary_json.cpp#L9) | [nl.bin · x86 0x415432e0–0x415435d6](evidence/binary_json.md) | partial |
 | 0x415435e0 | readByte | [binary_numbers.cpp](src/binary_numbers.cpp#L20) | [nl.bin · x86 0x415435e0–0x4154361f](evidence/binary_numbers.md) | restored |
+| 0x41543630 | growBoolean | [json_array_growth.cpp](src/json_array_growth.cpp#L32) | [nl.bin · x86 0x41543630–0x415438eb](evidence/json_array_growth.md) | partial |
 | 0x415438f0 | readByteString | [cbor_reader.cpp](src/cbor_reader.cpp#L8) | [Ghidra L10061–10391](evidence/cbor_reader.md) | partial |
+| 0x41543fd0 | diagnosticToken | [json_lexer.cpp](src/json_lexer.cpp#L82) | [nl.bin · x86 0x41543fd0–0x41544183](evidence/json_lexer.md) | partial |
 | 0x41544190 | readBsonDword | [binary_numbers.cpp](src/binary_numbers.cpp#L32) | [nl.bin · x86 0x41544190–0x415442e5](evidence/binary_numbers.md) | restored |
 | 0x415442f0 | readQword | [binary_numbers.cpp](src/binary_numbers.cpp#L44) | [nl.bin · x86 0x415442f0–0x4154439b](evidence/binary_numbers.md) | restored |
 | 0x41545260 | readWord | [binary_numbers.cpp](src/binary_numbers.cpp#L56) | [nl.bin · x86 0x41545260–0x415452fb](evidence/binary_numbers.md) | restored |
 | 0x41545300 | halfMagnitude | [binary_numbers.cpp](src/binary_numbers.cpp#L68) | [nl.bin · x86 0x41545300–0x4154535f](evidence/binary_numbers.md) | restored |
+| 0x41545370 | appendDetail | [json_diagnostics.cpp](src/json_diagnostics.cpp#L151) | [nl.bin · x86 0x41545370–0x415454c4](evidence/json_diagnostics.md) | partial |
+| 0x415454d0 | readEmbeddedString | [json_lexer.cpp](src/json_lexer.cpp#L99) | [nl.bin · x86 0x415454d0–0x41545e6b](evidence/json_lexer.md) | restored |
+| 0x415463a0 | growString | [json_array_growth.cpp](src/json_array_growth.cpp#L42) | [nl.bin · x86 0x415463a0–0x4154669b](evidence/json_array_growth.md) | partial |
 | 0x415466a0 | startArray | [json_events.cpp](src/json_events.cpp#L7) | [Ghidra L12566–12614](evidence/json_events.md) | partial |
+| 0x415467e0 | putContainer | [json_document.cpp](src/json_document.cpp#L111) | [nl.bin · x86 0x415467e0–0x4154694b](evidence/json_document.md) | partial |
+| 0x41546970 | putUnsigned | [json_document.cpp](src/json_document.cpp#L121) | [nl.bin · x86 0x41546970–0x41546adb](evidence/json_document.md) | partial |
+| 0x41546b80 | copyBinary | [json_document.cpp](src/json_document.cpp#L133) | [nl.bin · x86 0x41546b80–0x41546cd6](evidence/json_document.md) | partial |
+| 0x41546ce0 | putBoolean | [json_document.cpp](src/json_document.cpp#L145) | [nl.bin · x86 0x41546ce0–0x41546e4b](evidence/json_document.md) | partial |
 | 0x41546e50 | readPackedString | [binary_json.cpp](src/binary_json.cpp#L21) | [Ghidra L7979–8220](evidence/binary_json.md) | partial |
+| 0x41547380 | skipBom | [json_lexer.cpp](src/json_lexer.cpp#L107) | [nl.bin · x86 0x41547380–0x4154755b](evidence/json_lexer.md) | restored |
 | 0x415476f0 | dispatchBsonRecord | [binary_json.cpp](src/binary_json.cpp#L35) | [Ghidra L16377–16737](evidence/binary_json.md) | partial |
+| 0x41547e80 | appendByte | [json_lexer.cpp](src/json_lexer.cpp#L119) | [nl.bin · x86 0x41547e80–0x41547ef0](evidence/json_lexer.md) | partial |
 | 0x41548100 | readBsonString | [binary_json.cpp](src/binary_json.cpp#L79) | [nl.bin · x86 0x41548100–0x415483f6](evidence/binary_json.md) | partial |
+| 0x41548400 | initialValue | [json_document.cpp](src/json_document.cpp#L157) | [nl.bin · x86 0x41548400–0x41548535](evidence/json_document.md) | partial |
 | 0x41548ea0 | scanNumberToken | [json_token_parser.cpp](src/json_token_parser.cpp#L8) | [nl.bin · x86 0x41548ea0–0x41548fc9](evidence/json_token_parser.md) | partial |
 | 0x41549290 | failRead | [json_events.cpp](src/json_events.cpp#L23) | [Ghidra L15591–15608](evidence/json_events.md) | partial |
 | 0x415492e0 | dispatchCborValue | [cbor_reader.cpp](src/cbor_reader.cpp#L16) | [Ghidra L20069–20859](evidence/cbor_reader.md) | partial |
+| 0x4154a4a0 | putNull | [json_document.cpp](src/json_document.cpp#L186) | [nl.bin · x86 0x4154a4a0–0x4154a5eb](evidence/json_document.md) | partial |
+| 0x4154b000 | growUnsigned | [json_array_growth.cpp](src/json_array_growth.cpp#L52) | [nl.bin · x86 0x4154b000–0x4154b2bb](evidence/json_array_growth.md) | partial |
+| 0x4154b2c0 | acceptUtf8 | [json_lexer.cpp](src/json_lexer.cpp#L128) | [nl.bin · x86 0x4154b2c0–0x4154b476](evidence/json_lexer.md) | restored |
+| 0x4154b480 | growNull | [json_array_growth.cpp](src/json_array_growth.cpp#L62) | [nl.bin · x86 0x4154b480–0x4154b72b](evidence/json_array_growth.md) | partial |
+| 0x4154b9b0 | putString | [json_document.cpp](src/json_document.cpp#L197) | [nl.bin · x86 0x4154b9b0–0x4154bb3b](evidence/json_document.md) | partial |
 | 0x4154bcd0 | readHighPrecisionNumber | [ubjson_reader.cpp](src/ubjson_reader.cpp#L8) | [Ghidra L17882–18209](evidence/ubjson_reader.md) | partial |
-| 0x4154cb70 | dispatchUbjsonValue | [ubjson_reader.cpp](src/ubjson_reader.cpp#L32) | [Ghidra L10920–11389](evidence/ubjson_reader.md) | partial |
+| 0x4154c570 | growSigned | [json_array_growth.cpp](src/json_array_growth.cpp#L71) | [nl.bin · x86 0x4154c570–0x4154c82b](evidence/json_array_growth.md) | partial |
+| 0x4154c830 | appendParseMessage | [json_diagnostics.cpp](src/json_diagnostics.cpp#L161) | [nl.bin · x86 0x4154c830–0x4154c999](evidence/json_diagnostics.md) | partial |
+| 0x4154cb70 | dispatchUbjsonValue | [ubjson_reader.cpp](src/ubjson_reader.cpp#L39) | [Ghidra L10920–11389](evidence/ubjson_reader.md) | partial |
 | 0x4154e190 | readTextString | [cbor_reader.cpp](src/cbor_reader.cpp#L73) | [Ghidra L21301–21657](evidence/cbor_reader.md) | partial |
-| 0x41550370 | readUbjsonLength | [ubjson_reader.cpp](src/ubjson_reader.cpp#L71) | [Ghidra L14287–14560](evidence/ubjson_reader.md) | partial |
+| 0x4154ef50 | growReal | [json_array_growth.cpp](src/json_array_growth.cpp#L81) | [nl.bin · x86 0x4154ef50–0x4154f1fb](evidence/json_array_growth.md) | partial |
+| 0x4154f590 | number | [json_lexer.cpp](src/json_lexer.cpp#L145) | [nl.bin · x86 0x4154f590–0x4155000b](evidence/json_lexer.md) | partial |
+| 0x41550080 | putBinary | [json_document.cpp](src/json_document.cpp#L209) | [nl.bin · x86 0x41550080–0x4155020b](evidence/json_document.md) | partial |
+| 0x41550370 | readUbjsonLength | [ubjson_reader.cpp](src/ubjson_reader.cpp#L78) | [Ghidra L14287–14560](evidence/ubjson_reader.md) | partial |
+| 0x41550940 | skipWhitespace | [json_lexer.cpp](src/json_lexer.cpp#L197) | [nl.bin · x86 0x41550940–0x415509f7](evidence/json_lexer.md) | restored |
 | 0x41551310 | checkInput | [binary_numbers.cpp](src/binary_numbers.cpp#L86) | [nl.bin · x86 0x41551310–0x415514d3](evidence/binary_numbers.md) | partial |
+| 0x41551840 | readHexQuad | [json_lexer.cpp](src/json_lexer.cpp#L206) | [nl.bin · x86 0x41551840–0x41551967](evidence/json_lexer.md) | restored |
+| 0x41551970 | growBinary | [json_array_growth.cpp](src/json_array_growth.cpp#L91) | [nl.bin · x86 0x41551970–0x41551c1b](evidence/json_array_growth.md) | partial |
 | 0x41551c30 | startObject | [json_events.cpp](src/json_events.cpp#L33) | [Ghidra L10822–10870](evidence/json_events.md) | partial |
-| 0x41551f60 | readUbjsonString | [ubjson_reader.cpp](src/ubjson_reader.cpp#L89) | [Ghidra L18912–19375](evidence/ubjson_reader.md) | partial |
+| 0x41551f60 | readUbjsonString | [ubjson_reader.cpp](src/ubjson_reader.cpp#L96) | [Ghidra L18912–19375](evidence/ubjson_reader.md) | partial |
+| 0x415528c0 | literal | [json_lexer.cpp](src/json_lexer.cpp#L223) | [nl.bin · x86 0x415528c0–0x415529c8](evidence/json_lexer.md) | restored |
+| 0x41552c10 | skipComment | [json_lexer.cpp](src/json_lexer.cpp#L233) | [nl.bin · x86 0x41552c10–0x41552ef5](evidence/json_lexer.md) | restored |
+| 0x41553b30 | putSigned | [json_document.cpp](src/json_document.cpp#L218) | [nl.bin · x86 0x41553b30–0x41553c9b](evidence/json_document.md) | partial |
+| 0x41554480 | growContainer | [json_array_growth.cpp](src/json_array_growth.cpp#L98) | [nl.bin · x86 0x41554480–0x4155473b](evidence/json_array_growth.md) | partial |
+| 0x41554ee0 | putReal | [json_document.cpp](src/json_document.cpp#L230) | [nl.bin · x86 0x41554ee0–0x4155504b](evidence/json_document.md) | partial |
 | 0x41577af0 | dispatchParserTokens | [json_token_parser.cpp](src/json_token_parser.cpp#L17) | [Ghidra L22773–23181](evidence/json_token_parser.md) | partial |
 | 0x41578b50 | startFilteredObject | [json_events.cpp](src/json_events.cpp#L49) | [Ghidra L16887–16949](evidence/json_events.md) | partial |
+| 0x4157a6e0 | pushBit | [json_document.cpp](src/json_document.cpp#L242) | [nl.bin · x86 0x4157a6e0–0x4157a7b7](evidence/json_document.md) | restored |
 | 0x4157b040 | parseWithTrailingCheck | [json_token_parser.cpp](src/json_token_parser.cpp#L28) | [Ghidra L15647–16013](evidence/json_token_parser.md) | partial |
 | 0x4157bc60 | scanParserToken | [json_token_parser.cpp](src/json_token_parser.cpp#L47) | [nl.bin · x86 0x4157bc60–0x4157bd89](evidence/json_token_parser.md) | partial |
+| 0x4157c470 | parseError | [json_document.cpp](src/json_document.cpp#L251) | [nl.bin · x86 0x4157c470–0x4157c7ab](evidence/json_document.md) | partial |
+| 0x4157d960 | formatPosition | [json_document.cpp](src/json_document.cpp#L262) | [nl.bin · x86 0x4157d960–0x4157da93](evidence/json_document.md) | restored |
+| 0x41582640 | syntaxMessage | [json_document.cpp](src/json_document.cpp#L271) | [nl.bin · x86 0x41582640–0x41582bf3](evidence/json_document.md) | partial |
 | 0x415856d0 | finishFilteredObject | [json_events.cpp](src/json_events.cpp#L67) | [Ghidra L14754–14936](evidence/json_events.md) | partial |
 | 0x41585bb0 | startFilteredArray | [json_events.cpp](src/json_events.cpp#L80) | [Ghidra L23427–23489](evidence/json_events.md) | partial |
 | 0x41585d40 | eraseIterator | [json_iterators.cpp](src/json_iterators.cpp#L17) | [Ghidra L19483–19630](evidence/json_iterators.md) | partial |
+| 0x41586760 | appendQuoted | [json_diagnostics.cpp](src/json_diagnostics.cpp#L173) | [nl.bin · x86 0x41586760–0x415868a1](evidence/json_diagnostics.md) | partial |
+| 0x41587170 | eraseBit | [json_document.cpp](src/json_document.cpp#L334) | [nl.bin · x86 0x41587170–0x41587328](evidence/json_document.md) | restored |
+| 0x415883a0 | joinQuoted | [json_diagnostics.cpp](src/json_diagnostics.cpp#L183) | [nl.bin · x86 0x415883a0–0x41588473](evidence/json_diagnostics.md) | partial |
+| 0x4158a080 | joinLastRead | [json_diagnostics.cpp](src/json_diagnostics.cpp#L192) | [nl.bin · x86 0x4158a080–0x4158a1c3](evidence/json_diagnostics.md) | partial |
 | 0x4158b020 | failFilteredParse | [json_events.cpp](src/json_events.cpp#L98) | [Ghidra L18792–18809](evidence/json_events.md) | partial |
+| 0x4158c8b0 | readDocumentString | [json_lexer.cpp](src/json_lexer.cpp#L262) | [nl.bin · x86 0x4158c8b0–0x4158d24b](evidence/json_lexer.md) | restored |
 | 0x4158d780 | dispatchReaderTokens | [json_token_parser.cpp](src/json_token_parser.cpp#L56) | [Ghidra L10397–10816](evidence/json_token_parser.md) | partial |
 | 0x4158e900 | checkFeedbackSize | [crypto_parameters.cpp](src/crypto_parameters.cpp#L7) | [Ghidra L15213–15239](evidence/crypto_parameters.md) | partial |
 | 0x4158fc50 | failFilteredRead | [json_events.cpp](src/json_events.cpp#L108) | [Ghidra L15190–15207](evidence/json_events.md) | partial |

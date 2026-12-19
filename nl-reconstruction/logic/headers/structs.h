@@ -45,13 +45,80 @@ struct alignas(4) BinaryInputPrefix32 {
     VA32 sink;
 };
 struct alignas(4) TokenSourcePrefix32 {
-    uint8_t input[8], allowComments, unknown09[3];
+    VA32 cursor, end;
+    uint8_t allowComments, unknown09[3];
     uint32_t current;
-    uint8_t unknown10[4];
-    uint32_t bytesRead;
-    uint8_t unknown18[0x2c];
+    uint8_t replay, unknown11[3];
+    uint32_t bytesRead, column, line;
+    VA32 rawBegin, rawEnd, rawLimit;
+    uint8_t decodedStorage[16]; // inline bytes or a VA32 for long strings
+    uint32_t decodedLength, decodedCapacity;
     VA32 diagnostic;
 };
+// UNSURE: the accessed decimal separator is at +0x60. Trailing padding
+// is a model choice. Numeric values are laid out as pairs of DWORDs.
+struct alignas(4) JsonLexer32 {
+    TokenSourcePrefix32 prefix;
+    uint32_t signedBits[2], unsignedBits[2], realBits[2];
+    uint8_t decimalPoint, padding61[3];
+};
+struct alignas(4) JsonBits32 {
+    VA32 begin, end, limit;
+    uint32_t count;
+};
+struct alignas(4) JsonSinkPrefix32 {
+    VA32 root, framesBegin, framesEnd, framesLimit, member;
+    uint8_t failed, allowExceptions, unknown16[2];
+};
+// UNSURE: offsets and strides are observed. alignas(4) here models raw
+// x86 fields. It does not establish the compiler's native alignof.
+struct alignas(4) JsonValue32 {
+    uint8_t tag, unknown01[7];
+    uint32_t payload[2];
+};
+struct alignas(4) JsonBinary32 {
+    VA32 begin, end, limit;
+    uint32_t unknown0c;
+    uint32_t subtype[2];
+    uint8_t hasSubtype, padding19[7];
+};
+struct alignas(4) JsonTreeLink32 {
+    VA32 left, parent, right;
+    uint8_t black, isNil, unknown0e[2];
+    uint8_t keyStorage[16];
+    uint32_t keyLength, keyCapacity;
+    JsonValue32 mapped;
+};
+struct alignas(4) JsonInsertResult32 {
+    VA32 link;
+    uint8_t inserted, unknown05[3];
+};
+static_assert(sizeof(TokenSourcePrefix32)==0x48);
+static_assert(offsetof(TokenSourcePrefix32,allowComments)==8);
+static_assert(offsetof(TokenSourcePrefix32,current)==0xc);
+static_assert(offsetof(TokenSourcePrefix32,replay)==0x10);
+static_assert(offsetof(TokenSourcePrefix32,column)==0x18);
+static_assert(offsetof(TokenSourcePrefix32,line)==0x1c);
+static_assert(offsetof(TokenSourcePrefix32,rawBegin)==0x20);
+static_assert(offsetof(TokenSourcePrefix32,decodedStorage)==0x2c);
+static_assert(offsetof(TokenSourcePrefix32,decodedLength)==0x3c);
+static_assert(offsetof(TokenSourcePrefix32,decodedCapacity)==0x40);
+static_assert(offsetof(JsonLexer32,signedBits)==0x48);
+static_assert(offsetof(JsonLexer32,unsignedBits)==0x50);
+static_assert(offsetof(JsonLexer32,realBits)==0x58);
+static_assert(offsetof(JsonLexer32,decimalPoint)==0x60);
+static_assert(sizeof(JsonBits32)==0x10 && offsetof(JsonBits32,count)==0xc);
+static_assert(offsetof(JsonSinkPrefix32,member)==0x10);
+static_assert(offsetof(JsonSinkPrefix32,failed)==0x14);
+static_assert(offsetof(JsonSinkPrefix32,allowExceptions)==0x15);
+static_assert(sizeof(JsonValue32)==0x10 && offsetof(JsonValue32,payload)==8);
+static_assert(sizeof(JsonBinary32)==0x20 && offsetof(JsonBinary32,subtype)==0x10);
+static_assert(offsetof(JsonBinary32,hasSubtype)==0x18);
+static_assert(sizeof(JsonTreeLink32)==0x38 && offsetof(JsonTreeLink32,black)==0xc);
+static_assert(offsetof(JsonTreeLink32,keyStorage)==0x10);
+static_assert(offsetof(JsonTreeLink32,keyCapacity)==0x24);
+static_assert(offsetof(JsonTreeLink32,mapped)==0x28);
+static_assert(offsetof(JsonInsertResult32,inserted)==4);
 // UNSURE: numeric slots copied as pairs of DWORDs in both parser variants.
 struct alignas(4) ParserPrefix32 {
     uint8_t unknown00[0x24];
